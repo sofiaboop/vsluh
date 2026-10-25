@@ -9,7 +9,7 @@ import {
 import { verdictFor } from "~/shared/lib/verdict";
 
 const { t, locale } = useI18n();
-const { isAuthenticated, openAuth } = useAuth();
+const { isAuthenticated, sessionRestoring, openAuth } = useAuth();
 const features = useFeatures();
 
 const stats = ref<Stats | null>(null);
@@ -115,8 +115,14 @@ function barHeight(value: number) {
       <h1>{{ t("history.title") }}</h1>
       <p class="lead">{{ t("history.lead") }}</p>
 
+      <!-- Пока сессия поднимается по токену, показываем ожидание:
+           предлагать вход тому, кто уже вошёл, нельзя. -->
+      <p v-if="features.auth && sessionRestoring" class="analysis-pending" role="status">
+        {{ t("history.loading") }}
+      </p>
+
       <div
-        v-if="!features.auth || !isAuthenticated"
+        v-else-if="!features.auth || !isAuthenticated"
         class="analysis-auth-callout"
       >
         <p>{{ t("history.authCallout") }}</p>
@@ -197,6 +203,10 @@ function barHeight(value: number) {
 
         <p v-if="failed" class="analysis-pending" role="status">
           {{ t("history.failed") }}
+        </p>
+
+        <p v-else-if="loading && !checks.length" class="analysis-pending" role="status">
+          {{ t("history.loading") }}
         </p>
 
         <p v-else-if="!loading && !checks.length" class="analysis-pending">

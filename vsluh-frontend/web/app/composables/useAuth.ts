@@ -36,6 +36,9 @@ export function useAuth() {
   // поздравление должно говорить про подарок, а не про текущий остаток.
   const giftCredits = useState<number | null>('auth-gift', () => null)
   const buyOpen = useState('credits-buy', () => false)
+  // Пока сессия поднимается по сохранённому токену, пользователь ещё не гость:
+  // экраны обязаны показывать ожидание, а не предложение войти.
+  const sessionRestoring = useState('auth-restoring', () => false)
 
   const isAuthenticated = computed(() => user.value !== null)
   const userName = computed(() => user.value?.name ?? '')
@@ -87,6 +90,7 @@ export function useAuth() {
    */
   async function restoreSession(): Promise<void> {
     if (!getAuthToken() || user.value) return
+    sessionRestoring.value = true
     try {
       user.value = await fetchMe()
     } catch (error) {
@@ -94,6 +98,8 @@ export function useAuth() {
         clearAuthToken()
       }
       user.value = null
+    } finally {
+      sessionRestoring.value = false
     }
   }
 
@@ -126,6 +132,7 @@ export function useAuth() {
   return {
     user,
     isAuthenticated,
+    sessionRestoring,
     userName,
     credits,
     giftCredits,

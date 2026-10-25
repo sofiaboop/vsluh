@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ApiError } from '~/shared/api/apiInstance'
 import { createCheck, type Check } from '~/shared/api/checks'
-import { toBase64 } from '~/shared/lib/audioRecorder'
+import { toBase64, type Recording } from '~/shared/lib/audioRecorder'
 
 const { t } = useI18n()
 const { locale } = useI18n()
 const { analysisWanted, analysisEnabled, chosen, mode, modeOption, again, repeatTopic, backToTopics } =
   usePractice()
-const { isAuthenticated, setCredits, openAuth, openBuy } = useAuth()
+const { isAuthenticated, sessionRestoring, setCredits, openAuth, openBuy } = useAuth()
 const { state: recorderState, take } = useRecorder()
 const features = useFeatures()
 
@@ -17,6 +17,9 @@ const state = ref<AnalysisState>('idle')
 const check = ref<Check | null>(null)
 const audioUrl = ref('')
 const audioFormat = ref('webm')
+// Запись держим у себя: рекордер отдаёт дорожку один раз, а повтор после сбоя
+// сети должен уйти с той же записью, а не с пустотой.
+const taken = ref<Recording | null>(null)
 
 const needsAnalysis = computed(() => features.value.analysis && analysisEnabled.value)
 const micBlocked = computed(
@@ -26,15 +29,21 @@ const micBlocked = computed(
 async function runAnalysis() {
   if (state.value === 'pending') return
 
-  const recording = await take()
+  // Пока не доказано обратное, экран показывает загрузку: сообщать о провале
+  // раньше, чем разбор вообще начался, нельзя.
+  state.value = 'pending'
+
+  const recording = taken.value ?? (await take())
   if (!recording || recording.blob.size === 0) {
-    state.value = micBlocked.value ? 'idle' : 'silent'
+    // Запись ещё может прийти: экран открывается раньше, чем рекордер
+    // отдаёт последний кусок. Ждём смены состояния рекордера и пробуем снова.
+    state.value = micBlocked.value || recorderState.value === 'recording' ? 'idle' : 'silent'
     return
   }
+  taken.value = recording
 
-  state.value = 'pending'
   // Запись показываем сразу: ссылка из хранилища придёт только вместе с разбором.
-  audioUrl.value = URL.createObjectURL(recording.blob)
+  if (!audioUrl.value) audioUrl.value = URL.createObjectURL(recording.blob)
   audioFormat.value = recording.format
 
   try {
@@ -148,7 +157,10 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       <NuxtLink class="analysis-history-link" to="/history">{{ t('report.historyLink') }}</NuxtLink>
     </div>
 
-    <div v-else-if="needsAnalysis && !isAuthenticated" class="analysis-auth-callout">
+    <div
+      v-else-if="needsAnalysis && !isAuthenticated && !sessionRestoring"
+      class="analysis-auth-callout"
+    >
       <p>{{ t('analysis.authCallout') }}</p>
       <button type="button" @click="openAuth('login')">{{ t('analysis.authCta') }}</button>
     </div>
@@ -157,6 +169,16 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       <strong>{{ t('report.micTitle') }}</strong>
       <p>{{ t('report.micText') }}</p>
     </div>
+
+    <!-- Загрузка идёт раньше любых сообщений о неудаче: пока разбор не ответил,
+         пользователь видит ожидание, а не «что-то пошло не так». -->
+    <p
+      v-else-if="needsAnalysis && (state === 'pending' || state === 'idle')"
+      class="analysis-pending"
+      role="status"
+    >
+      {{ t('report.pending') }}
+    </p>
 
     <div v-else-if="needsAnalysis && state === 'empty'" class="analysis-auth-callout">
       <strong>{{ t('credits.empty.title') }}</strong>
@@ -175,10 +197,6 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       <p>{{ t('credits.error') }}</p>
       <button type="button" @click="runAnalysis">{{ t('credits.retry') }}</button>
     </div>
-
-    <p v-else-if="needsAnalysis && state === 'pending'" class="analysis-pending" role="status">
-      {{ t('report.pending') }}
-    </p>
 
     <div class="finished-actions">
       <button type="button" class="action-button action-button--primary" @click="again">
