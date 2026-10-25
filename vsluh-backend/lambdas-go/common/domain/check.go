@@ -15,6 +15,7 @@ type FillerWord struct {
 type Metrics struct {
 	DurationSec  float64      `json:"duration_sec"  dynamodbav:"duration_sec"`
 	SpeechSec    float64      `json:"speech_sec"    dynamodbav:"speech_sec"`
+	SilenceSec   float64      `json:"silence_sec"   dynamodbav:"silence_sec"`
 	WordCount    int          `json:"word_count"    dynamodbav:"word_count"`
 	UniqueWords  int          `json:"unique_words"  dynamodbav:"unique_words"`
 	WordsPerMin  int          `json:"words_per_min" dynamodbav:"words_per_min"`

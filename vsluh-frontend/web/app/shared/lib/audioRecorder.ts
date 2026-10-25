@@ -3,6 +3,8 @@ export interface Recording {
   blob: Blob
   /** Контейнер записи: его ждёт бэкенд, из MIME-типа он не выводится. */
   format: string
+  /** Фактическая длина дорожки в секундах: ответ часто обрывают раньше срока. */
+  durationSec: number
 }
 
 /** Кандидаты в порядке предпочтения: opus компактнее, mp4 нужен Safari. */
@@ -51,17 +53,25 @@ export function recordStream(stream: MediaStream): {
     if (event.data.size > 0) chunks.push(event.data)
   }
   recorder.start(1000)
+  const startedAt = performance.now()
+
+  // Длину дорожки меряем по часам записи: у webm из MediaRecorder нет
+  // длительности в контейнере, и браузер отдаёт за неё Infinity.
+  const result = (): Recording => ({
+    blob: new Blob(chunks, { type: picked.mime }),
+    format: picked.format,
+    durationSec: Math.round(((performance.now() - startedAt) / 1000) * 10) / 10,
+  })
 
   return {
     stop: () =>
       new Promise<Recording>((resolve, reject) => {
         if (recorder.state === 'inactive') {
-          resolve({ blob: new Blob(chunks, { type: picked.mime }), format: picked.format })
+          resolve(result())
           return
         }
         recorder.onerror = () => reject(new Error('recording failed'))
-        recorder.onstop = () =>
-          resolve({ blob: new Blob(chunks, { type: picked.mime }), format: picked.format })
+        recorder.onstop = () => resolve(result())
         recorder.stop()
       }),
   }

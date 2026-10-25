@@ -44,23 +44,26 @@ var stopWords = map[string]bool{
 	"же": true, "ли": true, "то": true, "о": true, "об": true, "при": true, "так": true,
 }
 
-// Build считает метрики одной проверки. speakSec — отведённое время ответа,
-// нужно для случая, когда тайминги слов не пришли.
-func Build(transcript string, words []Word, speakSec float64) domain.Metrics {
+// Build считает метрики одной проверки. durationSec — фактическая длина записи;
+// если она неизвестна, сюда приходит отведённое на ответ время.
+func Build(transcript string, words []Word, durationSec float64) domain.Metrics {
 	tokens := tokenize(transcript)
 
 	m := domain.Metrics{
-		DurationSec: speakSec,
+		DurationSec: round1(durationSec),
 		WordCount:   len(tokens),
 	}
 
 	if len(words) > 0 {
 		m.SpeechSec = round1(words[len(words)-1].End - words[0].Begin)
-		m.LongPauses, m.LongestPause = pauses(words)
+		m.LongPauses, m.LongestPause = pauses(words, durationSec)
 	}
 	if m.SpeechSec <= 0 {
-		m.SpeechSec = round1(speakSec)
+		m.SpeechSec = round1(durationSec)
 	}
+	// Молчание — то, что осталось от записи помимо речи: длинный хвост тишины
+	// говорит об ответе больше, чем темп на уцелевшем обрывке.
+	m.SilenceSec = round1(m.DurationSec - m.SpeechSec)
 
 	if m.SpeechSec > 0 {
 		m.WordsPerMin = int(float64(m.WordCount) / m.SpeechSec * 60)
@@ -77,6 +80,10 @@ func Build(transcript string, words []Word, speakSec float64) domain.Metrics {
 	return m
 }
 
+// shortAnswerWords — ниже этого объёма ответ не состоялся: темп и паразиты
+// на такой выборке ничего не значат.
+const shortAnswerWords = 15
+
 // Tips превращает метрики в короткие советы. Возвращает максимум три штуки:
 // длинный список обесценивает каждый пункт.
 func Tips(m domain.Metrics) []string {
@@ -92,8 +99,8 @@ func Tips(m domain.Metrics) []string {
 	}
 
 	switch {
-	case m.WordsPerMin == 0:
-		// Темп посчитать не удалось — совета о темпе не даём.
+	case m.WordsPerMin == 0 || m.WordCount < shortAnswerWords:
+		// Темп посчитать не на чем — совета о темпе не даём.
 	case m.WordsPerMin > comfortPaceMax:
 		tips = append(tips, "pace_fast")
 	case m.WordsPerMin < comfortPaceMin:
@@ -103,6 +110,10 @@ func Tips(m domain.Metrics) []string {
 	}
 
 	switch {
+	case m.WordCount < shortAnswerWords:
+		tips = append(tips, "short_answer")
+	case m.DurationSec > 0 && m.SilenceSec > m.DurationSec/2:
+		tips = append(tips, "silence_many")
 	case m.LongPauses >= 3:
 		tips = append(tips, "pauses_many")
 	case m.RepeatCount >= 3:
@@ -164,12 +175,24 @@ func countFillers(transcript string) []domain.FillerWord {
 	return found
 }
 
-// pauses считает заметные паузы между словами.
-func pauses(words []Word) (int, float64) {
+// pauses считает заметные паузы в записи. Тишина до первого слова и после
+// последнего — такие же провалы ответа, как заминка в середине, поэтому
+// учитываются наравне с промежутками между словами.
+func pauses(words []Word, durationSec float64) (int, float64) {
+	gaps := make([]float64, 0, len(words)+1)
+	if durationSec > 0 {
+		gaps = append(gaps, words[0].Begin)
+	}
+	for i := 1; i < len(words); i++ {
+		gaps = append(gaps, words[i].Begin-words[i-1].End)
+	}
+	if end := words[len(words)-1].End; durationSec > end {
+		gaps = append(gaps, durationSec-end)
+	}
+
 	count := 0
 	longest := 0.0
-	for i := 1; i < len(words); i++ {
-		gap := words[i].Begin - words[i-1].End
+	for _, gap := range gaps {
 		if gap > longest {
 			longest = gap
 		}

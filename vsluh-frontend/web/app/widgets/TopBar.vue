@@ -6,6 +6,7 @@ const { backToTopics } = usePractice()
 const { isAuthenticated, dialogMode, giftCredits, buyOpen, credits, userName, openAuth, logout } =
   useAuth()
 const features = useFeatures()
+const route = useRoute()
 const supportOpen = ref(false)
 const menuOpen = ref(false)
 const hoverOpened = ref(false)
@@ -13,6 +14,13 @@ const menuRef = ref<HTMLElement | null>(null)
 
 /** Первая буква имени для кружка-аватара: у старых аккаунтов имя может быть пустым. */
 const initial = computed(() => (userName.value.trim()[0] ?? '?').toUpperCase())
+
+/** Логотип всегда уводит на главную: со страницы истории — переходом, на самой практике — сбросом к выбору тем. */
+async function goHome() {
+  closeMenu()
+  backToTopics()
+  if (route.path !== '/') await navigateTo('/')
+}
 
 function close() {
   supportOpen.value = false
@@ -62,7 +70,7 @@ watch(isAuthenticated, closeMenu)
 
 <template>
   <header class="topbar">
-    <button :aria-label="t('nav.home')" class="brand" type="button" @click="backToTopics">
+    <button :aria-label="t('nav.home')" class="brand" type="button" @click="goHome">
       <span class="brand-mark"><span /></span>
       <span>{{ t('nav.brand') }}</span>
     </button>

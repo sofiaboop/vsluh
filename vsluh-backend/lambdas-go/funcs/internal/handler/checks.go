@@ -45,9 +45,14 @@ type createCheckRequest struct {
 	TopicID     string      `json:"topic_id"`
 	TopicLabel  string      `json:"topic_label"`
 	Mode        domain.Mode `json:"mode"`
-	SpeakSec    float64     `json:"speak_sec"`
-	Language    string      `json:"language"`
+	// DurationSec — фактическая длина записи: ответ часто обрывают раньше срока.
+	DurationSec float64 `json:"duration_sec"`
+	Language    string  `json:"language"`
 }
+
+// durationSlackSec — запас к отведённому времени: запись закрывается чуть позже
+// последнего тика таймера, но не на десятки секунд.
+const durationSlackSec = 5
 
 // CreateCheck принимает запись ответа, списывает кредит и возвращает разбор.
 // Кредит списывается до обращения к модели, но возвращается, если разбор
@@ -143,13 +148,15 @@ func buildCheck(ctx context.Context, userID, email string, body createCheckReque
 		words = append(words, analysis.Word{Text: w.Text, Begin: w.Begin, End: w.End})
 	}
 
-	speakSec := body.SpeakSec
-	if speakSec <= 0 {
-		_, planned := body.Mode.Durations()
-		speakSec = float64(planned)
+	// Длину записи считает клиент, поэтому держим её в границах режима:
+	// нулевая или завышенная длительность исказила бы темп и долю молчания.
+	_, planned := body.Mode.Durations()
+	duration := body.DurationSec
+	if duration <= 0 || duration > float64(planned)+durationSlackSec {
+		duration = float64(planned)
 	}
 
-	metrics := analysis.Build(transcript.Text, words, speakSec)
+	metrics := analysis.Build(transcript.Text, words, duration)
 
 	id, err := newCheckID()
 	if err != nil {
@@ -206,6 +213,8 @@ func advicePrompt(check domain.Check) string {
 	b.WriteString(", слов-паразитов " + strconv.Itoa(check.Metrics.FillerCount))
 	b.WriteString(", повторов " + strconv.Itoa(check.Metrics.RepeatCount))
 	b.WriteString(", длинных пауз " + strconv.Itoa(check.Metrics.LongPauses))
+	b.WriteString(", записи " + strconv.FormatFloat(check.Metrics.DurationSec, 'f', -1, 64) + " секунд")
+	b.WriteString(", из них молчания " + strconv.FormatFloat(check.Metrics.SilenceSec, 'f', -1, 64))
 	if len(check.Metrics.FillerWords) > 0 {
 		b.WriteString("\nЧаще всего звучало: ")
 		for i, f := range check.Metrics.FillerWords {

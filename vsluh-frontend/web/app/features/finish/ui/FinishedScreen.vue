@@ -44,7 +44,7 @@ async function runAnalysis() {
       topicId: chosen.value?.topic ?? '',
       topicLabel: chosen.value?.question ?? '',
       mode: mode.value,
-      speakSec: modeOption.value.speakSec,
+      durationSec: recording.durationSec || modeOption.value.speakSec,
       language: locale.value,
     })
     check.value = result.check
@@ -118,6 +118,13 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
         <div class="analysis-summary-metric">
           <span>{{ t('analysis.repeats') }}</span>
           <strong>{{ metrics.repeatCount }}</strong>
+        </div>
+
+        <div class="analysis-summary-metric">
+          <span>{{ t('report.silence') }}</span>
+          <strong>{{
+            t('report.silenceValue', { value: metrics.silenceSec, total: metrics.durationSec })
+          }}</strong>
         </div>
 
         <div class="analysis-summary-group">

@@ -20,11 +20,35 @@ func TestBuildCountsWordsAndPace(t *testing.T) {
 	if m.WordsPerMin != 60 {
 		t.Fatalf("wpm = %d, ожидалось 60", m.WordsPerMin)
 	}
+	// Заминка в середине и 57 секунд тишины в хвосте записи.
+	if m.LongPauses != 2 {
+		t.Fatalf("long pauses = %d, ожидалось 2", m.LongPauses)
+	}
+	if m.LongestPause != 57 {
+		t.Fatalf("longest pause = %v, ожидалось 57", m.LongestPause)
+	}
+	if m.SilenceSec != 57 {
+		t.Fatalf("silence sec = %v, ожидалось 57", m.SilenceSec)
+	}
+}
+
+func TestBuildCountsSilenceBeforeFirstWord(t *testing.T) {
+	words := []Word{
+		{Text: "привет", Begin: 8, End: 9},
+		{Text: "всем", Begin: 9.2, End: 10},
+	}
+
+	m := Build("Привет всем", words, 10)
+
+	// Восемь секунд собирался с мыслями — это пауза, а не идеальная речь.
 	if m.LongPauses != 1 {
 		t.Fatalf("long pauses = %d, ожидалась 1", m.LongPauses)
 	}
-	if m.LongestPause != 1.8 {
-		t.Fatalf("longest pause = %v, ожидалось 1.8", m.LongestPause)
+	if m.LongestPause != 8 {
+		t.Fatalf("longest pause = %v, ожидалось 8", m.LongestPause)
+	}
+	if m.SilenceSec != 8 {
+		t.Fatalf("silence sec = %v, ожидалось 8", m.SilenceSec)
 	}
 }
 
@@ -85,5 +109,47 @@ func TestTipsCoverPaceAndFillers(t *testing.T) {
 	noisy := Build("ну ну вот вот типа короче блин значит", nil, 60)
 	if got := Tips(noisy); got[0] != "fillers_many" {
 		t.Fatalf("при восьми паразитах ожидался fillers_many, получили %v", got)
+	}
+}
+
+func TestTipsPutShortAnswerAbovePace(t *testing.T) {
+	words := []Word{
+		{Text: "и", Begin: 2.8, End: 3.4},
+		{Text: "короче", Begin: 5.2, End: 7.4},
+		{Text: "жопа", Begin: 10.5, End: 13.3},
+	}
+
+	m := Build("и короче жопа жопа жопа жопа жопа жопа", words, 35)
+	tips := Tips(m)
+
+	// Восемь слов на 35 секунд записи: говорить про темп бессмысленно,
+	// главное — что ответа почти не было.
+	for _, tip := range tips {
+		if tip == "pace_slow" || tip == "pace_fast" || tip == "pace_good" {
+			t.Fatalf("на коротком ответе совет о темпе лишний: %v", tips)
+		}
+	}
+	if tips[len(tips)-1] != "short_answer" {
+		t.Fatalf("ожидался short_answer, получили %v", tips)
+	}
+	if m.SilenceSec < 20 {
+		t.Fatalf("silence sec = %v, ожидалось больше 20", m.SilenceSec)
+	}
+}
+
+func TestTipsReportMostlySilentAnswer(t *testing.T) {
+	words := make([]Word, 0, 20)
+	text := ""
+	for i := 0; i < 20; i++ {
+		begin := float64(i) * 0.5
+		words = append(words, Word{Text: "слово", Begin: begin, End: begin + 0.4})
+		text += "слово раз два три "
+	}
+
+	m := Build(text, words, 60)
+	tips := Tips(m)
+
+	if tips[len(tips)-1] != "silence_many" {
+		t.Fatalf("при половине записи в тишине ожидался silence_many, получили %v", tips)
 	}
 }

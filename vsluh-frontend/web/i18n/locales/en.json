@@ -116,6 +116,8 @@
     "micText": "Allow recording in your browser settings, otherwise the speech cannot be analysed.",
     "download": "Download the recording",
     "historyLink": "All your analyses",
+    "silence": "Silence",
+    "silenceValue": "{value}s of {total}",
     "tips": {
       "fillers_none": "No filler words — the answer sounds collected.",
       "fillers_few": "A couple of fillers slipped in. Catch them next time: instead of \"um\" just stay silent.",
@@ -124,6 +126,7 @@
       "pace_fast": "You speak fast. Slow down and finish each thought with a full stop.",
       "pace_slow": "The pace is slow. Keep the thought tighter and do not stretch the words.",
       "pauses_many": "There were several long pauses. When you lose the thread, continue with a concrete example.",
+      "silence_many": "More than half of the recording is silence. Start speaking right after the question, even if the thought is rough.",
       "repeats_many": "Words repeat. Finish the phrase instead of starting it over.",
       "short_answer": "The answer is short. Add one example from your life — it carries the story.",
       "keep_going": "Good take. Repeat it tomorrow to make it stick."
@@ -139,6 +142,8 @@
       "score": "{score} out of 100",
       "focus": {
         "clean": "Smooth delivery: the pace is fine and there are almost no extra words.",
+        "short": "Too little was said — unfold the thought for at least a couple of sentences.",
+        "silence": "A lot of silence — start speaking at once instead of waiting for perfect wording.",
         "slow": "The pace is slow — speak a little faster and more confidently.",
         "fast": "The pace is fast — slow down and allow yourself pauses.",
         "fillers": "Lots of filler words — replace them with a short pause.",

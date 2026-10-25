@@ -109,6 +109,8 @@
     "micText": "Allow recording in your browser settings, otherwise the speech cannot be analysed.",
     "download": "Aufnahme herunterladen",
     "historyLink": "All your analyses",
+    "silence": "Stille",
+    "silenceValue": "{value} s von {total}",
     "tips": {
       "fillers_none": "No filler words — the answer sounds collected.",
       "fillers_few": "A couple of fillers slipped in. Catch them next time: instead of \"um\" just stay silent.",
@@ -117,6 +119,7 @@
       "pace_fast": "You speak fast. Slow down and finish each thought with a full stop.",
       "pace_slow": "The pace is slow. Keep the thought tighter and do not stretch the words.",
       "pauses_many": "There were several long pauses. When you lose the thread, continue with a concrete example.",
+      "silence_many": "Mehr als die Hälfte der Aufnahme ist Stille. Fang direkt nach der Frage an zu sprechen, auch wenn der Gedanke noch roh ist.",
       "repeats_many": "Words repeat. Finish the phrase instead of starting it over.",
       "short_answer": "The answer is short. Add one example from your life — it carries the story.",
       "keep_going": "Good take. Repeat it tomorrow to make it stick."
@@ -132,6 +135,8 @@
       "score": "{score} von 100",
       "focus": {
         "clean": "Flüssiger Vortrag: Tempo passt, kaum überflüssige Wörter.",
+        "short": "Es wurde zu wenig gesagt — führe den Gedanken über mindestens zwei Sätze aus.",
+        "silence": "Viel Stille — leg sofort los, statt auf die perfekte Formulierung zu warten.",
         "slow": "Das Tempo ist niedrig — sprich etwas schneller und sicherer.",
         "fast": "Das Tempo ist hoch — werde langsamer und gönn dir Pausen.",
         "fillers": "Viele Füllwörter — ersetze sie durch eine kurze Pause.",

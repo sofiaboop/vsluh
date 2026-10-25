@@ -8,6 +8,8 @@ export interface FillerWord {
 export interface CheckMetrics {
   durationSec: number
   speechSec: number
+  /** Сколько секунд записи ушло в тишину: молчание в начале, середине и хвосте. */
+  silenceSec: number
   wordCount: number
   uniqueWords: number
   wordsPerMin: number
@@ -56,6 +58,7 @@ export interface Stats {
 interface MetricsPayload {
   duration_sec: number
   speech_sec: number
+  silence_sec: number
   word_count: number
   unique_words: number
   words_per_min: number
@@ -105,6 +108,7 @@ function toCheck(payload: CheckPayload): Check {
     metrics: {
       durationSec: payload.metrics.duration_sec,
       speechSec: payload.metrics.speech_sec,
+      silenceSec: payload.metrics.silence_sec ?? 0,
       wordCount: payload.metrics.word_count,
       uniqueWords: payload.metrics.unique_words,
       wordsPerMin: payload.metrics.words_per_min,
@@ -124,7 +128,7 @@ export async function createCheck(input: {
   topicId: string
   topicLabel: string
   mode: string
-  speakSec: number
+  durationSec: number
   language: string
 }): Promise<{ check: Check; credits: number }> {
   const payload = await apiFetch<{ check: CheckPayload; credits: number }>('/v1/checks', {
@@ -135,7 +139,7 @@ export async function createCheck(input: {
       topic_id: input.topicId,
       topic_label: input.topicLabel,
       mode: input.mode,
-      speak_sec: input.speakSec,
+      duration_sec: input.durationSec,
       language: input.language,
     }),
   })

@@ -109,6 +109,8 @@
     "micText": "Allow recording in your browser settings, otherwise the speech cannot be analysed.",
     "download": "Baixar a gravação",
     "historyLink": "All your analyses",
+    "silence": "Silêncio",
+    "silenceValue": "{value} s de {total}",
     "tips": {
       "fillers_none": "No filler words — the answer sounds collected.",
       "fillers_few": "A couple of fillers slipped in. Catch them next time: instead of \"um\" just stay silent.",
@@ -117,6 +119,7 @@
       "pace_fast": "You speak fast. Slow down and finish each thought with a full stop.",
       "pace_slow": "The pace is slow. Keep the thought tighter and do not stretch the words.",
       "pauses_many": "There were several long pauses. When you lose the thread, continue with a concrete example.",
+      "silence_many": "Mais da metade da gravação é silêncio. Comece a falar logo após a pergunta, mesmo que a ideia não esteja pronta.",
       "repeats_many": "Words repeat. Finish the phrase instead of starting it over.",
       "short_answer": "The answer is short. Add one example from your life — it carries the story.",
       "keep_going": "Good take. Repeat it tomorrow to make it stick."
@@ -132,6 +135,8 @@
       "score": "{score} de 100",
       "focus": {
         "clean": "Fala fluida: o ritmo está bom e quase não há palavras a mais.",
+        "short": "Você falou muito pouco — desenvolva a ideia em pelo menos duas frases.",
+        "silence": "Muito silêncio — comece a falar imediatamente, sem esperar a formulação perfeita.",
         "slow": "O ritmo está lento — fale um pouco mais rápido e com confiança.",
         "fast": "O ritmo está acelerado — desacelere e permita-se pausas.",
         "fillers": "Muitas palavras de apoio — troque por uma pausa curta.",
