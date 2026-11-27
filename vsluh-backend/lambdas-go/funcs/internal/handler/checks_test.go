@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -139,6 +140,24 @@ func TestHistoryEndpointsRequireToken(t *testing.T) {
 		if resp.StatusCode != http.StatusUnauthorized {
 			t.Fatalf("%s: status = %d, want 401", name, resp.StatusCode)
 		}
+	}
+}
+
+func TestAdviceSkippedWhenBudgetIsSpent(t *testing.T) {
+	called := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		called = true
+		_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"совет"}}]}`))
+	}))
+	t.Cleanup(srv.Close)
+	models = ai.New(ai.Config{APIKey: "k", BaseURL: srv.URL, LLMModel: "llm"})
+	t.Cleanup(func() { models = ai.New(ai.Config{}) })
+
+	if got := advice(context.Background(), time.Now().Add(time.Second), domain.Check{}, "ru"); got != "" || called {
+		t.Fatalf("совет запрошен без запаса времени: %q", got)
+	}
+	if got := advice(context.Background(), time.Now().Add(20*time.Second), domain.Check{}, "ru"); got != "совет" {
+		t.Fatalf("совет при достаточном бюджете = %q", got)
 	}
 }
 

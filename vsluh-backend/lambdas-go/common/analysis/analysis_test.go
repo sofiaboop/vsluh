@@ -90,6 +90,21 @@ func TestFillersDoNotMatchInsideWords(t *testing.T) {
 	}
 }
 
+func TestHesitationSpellingsCountAsOneFiller(t *testing.T) {
+	m := Build("Ээээ, я, э-э-э, думаю. Мм, эмм, а потом ааа", nil, 60)
+
+	counts := map[string]int{}
+	for _, f := range m.FillerWords {
+		counts[f.Word] = f.Count
+	}
+	if counts["эээ"] != 2 || counts["ммм"] != 1 || counts["эм"] != 1 || counts["ааа"] != 1 {
+		t.Fatalf("запинки не сведены: %#v", counts)
+	}
+	if m.FillerCount != 5 {
+		t.Fatalf("всего паразитов = %d, ожидалось 5 (союз «а» не паразит)", m.FillerCount)
+	}
+}
+
 func TestRepeatsIgnoreStopWords(t *testing.T) {
 	m := Build("и и я я думаю думаю", nil, 60)
 

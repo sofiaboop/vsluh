@@ -54,10 +54,19 @@ type createCheckRequest struct {
 // последнего тика таймера, но не на десятки секунд.
 const durationSlackSec = 5
 
+// Бюджет запроса. API Gateway обрывает ответ на 29-й секунде, а трёхминутная
+// запись распознаётся около 18 секунд — совет модели делит с ней остаток.
+const (
+	requestBudget   = 27 * time.Second
+	adviceMaxTime   = 10 * time.Second
+	adviceMinBudget = 3 * time.Second
+)
+
 // CreateCheck принимает запись ответа, списывает кредит и возвращает разбор.
 // Кредит списывается до обращения к модели, но возвращается, если разбор
 // не состоялся: платить за нашу ошибку пользователь не должен.
 func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
+	deadline := time.Now().Add(requestBudget)
 	if !authReady() {
 		return respondError(http.StatusServiceUnavailable, "auth is not configured")
 	}
@@ -100,7 +109,7 @@ func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events
 		return respondError(http.StatusInternalServerError, "internal server error")
 	}
 
-	check, err := buildCheck(ctx, claims.Sub, claims.Email, body, audio, contentType)
+	check, err := buildCheck(ctx, deadline, claims.Sub, claims.Email, body, audio, contentType)
 	if err != nil {
 		// Разбор не состоялся — возвращаем кредит и сообщаем, что произошло.
 		restored, refundErr := users.RefundCredit(ctx, claims.Email)
@@ -131,14 +140,16 @@ func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events
 }
 
 // buildCheck распознаёт запись, считает метрики и кладёт аудио в хранилище.
-func buildCheck(ctx context.Context, userID, email string, body createCheckRequest, audio []byte, contentType string) (domain.Check, error) {
+func buildCheck(ctx context.Context, deadline time.Time, userID, email string, body createCheckRequest, audio []byte, contentType string) (domain.Check, error) {
 	language := body.Language
 	if language == "" {
 		language = "ru"
 	}
 
 	format := strings.ToLower(body.Format)
-	transcript, err := models.Transcribe(ctx, audio, format, language)
+	asrCtx, cancel := context.WithDeadline(ctx, deadline)
+	transcript, err := models.Transcribe(asrCtx, audio, format, language)
+	cancel()
 	if err != nil {
 		return domain.Check{}, err
 	}
@@ -178,22 +189,39 @@ func buildCheck(ctx context.Context, userID, email string, body createCheckReque
 		AudioKey:   storage.Key(userID, id, format),
 	}
 
+	// Совет и загрузка записи друг от друга не зависят — идут параллельно.
+	adviceCh := make(chan string, 1)
+	go func() { adviceCh <- advice(ctx, deadline, check, language) }()
+
 	if err := audioStore.Put(ctx, check.AudioKey, contentType, audio); err != nil {
 		return domain.Check{}, err
 	}
 
-	check.Advice = advice(ctx, check)
+	check.Advice = <-adviceCh
 	return check, nil
 }
 
 // advice просит текстовую модель прокомментировать ответ. Доступа к модели
 // может не быть — тогда разбор остаётся на метриках и подсказках по правилам.
-func advice(ctx context.Context, check domain.Check) string {
+// Если до конца бюджета запроса осталось мало, совет пропускаем: разбор без него
+// лучше, чем оборванный по таймауту ответ.
+func advice(ctx context.Context, deadline time.Time, check domain.Check, language string) string {
 	if !models.LLMReady() {
 		return ""
 	}
 
-	text, err := models.Advise(ctx, advicePrompt(check))
+	budget := time.Until(deadline)
+	if budget < adviceMinBudget {
+		log.Printf("advice skipped: only %s left", budget.Round(time.Millisecond))
+		return ""
+	}
+	if budget > adviceMaxTime {
+		budget = adviceMaxTime
+	}
+	ctx, cancel := context.WithTimeout(ctx, budget)
+	defer cancel()
+
+	text, err := models.Advise(ctx, advicePrompt(check, language))
 	if err != nil {
 		log.Printf("advice skipped: %v", err)
 		return ""
@@ -201,8 +229,20 @@ func advice(ctx context.Context, check domain.Check) string {
 	return text
 }
 
-func advicePrompt(check domain.Check) string {
+// adviceLanguages — языки интерфейса: совет приходит на том же языке, что и экран.
+var adviceLanguages = map[string]string{
+	"ru": "русский", "en": "английский", "de": "немецкий", "fr": "французский",
+	"es": "испанский", "it": "итальянский", "pt": "португальский", "pl": "польский",
+	"tr": "турецкий", "ar": "арабский",
+}
+
+func advicePrompt(check domain.Check, language string) string {
 	var b strings.Builder
+	name, ok := adviceLanguages[language]
+	if !ok {
+		name = adviceLanguages["ru"]
+	}
+	b.WriteString("Язык ответа: " + name + "\n")
 	if check.TopicLabel != "" {
 		b.WriteString("Тема: " + check.TopicLabel + "\n")
 	}

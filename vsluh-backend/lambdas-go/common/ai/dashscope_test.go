@@ -53,6 +53,32 @@ func TestTranscribeReadsNestedOutput(t *testing.T) {
 	}
 }
 
+func TestTranscribeMergesWordPieces(t *testing.T) {
+	// Живой ответ режет слова на куски; начало слова помечено пробелом.
+	const pieces = `{"output":{"sentence":{"text":"Ээээ, по-другому","words":[
+{"begin_time":100,"end_time":200,"text":" Э"},{"begin_time":200,"end_time":300,"text":"ээ"},
+{"begin_time":300,"end_time":400,"text":"э","punctuation":","},{"begin_time":400,"end_time":400,"text":" "},
+{"begin_time":500,"end_time":600,"text":" по"},{"begin_time":600,"end_time":650,"text":"-"},
+{"begin_time":650,"end_time":800,"text":"друг"},{"begin_time":800,"end_time":900,"text":"ому","punctuation":"."},
+{"begin_time":900,"end_time":900,"text":" "},{"begin_time":2900,"end_time":3100,"text":"На"}]},
+"text":"Ээээ, по-другому. На"}}`
+	c := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(pieces))
+	})
+
+	tr, err := c.Transcribe(context.Background(), []byte("audio"), "webm", "ru")
+	if err != nil {
+		t.Fatalf("неожиданная ошибка: %v", err)
+	}
+	// «На» после пустого куска пришло без пробела, но это новое слово.
+	if len(tr.Words) != 3 || tr.Words[0].Text != "Ээээ" || tr.Words[1].Text != "по-другому" || tr.Words[2].Text != "На" {
+		t.Fatalf("куски не склеены: %#v", tr.Words)
+	}
+	if tr.Words[1].Begin != 0.5 || tr.Words[1].End != 0.9 {
+		t.Fatalf("тайминги склеенного слова: %#v", tr.Words[1])
+	}
+}
+
 func TestTranscribeMapsSilenceToErrNoSpeech(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)

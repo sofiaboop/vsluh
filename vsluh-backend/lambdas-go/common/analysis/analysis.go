@@ -32,7 +32,7 @@ const (
 var fillers = []string{
 	"как бы", "то есть", "в общем", "в принципе", "на самом деле", "так сказать",
 	"типа того", "вот это вот", "скажем так", "короче говоря",
-	"ну", "вот", "типа", "короче", "блин", "значит", "эээ", "ээ", "эм", "мм", "ммм",
+	"ну", "вот", "типа", "короче", "блин", "значит", "эээ", "эм", "ммм", "ааа",
 	"как-то", "просто", "реально", "собственно", "допустим", "слушай",
 }
 
@@ -137,10 +137,41 @@ func tokenize(text string) []string {
 	for _, f := range fields {
 		f = strings.Trim(f, "-")
 		if f != "" {
-			out = append(out, f)
+			out = append(out, hesitation(f))
 		}
 	}
 	return out
+}
+
+// hesitation сводит запинку к одному написанию. Модель тянет звук как придётся —
+// «э-э-э», «Ээээ», «мм», — и без этого паразит ускользает от подсчёта.
+func hesitation(token string) string {
+	letters := []rune(strings.ReplaceAll(token, "-", ""))
+	if len(letters) == 0 {
+		return token
+	}
+	same := func(r rune) bool {
+		for _, l := range letters {
+			if l != r {
+				return false
+			}
+		}
+		return true
+	}
+	switch {
+	case same('э'):
+		return "эээ"
+	case same('м') && len(letters) >= 2:
+		return "ммм"
+	case same('а') && len(letters) >= 2:
+		return "ааа"
+	}
+	// «эм», «эмм», «ээм» — одна и та же запинка.
+	s := string(letters)
+	if strings.HasPrefix(s, "э") && strings.Trim(s, "эм") == "" && strings.Contains(s, "м") {
+		return "эм"
+	}
+	return token
 }
 
 // countFillers ищет паразиты по нормализованному тексту с границами слов,

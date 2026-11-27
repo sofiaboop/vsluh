@@ -57,7 +57,8 @@ func New(cfg Config) *Client {
 		baseURL:  strings.TrimSuffix(cfg.BaseURL, "/"),
 		asrModel: cfg.ASRModel,
 		llmModel: cfg.LLMModel,
-		http:     &http.Client{Timeout: 25 * time.Second},
+		// Границу задаёт контекст запроса, здесь — только страховка от зависшего сокета.
+		http: &http.Client{Timeout: 28 * time.Second},
 	}
 }
 
@@ -146,13 +147,25 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte, format, language 
 	if tr.Text == "" {
 		tr.Text = strings.TrimSpace(res.Sentence.Text)
 	}
+	// Модель отдаёт не слова, а куски: « путешеств» + «ия». Новое слово
+	// начинается с пробела, продолжение идёт без него — по этому признаку и склеиваем.
+	// После знака препинания и пустого куска на стыке предложений слово приходит
+	// без пробела, но это тоже граница. Тайминги приходят в миллисекундах.
+	boundary := true
 	for _, w := range res.Sentence.Words {
 		text := strings.TrimSpace(w.Text)
 		if text == "" {
+			boundary = true
 			continue
 		}
-		// Тайминги приходят в миллисекундах.
-		tr.Words = append(tr.Words, Word{Text: text, Begin: w.Begin / 1000, End: w.End / 1000})
+		if !boundary && strings.TrimLeft(w.Text, " \t\n") == w.Text {
+			last := &tr.Words[len(tr.Words)-1]
+			last.Text += text
+			last.End = w.End / 1000
+		} else {
+			tr.Words = append(tr.Words, Word{Text: text, Begin: w.Begin / 1000, End: w.End / 1000})
+		}
+		boundary = strings.TrimSpace(w.Punctuation) != ""
 	}
 	if tr.Text == "" {
 		return Transcript{}, ErrNoSpeech
@@ -175,6 +188,9 @@ func (c *Client) Advise(ctx context.Context, prompt string) (string, error) {
 		},
 		"max_tokens":  400,
 		"temperature": 0.6,
+		// Гибридные Qwen по умолчанию «думают» вслух: это десятки секунд
+		// и сотни токенов, которые не влезают в 29 секунд API Gateway.
+		"enable_thinking": false,
 	}
 
 	var out struct {
@@ -194,7 +210,7 @@ func (c *Client) Advise(ctx context.Context, prompt string) (string, error) {
 }
 
 const adviceSystemPrompt = `Ты — тренер по спонтанной речи. Тебе дают расшифровку устного ответа и измерения.
-Ответь по-русски, 3–5 предложений, обращайся на «ты», без списков и заголовков.
+Ответь на языке, указанном в запросе, 3–5 предложений, обращайся на «ты», без списков и заголовков.
 Сначала отметь сильную сторону ответа, затем назови одну главную проблему и дай конкретный приём,
 как её убрать в следующий раз. Не выдумывай того, чего нет в расшифровке.`
 
