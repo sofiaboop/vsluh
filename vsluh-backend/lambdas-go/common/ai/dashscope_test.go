@@ -39,7 +39,7 @@ func TestTranscribeReadsNestedOutput(t *testing.T) {
 	if err != nil {
 		t.Fatalf("неожиданная ошибка: %v", err)
 	}
-	if tr.Text != "ну, как бы, сегодня я хочу рассказать." {
+	if tr.Text != "Ну, как бы, сегодня я хочу рассказать." {
 		t.Fatalf("текст = %q", tr.Text)
 	}
 	if len(tr.Words) != 3 {
@@ -87,6 +87,19 @@ func TestTranscribeMapsSilenceToErrNoSpeech(t *testing.T) {
 
 	if _, err := c.Transcribe(context.Background(), []byte("audio"), "wav", "ru"); err != ErrNoSpeech {
 		t.Fatalf("ошибка = %v, ожидалась ErrNoSpeech", err)
+	}
+}
+
+func TestSentenceCaseOnlyFixesAllLowercaseText(t *testing.T) {
+	cases := map[string]string{
+		"я думаю, что так. ну, вот! а дальше? «да».": "Я думаю, что так. Ну, вот! А дальше? «Да».",
+		"Модель уже расставила регистр. в грузии":    "Модель уже расставила регистр. в грузии",
+		"— ну… и всё": "— Ну… И всё",
+	}
+	for in, want := range cases {
+		if got := sentenceCase(in); got != want {
+			t.Errorf("sentenceCase(%q) = %q, ждали %q", in, got, want)
+		}
 	}
 }
 

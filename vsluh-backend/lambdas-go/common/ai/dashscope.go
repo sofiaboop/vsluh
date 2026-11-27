@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // ErrNotConfigured — ключ или эндпоинт не заданы, вызывать модель нечем.
@@ -170,7 +171,33 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte, format, language 
 	if tr.Text == "" {
 		return Transcript{}, ErrNoSpeech
 	}
+	tr.Text = sentenceCase(tr.Text)
 	return tr, nil
+}
+
+// sentenceCase поднимает начала предложений, если модель отдала текст целиком
+// строчными — так она делает на части записей из браузера. Текст, где заглавные
+// уже есть, не трогаем: там регистр расставила модель, и он точнее нашего.
+func sentenceCase(text string) string {
+	for _, r := range text {
+		if unicode.IsUpper(r) {
+			return text
+		}
+	}
+	runes := []rune(text)
+	start := true
+	for i, r := range runes {
+		switch {
+		case r == '.' || r == '!' || r == '?' || r == '…':
+			start = true
+		case start && unicode.IsLetter(r):
+			runes[i] = unicode.ToUpper(r)
+			start = false
+		case start && !unicode.IsSpace(r) && r != '«' && r != '"' && r != '(' && r != '—' && r != '-':
+			start = false
+		}
+	}
+	return string(runes)
 }
 
 // Advise просит текстовую модель разобрать ответ. Вызов не обязателен:
