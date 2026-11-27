@@ -66,9 +66,11 @@ terraform {
 | `dev`  | `dev`     | `vsluh-dev`  | `https://l9rmwlm921.execute-api.eu-central-1.amazonaws.com/dev`  |
 | `main` | `prod`    | `vsluh-prod` | `https://8wqkgr6sa0.execute-api.eu-central-1.amazonaws.com/prod` |
 
-Кастомные домены `api.vsluh.club` / `api-dev.vsluh.club` из
-[variables.yml](../variables/default/variables.yml) пока не настроены — API отвечает
-по адресу, который выдал API Gateway. Проверка живости: `GET /echo`.
+Публичные хосты — `https://api-dev.vsluh.club` и `https://api.vsluh.club`: Cloudflare
+(прокси и TLS) → региональный домен API Gateway с сертификатом ACM → стейдж стека.
+Описаны в `infra/apigateway/<хост>/` (сертификат, домен, base path mapping, DNS);
+сам REST API ищется по имени `vsluh-{env}-api`, его id не хардкодится.
+Проверка живости: `GET /health` (и старый `GET /echo`).
 
 Workflow поднимает Go-лямбды (`sam build`) и катит стек (`sam deploy --resolve-s3`).
 Параметры стека собираются из [variables.yml](../variables/default/variables.yml)
@@ -76,8 +78,8 @@ Workflow поднимает Go-лямбды (`sam build`) и катит стек
 Ручной запуск с выбором окружения — через `workflow_dispatch`.
 
 Секреты репозитория: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
-`USER_BACKEND_PROD_TELEGRAM_BOT_TOKEN`, `USER_BACKEND_DEV_DASHSCOPE_API_KEY`,
-`USER_BACKEND_PROD_DASHSCOPE_API_KEY`.
+`USER_BACKEND_{DEV|PROD}_AUTH_JWT_SECRET`, `USER_BACKEND_{DEV|PROD}_DASHSCOPE_API_KEY`,
+`USER_BACKEND_PROD_TELEGRAM_BOT_TOKEN`.
 Переменные: `AWS_REGION`, `AWS_ACCOUNT_ID`.
 
 > Для `dev`-окружения секрет `USER_BACKEND_DEV_TELEGRAM_BOT_TOKEN` ещё не заведён —
@@ -122,10 +124,13 @@ POST /api/v1/services/aigc/multimodal-generation/generation
 поэтому количество слов считаем по тексту, а тайминги берём только для пауз.
 
 Текстовая модель для совета задаётся параметром стека `DashscopeLlmModel`
-(переменная CI `USER_BACKEND_{DEV|PROD}_DASHSCOPE_LLM_MODEL`). Пока она пуста,
-совета от модели нет: в workspace текстовые модели не включены и отвечают
-`AccessDenied.Unpurchased`. Пустую переменную в `sam deploy` не передаём —
-`--parameter-overrides` не принимает значение без содержимого.
+(переменная CI `USER_BACKEND_{DEV|PROD}_DASHSCOPE_LLM_MODEL`), сейчас — `qwen3.6-plus`
+через OpenAI-совместимый `/compatible-mode/v1/chat/completions`. Пустая переменная
+выключает совет: остаются подсказки по правилам. Пустое значение в `sam deploy`
+не передаём — `--parameter-overrides` не принимает значение без содержимого.
+
+Замеры на `api-dev`: запись 60 с разбирается за ~8–10 с, 180 с — за ~22 с
+(распознавание + совет), при лимите API Gateway в 29 с.
 
 Разборы и записи хранит тот же стек: таблица `ChecksTable` и приватный бакет
 `AudioBucket` (без lifecycle — записи живут бессрочно). Имена уезжают в выходы

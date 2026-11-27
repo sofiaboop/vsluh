@@ -10,8 +10,9 @@ vsluh/
 ├── .github/              # Правила (L1/L2) + GitHub Actions
 ├── docs/                 # L3: архитектура, деплой, дизайн
 ├── variables/default/    # Переменные CI
-├── manifest.yaml         # AWS SAM — заготовка, не деплоится
-├── vsluh-backend/        # Go-лямбды — заготовка, в работу не взята
+├── infra/                # Terraform: Cloudflare, S3+CloudFront, домены API
+├── manifest.yaml         # AWS SAM — API Gateway, лямбды, DynamoDB, бакет записей
+├── vsluh-backend/        # Go-лямбды: API, распознавание речи, метрики, советы
 └── vsluh-frontend/web/   # Nuxt 4 — лендинг и Telegram Mini App одной сборкой
 ```
 
@@ -20,8 +21,12 @@ vsluh/
 
 ## Стадия
 
-MVP: фронт целиком рабочий (выбор тем → барабан → таймеры → финиш).
-Бэкенда и AWS пока нет, хостинг — GitHub Pages, DNS — Cloudflare.
+Практика целиком рабочая: выбор тем → барабан → подготовка → речь → финиш.
+Аккаунты, кредиты и разбор речи (распознавание, метрики, совет модели) работают
+на `dev.vsluh.club`; на проде спрятаны флагами `NUXT_PUBLIC_FEATURE_AUTH|ANALYSIS`.
+
+Фронт — статика в S3 за CloudFront, снаружи Cloudflare. Бэкенд — API Gateway +
+Go-лямбды + DynamoDB, распознавание и советы — Alibaba Model Studio.
 
 ## Локально
 
@@ -34,5 +39,12 @@ cd vsluh-frontend/web && npm ci && npm run dev
 
 ## Деплой
 
-Пуш в `main` → [deploy-pages.yml](.github/workflows/deploy-pages.yml) → `vsluh.club`.
+| Ветка  | Фронт                     | API                        |
+| ------ | ------------------------- | -------------------------- |
+| `dev`  | `https://dev.vsluh.club`  | `https://api-dev.vsluh.club` |
+| `main` | `https://vsluh.club`      | `https://api.vsluh.club`   |
+
+Всё сначала едет в `dev`, в `main` — только `git merge --ff-only dev`.
+Фронт катит [deploy-frontend.yml](.github/workflows/deploy-frontend.yml),
+бэкенд — [deploy-backend.yml](.github/workflows/deploy-backend.yml).
 Подробности — [docs/deploy.md](docs/deploy.md).
