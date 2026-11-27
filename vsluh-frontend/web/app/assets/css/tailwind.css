@@ -2344,92 +2344,45 @@ h1 {
     font-size: 8px;
   }
 
-  .selection-mode {
-    color: #52657b;
-    gap: 5px;
-    font-size: 10.2px;
-  }
-
-  .selection-mode-option {
-    padding-bottom: 1px;
+  .selection-main {
+    margin-top: 23px;
   }
 
   .selection-duration {
-    color: #718096;
-    margin-top: 5px;
-    font-size: 11px;
+    margin-top: 10px;
+    font-size: 10px;
   }
 
-  .selection-main {
-    margin-top: 17px;
-  }
-
-  .selection-main h1 {
-    margin-top: 8px;
-    font-size: clamp(34px, 10.8vw, 47px);
+  h1 {
+    margin-top: 13px;
+    font-size: clamp(38px, 12vw, 52px);
   }
 
   .lead {
     font-size: 15px;
   }
 
-  .ambient--two {
-    opacity: 0.45;
-    width: 25rem;
-    height: 25rem;
-    bottom: -14rem;
-    right: -8rem;
-  }
-
   .chips {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    width: min(100%, 410px);
-    margin: 20px auto 11px;
-    display: grid;
+    gap: 8px;
+    margin: 24px -2px 17px;
   }
 
-  .chips .chip {
-    justify-content: center;
-    width: 100%;
-    min-height: 40px;
-    padding: 0 10px;
+  .chip {
+    min-height: 43px;
+    padding: 0 15px;
     font-size: 13px;
   }
 
-  .chips .chip--special {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: auto;
-    min-height: 32px;
-    margin-bottom: 2px;
-    padding: 0 13px;
-    font-size: 11px;
-  }
-
-  .chips .chip:last-child {
-    grid-column: 2;
-  }
-
-  .chip-label-full {
-    display: none;
-  }
-
-  .chip-label-mobile {
-    display: inline;
-  }
-
-  .mood-control {
-    font-size: 11px;
-  }
-
   .selection-action {
-    width: min(100%, 270px);
     margin-top: 23px;
   }
 
-  .selection-action .action-button {
-    min-height: 49px;
+  .action-button {
+    min-height: 56px;
+  }
+
+  .wheel-category {
+    font-size: 9px;
   }
 
   .wheel-content {
@@ -2530,11 +2483,6 @@ h1 {
 @media (width <= 430px) {
   /* На узкой шапке всё не помещается: язык сжимаем до глобуса, а регистрация
      остаётся вкладкой внутри диалога, который открывает «Вход». */
-  .topbar {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-
   .lang-code,
   .auth-nav-button--register,
   .user-menu-name {
@@ -2604,6 +2552,10 @@ h1 {
     margin-top: 18px;
   }
 
+  .wheel-content .step-label {
+    margin-bottom: 13px;
+  }
+
   .wheel-statuses .mood-pill {
     margin-top: 12px;
   }
@@ -2655,7 +2607,10 @@ h1 {
 }
 
 @media (height <= 900px) and (width > 680px) {
-  .screen {
+  /* Только таймер: крупный вопрос не влезает в 900px с отступами эталона.
+     Остальные экраны держат отступы эталона. */
+  .screen--prepare,
+  .screen--speak {
     padding-top: 24px;
     padding-bottom: 28px;
   }
@@ -2751,6 +2706,127 @@ h1 {
 
   .timer-actions {
     margin-top: 12px;
+  }
+}
+
+/* Как в эталоне: второй блок ≤680 идёт после ≤430 и низких экранов
+   и перебивает их для селектора тем. */
+@media (width <= 680px) {
+  .selection-mode {
+    color: #52657b;
+    gap: 5px;
+    font-size: 10.2px;
+  }
+
+  .selection-mode-option {
+    padding-bottom: 1px;
+  }
+
+  .selection-duration {
+    color: #718096;
+    margin-top: 5px;
+    font-size: 11px;
+  }
+
+  .selection-main {
+    margin-top: 17px;
+  }
+
+  .selection-main h1 {
+    margin-top: 8px;
+    font-size: clamp(34px, 10.8vw, 47px);
+  }
+
+  .lead {
+    font-size: 15px;
+  }
+
+  .ambient--two {
+    opacity: 0.45;
+    width: 25rem;
+    height: 25rem;
+    bottom: -14rem;
+    right: -8rem;
+  }
+
+  .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    width: min(100%, 410px);
+    margin: 20px auto 11px;
+    display: grid;
+  }
+
+  .chips .chip {
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+
+  .chips .chip--special {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: auto;
+    min-height: 32px;
+    margin-bottom: 2px;
+    padding: 0 13px;
+    font-size: 11px;
+  }
+
+  .chips .chip:last-child {
+    grid-column: 2;
+  }
+
+  .chip-label-full {
+    display: none;
+  }
+
+  .chip-label-mobile {
+    display: inline;
+  }
+
+  .mood-control {
+    font-size: 11px;
+  }
+
+  .selection-action {
+    width: min(100%, 270px);
+    margin-top: 23px;
+  }
+
+  .selection-action .action-button {
+    min-height: 49px;
+  }
+
+  .wheel-list:not(.wheel-list--settled) .wheel-topic,
+  .wheel-list--settled .wheel-row:not(.wheel-row--selected) .wheel-topic {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    -webkit-line-clamp: unset;
+    display: block;
+    overflow: hidden;
+  }
+
+  /* Размер и интерлиньяж из эталона; обрезки нет — useFitText ужимает шрифт. */
+  .wheel-list--settled .wheel-row--selected .wheel-topic {
+    white-space: normal;
+    font-size: clamp(22px, 6.8vw, 28px);
+    line-height: 1.04;
+  }
+
+  .wheel-wrap {
+    --wheel-row-height: 108px;
+    --wheel-start-offset: -270px;
+    --wheel-end-offset: -1566px;
+  }
+
+  .mood-pill {
+    text-align: center;
+    justify-content: center;
+    align-self: center;
+    width: fit-content;
+    max-width: calc(100% - 32px);
   }
 }
 

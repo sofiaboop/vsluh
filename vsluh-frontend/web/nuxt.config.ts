@@ -32,14 +32,9 @@ export default defineNuxtConfig({
       { code: 'tr', language: 'tr-TR', name: 'Türkçe', file: 'tr.json' },
       { code: 'ar', language: 'ar-SA', name: 'العربية', dir: 'rtl', file: 'ar.json' },
     ],
-    detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: 'vsluh_locale',
-      cookieSecure: true,
-      alwaysRedirect: false,
-      fallbackLocale: 'en',
-      redirectOn: 'root',
-    },
+    // Определение языка — в плагине locale.client.ts, после гидрации: встроенное
+    // срабатывает и при пререндере, где браузера нет, и запекает в HTML запасной язык.
+    detectBrowserLanguage: false,
   },
 
   components: [
