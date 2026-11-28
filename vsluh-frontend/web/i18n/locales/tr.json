@@ -88,17 +88,17 @@
     "badge": "Analiz: {count}",
     "hint": "Şu an kaç konuşma analizin var. Daha fazlası için dokun",
     "gift": {
-      "title": "{count} kredi hediye",
-      "text": "Bu {count} konuşma analizi demek. Pratikten önce «Yanıt analizi»ni aç ve hemen kullan.",
+      "title": "{count} analiz hediye",
+      "text": "Günlük ücretsiz denemene ek olarak konuşmanın {count} analizi. Pratikten önce «Yanıt analizi»ni aç ve hemen kullan.",
       "cta": "Harika"
     },
     "empty": {
-      "title": "Kredilerin bitti",
-      "text": "Konuşma analizi bir krediye mal olur. Sonraki yanıtı analiz etmek için bakiyeni yükle.",
-      "cta": "Bakiye yükle"
+      "title": "Bugünlük analiz kalmadı",
+      "text": "Yarın yeni bir ücretsiz deneme gelecek. Abonelikle her gün {n} analiz yapabilirsin.",
+      "cta": "Abone ol"
     },
     "checking": "Analiz hazırlanıyor…",
-    "error": "Kredi düşülemedi. Tekrar dene",
+    "error": "Yanıt analiz edilemedi. Tekrar dene",
     "retry": "Tekrar dene"
   },
   "report": {

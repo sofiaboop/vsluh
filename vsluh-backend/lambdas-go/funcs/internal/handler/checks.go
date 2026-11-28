@@ -213,10 +213,21 @@ func buildCheck(ctx context.Context, userID, email string, body createCheckReque
 	}
 	format := strings.ToLower(body.Format)
 
+	id, err := newCheckID()
+	if err != nil {
+		return domain.Check{}, fmt.Errorf("new check id: %w", err)
+	}
+	audioKey := storage.Key(userID, id, format)
+
+	// Запись кладём в S3 параллельно с распознаванием: одно другого не ждёт.
+	stored := make(chan error, 1)
+	go func() { stored <- audioStore.Put(ctx, audioKey, contentType, audio) }()
+
 	asrCtx, cancel := context.WithTimeout(ctx, transcribeTimeout)
 	text, words, err := transcribeCheck(asrCtx, email, body, audio, finalSegment, format, language)
 	cancel()
 	if err != nil {
+		<-stored
 		return domain.Check{}, err
 	}
 
@@ -230,11 +241,6 @@ func buildCheck(ctx context.Context, userID, email string, body createCheckReque
 
 	metrics := analysis.Build(text, words, duration)
 
-	id, err := newCheckID()
-	if err != nil {
-		return domain.Check{}, fmt.Errorf("new check id: %w", err)
-	}
-
 	now := time.Now()
 	check := domain.Check{
 		ID:         id,
@@ -247,11 +253,11 @@ func buildCheck(ctx context.Context, userID, email string, body createCheckReque
 		Transcript: text,
 		Metrics:    metrics,
 		Tips:       analysis.Tips(metrics),
-		AudioKey:   storage.Key(userID, id, format),
+		AudioKey:   audioKey,
 		Language:   language,
 	}
 
-	if err := audioStore.Put(ctx, check.AudioKey, contentType, audio); err != nil {
+	if err := <-stored; err != nil {
 		return domain.Check{}, err
 	}
 	return check, nil

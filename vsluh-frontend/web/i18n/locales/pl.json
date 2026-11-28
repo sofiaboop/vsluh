@@ -88,17 +88,17 @@
     "badge": "Analizy: {count}",
     "hint": "Ile analiz mowy masz teraz. Dotknij, aby dostać więcej",
     "gift": {
-      "title": "{count} kredyty w prezencie",
-      "text": "To {count} analizy twojej wypowiedzi. Włącz «Analizę odpowiedzi» przed praktyką i wykorzystaj je od razu.",
+      "title": "{count} analizy w prezencie",
+      "text": "To {count} analizy twojej wypowiedzi oprócz codziennej darmowej próby. Włącz «Analizę odpowiedzi» przed praktyką i wykorzystaj je od razu.",
       "cta": "Świetnie"
     },
     "empty": {
-      "title": "Kredyty się skończyły",
-      "text": "Analiza mowy kosztuje jeden kredyt. Doładuj saldo, aby przeanalizować kolejną odpowiedź.",
-      "cta": "Doładuj saldo"
+      "title": "Na dziś analizy się skończyły",
+      "text": "Jutro dostaniesz nową darmową próbę. Z subskrypcją masz {n} analiz dziennie.",
+      "cta": "Wykup subskrypcję"
     },
     "checking": "Przygotowujemy analizę…",
-    "error": "Nie udało się pobrać kredytu. Spróbuj jeszcze raz",
+    "error": "Nie udało się przeanalizować odpowiedzi. Spróbuj jeszcze raz",
     "retry": "Spróbuj jeszcze raz"
   },
   "report": {

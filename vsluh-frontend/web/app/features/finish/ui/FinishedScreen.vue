@@ -2,6 +2,7 @@
 import { ApiError } from '~/shared/api/apiInstance'
 import { createCheck, fetchAdvice, type Check, type LiveTranscript } from '~/shared/api/checks'
 import { track } from '~/shared/lib/analytics'
+import { BASIC_PLAN } from '~/shared/constants/plans'
 import { toBase64, type Recording } from '~/shared/lib/audioRecorder'
 
 const { t } = useI18n()
@@ -214,7 +215,7 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
 
     <div v-else-if="needsAnalysis && state === 'empty'" class="analysis-auth-callout">
       <strong>{{ t('credits.empty.title') }}</strong>
-      <p>{{ t('credits.empty.text') }}</p>
+      <p>{{ t('credits.empty.text', { n: BASIC_PLAN.dailyChecks }) }}</p>
       <button class="credits-buy" type="button" @click="openBuy('analysis_empty')">
         {{ t('credits.empty.cta') }}
       </button>

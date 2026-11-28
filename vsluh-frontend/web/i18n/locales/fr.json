@@ -88,17 +88,17 @@
     "badge": "Analyses : {count}",
     "hint": "Nombre d’analyses disponibles maintenant. Touchez pour en obtenir plus",
     "gift": {
-      "title": "{count} crédits offerts",
-      "text": "Cela fait {count} analyses de ta parole. Active « Analyse de la réponse » avant la pratique pour les utiliser tout de suite.",
+      "title": "{count} analyses offertes",
+      "text": "Ce sont {count} analyses de ton discours en plus de ton essai gratuit quotidien. Active «Analyse de la réponse» avant la pratique et profites-en tout de suite.",
       "cta": "Super"
     },
     "empty": {
-      "title": "Tu n’as plus de crédits",
-      "text": "Une analyse coûte un crédit. Recharge ton solde pour analyser la réponse suivante.",
-      "cta": "Recharger le solde"
+      "title": "Plus d'analyses pour aujourd'hui",
+      "text": "Un nouvel essai gratuit arrive demain. Avec un abonnement, tu as {n} analyses par jour.",
+      "cta": "S'abonner"
     },
     "checking": "Préparation de l’analyse…",
-    "error": "Impossible de débiter le crédit. Réessaie",
+    "error": "Impossible d'analyser la réponse. Réessaie",
     "retry": "Réessayer"
   },
   "report": {

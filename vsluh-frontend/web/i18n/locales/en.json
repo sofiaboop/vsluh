@@ -88,17 +88,17 @@
     "badge": "Reviews: {count}",
     "hint": "How many speech reviews you have right now. Tap to get more",
     "gift": {
-      "title": "{count} credits as a gift",
-      "text": "That's {count} speech analyses. Turn on «Answer analysis» before practice and use them right away.",
+      "title": "{count} reviews as a gift",
+      "text": "That's {count} speech reviews on top of your free daily attempt. Turn on «Answer analysis» before practice and use them right away.",
       "cta": "Great"
     },
     "empty": {
-      "title": "You are out of credits",
-      "text": "A speech analysis costs one credit. Top up your balance to analyse the next answer.",
-      "cta": "Top up balance"
+      "title": "No reviews left for today",
+      "text": "A new free attempt arrives tomorrow. With a subscription you get {n} reviews every day.",
+      "cta": "Get a subscription"
     },
     "checking": "Preparing the analysis…",
-    "error": "Could not spend a credit. Please try again",
+    "error": "Could not analyse the answer. Please try again",
     "retry": "Try again"
   },
   "report": {

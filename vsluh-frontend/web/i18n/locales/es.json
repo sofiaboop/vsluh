@@ -88,17 +88,17 @@
     "badge": "Análisis: {count}",
     "hint": "Cuántos análisis de voz tienes ahora. Toca para conseguir más",
     "gift": {
-      "title": "Te regalamos {count} créditos",
-      "text": "Son {count} análisis de tu discurso. Activa «Análisis de la respuesta» antes de practicar y úsalos enseguida.",
+      "title": "{count} análisis de regalo",
+      "text": "Son {count} análisis de tu discurso además de tu intento gratuito diario. Activa «Análisis de la respuesta» antes de practicar y úsalos ya.",
       "cta": "Genial"
     },
     "empty": {
-      "title": "Te quedaste sin créditos",
-      "text": "Un análisis de voz cuesta un crédito. Recarga tu saldo para analizar la siguiente respuesta.",
-      "cta": "Recargar saldo"
+      "title": "No quedan análisis por hoy",
+      "text": "Mañana tendrás un nuevo intento gratuito. Con una suscripción tienes {n} análisis al día.",
+      "cta": "Suscribirse"
     },
     "checking": "Preparando el análisis…",
-    "error": "No se pudo descontar el crédito. Inténtalo de nuevo",
+    "error": "No se pudo analizar la respuesta. Inténtalo de nuevo",
     "retry": "Intentar de nuevo"
   },
   "report": {

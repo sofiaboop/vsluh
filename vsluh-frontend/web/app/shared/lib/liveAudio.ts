@@ -15,6 +15,33 @@ const MIN_SEGMENT_SEC = 14
 const MAX_SEGMENT_SEC = 20
 const QUIET_RMS = 0.012
 const QUIET_RUN_SEC = 0.25
+/** Сколько отсчётов копим до обработки: ~85 мс при 48 кГц. */
+const BLOCK = 4096
+
+// Узел в аудиопотоке только копит отсчёты блоками и отдаёт их в основной поток.
+const WORKLET = `
+class VsluhTap extends AudioWorkletProcessor {
+  constructor() { super(); this.buffer = new Float32Array(${BLOCK}); this.size = 0 }
+  process(inputs) {
+    const channel = inputs[0] && inputs[0][0]
+    if (!channel) return true
+    let at = 0
+    while (at < channel.length) {
+      const take = Math.min(channel.length - at, this.buffer.length - this.size)
+      this.buffer.set(channel.subarray(at, at + take), this.size)
+      this.size += take
+      at += take
+      if (this.size === this.buffer.length) {
+        this.port.postMessage(this.buffer)
+        this.buffer = new Float32Array(${BLOCK})
+        this.size = 0
+      }
+    }
+    return true
+  }
+}
+registerProcessor('vsluh-tap', VsluhTap)
+`
 
 export interface LiveTap {
   /** Громкость последнего кадра 0..1 — для столбиков волны. */
@@ -74,9 +101,6 @@ export function startLiveTap(stream: MediaStream, onSegment?: (segment: LiveSegm
   const frame = new Float32Array(analyser.fftSize)
   const ratio = context.sampleRate / TARGET_RATE
 
-  // ScriptProcessor устарел, но AudioWorklet в Safari внутри Telegram ведёт себя
-  // нестабильно, а этот узел работает везде одинаково.
-  const processor = onSegment ? context.createScriptProcessor(4096, 1, 1) : null
   const mute = context.createGain()
   mute.gain.value = 0
 
@@ -87,6 +111,7 @@ export function startLiveTap(stream: MediaStream, onSegment?: (segment: LiveSegm
   let quietRun = 0
   let phase = 0
   let stopped = false
+  let node: AudioNode | null = null
 
   const flush = (): LiveSegment | null => {
     if (!pendingLength) return null
@@ -103,43 +128,70 @@ export function startLiveTap(stream: MediaStream, onSegment?: (segment: LiveSegm
     return segment
   }
 
-  if (processor && onSegment) {
-    processor.onaudioprocess = (event) => {
-      if (stopped) return
-      const input = event.inputBuffer.getChannelData(0)
-      // Децимация усреднением: для речи в 16 кГц этого фильтра хватает.
-      // phase — где в текущем буфере начинается окно следующего выходного отсчёта.
-      const values: number[] = []
-      let energy = 0
-      let start = phase
-      while (start + ratio <= input.length) {
-        const from = Math.max(0, Math.floor(start))
-        const to = Math.floor(start + ratio)
-        let sum = 0
-        for (let j = from; j < to; j++) sum += input[j]!
-        const value = to > from ? sum / (to - from) : 0
-        energy += value * value
-        values.push(value)
-        start += ratio
-      }
-      phase = start - input.length
-      const outLength = values.length
-      const out = new Int16Array(outLength)
-      for (let i = 0; i < outLength; i++) out[i] = Math.max(-32768, Math.min(32767, Math.round(values[i]! * 32767)))
-      pending.push(out)
-      pendingLength += out.length
-
-      const rms = outLength ? Math.sqrt(energy / outLength) : 0
-      quietRun = rms < QUIET_RMS ? quietRun + outLength / TARGET_RATE : 0
-      const length = pendingLength / TARGET_RATE
-      if ((length >= MIN_SEGMENT_SEC && quietRun >= QUIET_RUN_SEC) || length >= MAX_SEGMENT_SEC) {
-        const segment = flush()
-        if (segment) onSegment(segment)
-      }
+  const consume = (input: Float32Array) => {
+    if (stopped || !onSegment) return
+    // Децимация усреднением: для речи в 16 кГц этого фильтра хватает.
+    // phase — где в текущем буфере начинается окно следующего выходного отсчёта.
+    const values: number[] = []
+    let energy = 0
+    let start = phase
+    while (start + ratio <= input.length) {
+      const from = Math.max(0, Math.floor(start))
+      const to = Math.floor(start + ratio)
+      let sum = 0
+      for (let j = from; j < to; j++) sum += input[j]!
+      const value = to > from ? sum / (to - from) : 0
+      energy += value * value
+      values.push(value)
+      start += ratio
     }
-    source.connect(processor)
-    processor.connect(mute)
+    phase = start - input.length
+    const outLength = values.length
+    const out = new Int16Array(outLength)
+    for (let i = 0; i < outLength; i++) out[i] = Math.max(-32768, Math.min(32767, Math.round(values[i]! * 32767)))
+    pending.push(out)
+    pendingLength += out.length
+
+    const rms = outLength ? Math.sqrt(energy / outLength) : 0
+    quietRun = rms < QUIET_RMS ? quietRun + outLength / TARGET_RATE : 0
+    const length = pendingLength / TARGET_RATE
+    if ((length >= MIN_SEGMENT_SEC && quietRun >= QUIET_RUN_SEC) || length >= MAX_SEGMENT_SEC) {
+      const segment = flush()
+      if (segment) onSegment(segment)
+    }
+  }
+
+  const attach = (target: AudioNode) => {
+    node = target
+    source.connect(target)
+    target.connect(mute)
     mute.connect(context.destination)
+  }
+
+  // ScriptProcessor — запасной путь для браузеров без AudioWorklet (Safari до 14.5).
+  const attachScriptProcessor = () => {
+    if (stopped) return
+    const processor = context.createScriptProcessor(BLOCK, 1, 1)
+    processor.onaudioprocess = (event) => consume(event.inputBuffer.getChannelData(0))
+    attach(processor)
+  }
+
+  if (onSegment) {
+    if (context.audioWorklet && typeof AudioWorkletNode !== 'undefined') {
+      const url = URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' }))
+      context.audioWorklet
+        .addModule(url)
+        .then(() => {
+          if (stopped) return
+          const worklet = new AudioWorkletNode(context, 'vsluh-tap', { numberOfOutputs: 1, outputChannelCount: [1] })
+          worklet.port.onmessage = (event: MessageEvent<Float32Array>) => consume(event.data)
+          attach(worklet)
+        })
+        .catch(attachScriptProcessor)
+        .finally(() => URL.revokeObjectURL(url))
+    } else {
+      attachScriptProcessor()
+    }
   }
 
   return {
@@ -153,7 +205,7 @@ export function startLiveTap(stream: MediaStream, onSegment?: (segment: LiveSegm
       if (stopped) return null
       stopped = true
       const tail = flush()
-      processor?.disconnect()
+      node?.disconnect()
       source.disconnect()
       mute.disconnect()
       void context.close()

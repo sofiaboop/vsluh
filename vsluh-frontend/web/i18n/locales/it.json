@@ -88,17 +88,17 @@
     "badge": "Analisi: {count}",
     "hint": "Quante analisi del parlato hai adesso. Tocca per averne di più",
     "gift": {
-      "title": "{count} crediti in regalo",
-      "text": "Sono {count} analisi del tuo parlato. Attiva «Analisi della risposta» prima della pratica e usali subito.",
+      "title": "{count} analisi in regalo",
+      "text": "Sono {count} analisi del tuo discorso oltre al tentativo gratuito quotidiano. Attiva «Analisi della risposta» prima della pratica e usale subito.",
       "cta": "Ottimo"
     },
     "empty": {
-      "title": "Hai finito i crediti",
-      "text": "Un’analisi costa un credito. Ricarica il saldo per analizzare la prossima risposta.",
-      "cta": "Ricarica il saldo"
+      "title": "Analisi finite per oggi",
+      "text": "Domani avrai un nuovo tentativo gratuito. Con un abbonamento hai {n} analisi al giorno.",
+      "cta": "Abbonati"
     },
     "checking": "Stiamo preparando l’analisi…",
-    "error": "Non è stato possibile scalare il credito. Riprova",
+    "error": "Impossibile analizzare la risposta. Riprova",
     "retry": "Riprova"
   },
   "report": {

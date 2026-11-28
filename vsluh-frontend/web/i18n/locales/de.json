@@ -88,17 +88,17 @@
     "badge": "Analysen: {count}",
     "hint": "So viele Sprachanalysen hast du gerade. Tippe, um mehr zu bekommen",
     "gift": {
-      "title": "{count} Credits geschenkt",
-      "text": "Das sind {count} Analysen deiner Rede. Schalte vor der Übung «Antwortanalyse» ein und nutze sie sofort.",
+      "title": "{count} Analysen geschenkt",
+      "text": "Das sind {count} Analysen deiner Rede zusätzlich zum täglichen Gratisversuch. Schalte vor der Übung «Antwortanalyse» ein und nutze sie sofort.",
       "cta": "Super"
     },
     "empty": {
-      "title": "Deine Credits sind aufgebraucht",
-      "text": "Eine Sprachanalyse kostet einen Credit. Lade dein Guthaben auf, um die nächste Antwort zu analysieren.",
-      "cta": "Guthaben aufladen"
+      "title": "Für heute keine Analysen mehr",
+      "text": "Morgen gibt es einen neuen Gratisversuch. Mit einem Abo bekommst du {n} Analysen pro Tag.",
+      "cta": "Abo abschließen"
     },
     "checking": "Analyse wird vorbereitet…",
-    "error": "Credit konnte nicht abgebucht werden. Versuch es noch einmal",
+    "error": "Die Antwort konnte nicht analysiert werden. Versuch es noch einmal",
     "retry": "Noch einmal versuchen"
   },
   "report": {

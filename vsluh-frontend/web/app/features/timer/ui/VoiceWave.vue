@@ -6,7 +6,7 @@ import { micLevel } from '~/composables/useRecorder'
  * бегут справа налево, высота — громкость микрофона в этот момент.
  */
 const canvas = ref<HTMLCanvasElement | null>(null)
-const paused = toRef(defineProps<{ paused?: boolean }>(), 'paused')
+const props = defineProps<{ paused?: boolean }>()
 
 const BAR = 3
 const GAP = 3
@@ -37,7 +37,7 @@ function draw(now: number) {
   peak = Math.max(peak, micLevel())
   if (now - last >= STEP_MS) {
     last = now
-    levels.push(paused.value ? 0 : peak)
+    levels.push(props.paused ? 0 : peak)
     peak = 0
     if (levels.length > count) levels = levels.slice(levels.length - count)
   }

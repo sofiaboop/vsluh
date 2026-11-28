@@ -88,17 +88,17 @@
     "badge": "Análises: {count}",
     "hint": "Quantas análises de fala você tem agora. Toque para conseguir mais",
     "gift": {
-      "title": "Ganhe {count} créditos",
-      "text": "São {count} análises da sua fala. Ative «Análise da resposta» antes de praticar e use já.",
+      "title": "{count} análises de presente",
+      "text": "São {count} análises da sua fala além da tentativa grátis diária. Ative «Análise da resposta» antes de praticar e use-as na hora.",
       "cta": "Ótimo"
     },
     "empty": {
-      "title": "Seus créditos acabaram",
-      "text": "A análise de fala custa um crédito. Recarregue o saldo para analisar a próxima resposta.",
-      "cta": "Recarregar saldo"
+      "title": "Acabaram as análises de hoje",
+      "text": "Amanhã chega uma nova tentativa grátis. Com uma assinatura você tem {n} análises por dia.",
+      "cta": "Assinar"
     },
     "checking": "Preparando a análise…",
-    "error": "Não foi possível debitar o crédito. Tente de novo",
+    "error": "Não foi possível analisar a resposta. Tente de novo",
     "retry": "Tentar de novo"
   },
   "report": {
