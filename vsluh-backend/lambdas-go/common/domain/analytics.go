@@ -3,8 +3,10 @@ package domain
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
 	"unicode/utf8"
 )
@@ -195,6 +197,7 @@ type Summary struct {
 	PaymentMethods  map[string]int          `json:"payment_methods"`
 	Languages       map[string]int          `json:"languages"`
 	Countries       map[string]int          `json:"countries"`
+	Sources         map[string]int          `json:"sources"`
 	SupportMessages []SupportView           `json:"support_messages"`
 	Recent          []RecentEvent           `json:"recent"`
 }
@@ -219,6 +222,28 @@ func (e Event) who() string {
 		anon = anon[:6]
 	}
 	return "anon:" + anon
+}
+
+// SourceDirect — заход без метки и без внешнего реферера.
+const SourceDirect = "direct"
+
+// eventSource — откуда пришёл посетитель: метка utm_source (или ref) важнее
+// реферера, переходы внутри своего домена — прямой заход.
+func eventSource(e Event) string {
+	for _, key := range []string{"utm_source", "ref"} {
+		if v := strings.ToLower(strings.TrimSpace(propString(e.Props, key))); v != "" {
+			return TruncateRunes(v, 60)
+		}
+	}
+	ref, err := url.Parse(e.Referrer)
+	if err != nil {
+		return SourceDirect
+	}
+	host := strings.TrimPrefix(strings.ToLower(ref.Hostname()), "www.")
+	if host == "" || host == "vsluh.club" || strings.HasSuffix(host, ".vsluh.club") {
+		return SourceDirect
+	}
+	return host
 }
 
 func propString(props map[string]any, key string) string {
@@ -268,6 +293,12 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 	methods := uniqueCounter{}
 	langs := uniqueCounter{}
 	countries := uniqueCounter{}
+	// Первый внешний источник посетителя за период; без такого — прямой заход.
+	type touch struct {
+		ts  int64
+		src string
+	}
+	firstTouch := map[string]touch{}
 
 	for _, e := range events {
 		s.EventsTotal++
@@ -287,6 +318,16 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 		if e.Name == "payment_method_select" {
 			methods.add(propString(e.Props, "method"), actor)
 		}
+		if e.Name == "page_view" && e.AnonID != "" {
+			src := eventSource(e)
+			cur, seen := firstTouch[e.AnonID]
+			switch {
+			case !seen:
+				firstTouch[e.AnonID] = touch{e.TS, src}
+			case src != SourceDirect && (cur.src == SourceDirect || e.TS < cur.ts):
+				firstTouch[e.AnonID] = touch{e.TS, src}
+			}
+		}
 	}
 	s.Visitors = len(visitors)
 	s.Users = len(users)
@@ -304,6 +345,10 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 	s.PaymentMethods = methods.counts(map[string]int{"card_ru": 0, "telegram_stars": 0, "card_foreign": 0})
 	s.Languages = langs.counts(map[string]int{})
 	s.Countries = countries.counts(map[string]int{})
+	s.Sources = map[string]int{}
+	for _, t := range firstTouch {
+		s.Sources[t.src]++
+	}
 
 	latest := make([]Event, len(events))
 	copy(latest, events)

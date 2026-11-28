@@ -118,3 +118,29 @@ func TestSummarize(t *testing.T) {
 		t.Fatal("props в ленте не должны быть null")
 	}
 }
+
+func TestSummarizeSources(t *testing.T) {
+	pv := func(ts int64, anon, referrer string, props map[string]any) Event {
+		return Event{Day: "2026-11-28", TS: ts, SortKey: EventSortKey(ts, "00000000"), Name: "page_view", AnonID: anon, Referrer: referrer, Props: props}
+	}
+	s := Summarize([]Event{
+		pv(1, "anon-direct1", "", nil),
+		pv(2, "anon-direct1", "https://vsluh.club/profile", nil),
+		pv(3, "anon-google1", "", nil),
+		pv(4, "anon-google1", "https://www.Google.com/search?q=x", nil),
+		pv(5, "anon-google1", "https://t.me/later", nil),
+		pv(6, "anon-utmtag1", "https://t.me/channel", map[string]any{"utm_source": " Telegram_Ads "}),
+		pv(7, "anon-devsub1", "https://dev.vsluh.club/", nil),
+		{Day: "2026-11-28", TS: 8, SortKey: EventSortKey(8, "00000000"), Name: "check_done", AnonID: "anon-other01", Referrer: "https://ya.ru/"},
+	}, []string{"2026-11-28"}, time.Unix(0, 0))
+
+	want := map[string]int{"direct": 2, "google.com": 1, "telegram_ads": 1}
+	if len(s.Sources) != len(want) {
+		t.Fatalf("источники: %+v", s.Sources)
+	}
+	for k, v := range want {
+		if s.Sources[k] != v {
+			t.Fatalf("источники: %+v", s.Sources)
+		}
+	}
+}

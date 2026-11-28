@@ -66,6 +66,10 @@ const METHOD_LABELS: Record<string, string> = {
   card_foreign: 'Зарубежная карта',
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  direct: 'Прямой заход',
+}
+
 const PROP_LABELS: Record<string, string> = {
   source: 'откуда',
   method: 'способ',
@@ -82,6 +86,10 @@ const PROP_LABELS: Record<string, string> = {
   to: 'на',
   on: 'вкл',
   status: 'код',
+  utm_source: 'метка',
+  utm_medium: 'канал',
+  utm_campaign: 'кампания',
+  ref: 'реф',
 }
 
 const PERIODS = [
@@ -262,6 +270,7 @@ function ranked(map: Record<string, number>, labels: Record<string, string> = {}
 const methods = computed(() => ranked(summary.value?.paymentMethods ?? {}, METHOD_LABELS))
 const languages = computed(() => ranked(summary.value?.languages ?? {}))
 const countries = computed(() => ranked(summary.value?.countries ?? {}))
+const sources = computed(() => ranked(summary.value?.sources ?? {}, SOURCE_LABELS))
 const events = computed(() =>
   ranked(summary.value?.byName ?? {}, EVENT_LABELS).slice(0, 10),
 )
@@ -376,8 +385,9 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
         </article>
       </section>
 
-      <section class="stats-grid stats-grid--three">
+      <section class="stats-grid stats-grid--four">
         <article v-for="block in [
+          { title: 'Откуда пришли', rows: sources, empty: 'Нет данных' },
           { title: 'Способы оплаты', rows: methods, empty: 'Ещё никто не выбирал' },
           { title: 'Языки', rows: languages, empty: 'Нет данных' },
           { title: 'Страны', rows: countries, empty: 'Нет данных' },

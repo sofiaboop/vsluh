@@ -1483,6 +1483,10 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.stats-grid--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .stats-card-head {
   justify-content: space-between;
   align-items: baseline;
@@ -1732,6 +1736,16 @@
   .stats-grid,
   .stats-grid--funnels,
   .stats-grid--three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats-grid--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .stats-grid--four {
     grid-template-columns: minmax(0, 1fr);
   }
 }

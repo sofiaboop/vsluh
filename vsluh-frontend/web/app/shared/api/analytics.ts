@@ -36,6 +36,7 @@ export interface AnalyticsSummary {
   paymentMethods: Record<string, number>
   languages: Record<string, number>
   countries: Record<string, number>
+  sources: Record<string, number>
   supportMessages: SupportMessage[]
   recent: RecentEvent[]
 }
@@ -53,6 +54,7 @@ interface SummaryPayload {
   payment_methods: Record<string, number> | null
   languages: Record<string, number> | null
   countries: Record<string, number> | null
+  sources: Record<string, number> | null
   support_messages: SupportMessage[] | null
   recent: RecentEvent[] | null
 }
@@ -73,6 +75,7 @@ export async function fetchSummary(input: { key: string; from: string; to: strin
     paymentMethods: p.payment_methods ?? {},
     languages: p.languages ?? {},
     countries: p.countries ?? {},
+    sources: p.sources ?? {},
     supportMessages: p.support_messages ?? [],
     recent: p.recent ?? [],
   }
