@@ -30,7 +30,7 @@ const localizedRoutes = LOCALES.flatMap(({ code }) =>
  * Явный выбор в переключателе лежит в cookie и побеждает язык браузера.
  * Поисковых ботов не уводим — им нужен ровно тот адрес, который они спросили.
  */
-const localeRedirect = `(function(){try{var L=${JSON.stringify(LOCALES.map((l) => l.code))},D='${DEFAULT_LOCALE}',p=location.pathname,m=p.match(/^\\/([a-z]{2})(?=\\/|$)/);if(m&&L.indexOf(m[1])>0)return;if(/bot|crawl|spider|slurp|lighthouse|preview|facebookexternalhit|vkshare|whatsapp/i.test(navigator.userAgent))return;var c=(document.cookie.match(/(?:^|; )vsluh_locale=([a-z]{2})/)||[])[1],t=c&&L.indexOf(c)>=0?c:'';if(!t){var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!t;i++){var k=String(n[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>=0)t=k}t=t||'en'}if(t!==D)location.replace('/'+t+(p==='/'?'':p)+location.search+location.hash)}catch(e){}})()`
+const localeRedirect = `(function(){try{var L=${JSON.stringify(LOCALES.map((l) => l.code))},D='${DEFAULT_LOCALE}',p=location.pathname,m=p.match(/^\\/([a-z]{2})(?=\\/|$)/);if(m&&L.indexOf(m[1])>0||/^\\/stats(\\/|$)/.test(p))return;if(/bot|crawl|spider|slurp|lighthouse|preview|facebookexternalhit|vkshare|whatsapp/i.test(navigator.userAgent))return;var c=(document.cookie.match(/(?:^|; )vsluh_locale=([a-z]{2})/)||[])[1],t=c&&L.indexOf(c)>=0?c:'';if(!t){var n=navigator.languages||[navigator.language||''];for(var i=0;i<n.length&&!t;i++){var k=String(n[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>=0)t=k}t=t||'en'}if(t!==D)location.replace('/'+t+(p==='/'?'':p)+location.search+location.hash)}catch(e){}})()`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-01-01',

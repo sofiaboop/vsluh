@@ -178,20 +178,32 @@ function onVisibility() {
   else clearTimeout(timer)
 }
 
-onMounted(() => {
-  document.addEventListener('visibilitychange', onVisibility)
-  const fromUrl = new URLSearchParams(location.search).get('key')
-  const stored = fromUrl || localStorage.getItem(KEY_STORAGE) || ''
-  if (fromUrl) {
+function useKey(value: string) {
+  key.value = value
+  keyDraft.value = value
+  known = new Set()
+  void load()
+}
+
+// Пока страница гидрируется, Nuxt держит маршрут без query и возвращает настоящий
+// уже после монтирования — поэтому ключ из ссылки ловим наблюдателем, а не в onMounted.
+const router = useRouter()
+watch(
+  () => router.currentRoute.value.query.key,
+  (fromUrl) => {
+    if (!import.meta.client || typeof fromUrl !== 'string' || !fromUrl) return
     localStorage.setItem(KEY_STORAGE, fromUrl)
     // ключ не должен оставаться в адресной строке и истории
-    history.replaceState(null, '', location.pathname)
-  }
-  if (stored) {
-    key.value = stored
-    keyDraft.value = stored
-    void load()
-  }
+    void router.replace({ query: {} })
+    if (fromUrl !== key.value) useKey(fromUrl)
+  },
+  { immediate: true },
+)
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibility)
+  const stored = localStorage.getItem(KEY_STORAGE)
+  if (stored && !key.value) useKey(stored)
 })
 
 onBeforeUnmount(() => {
