@@ -17,6 +17,8 @@ func Headers() map[string]string {
 		"Access-Control-Allow-Origin":  "*",
 		"Access-Control-Allow-Headers": "Content-Type,Authorization,X-Telegram-Init-Data",
 		"Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+		// Браузер кэширует preflight и не тратит лишний круг до API перед каждым запросом.
+		"Access-Control-Max-Age": "7200",
 	}
 }
 

@@ -79,6 +79,7 @@ Resources:
         AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
         AllowHeaders: "'Content-Type,Authorization,X-Telegram-Init-Data'"
         AllowOrigin: "'*'"
+        MaxAge: "'7200'"
       MethodSettings:
         - ResourcePath: '/*'
           HttpMethod: '*'

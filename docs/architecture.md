@@ -154,7 +154,7 @@ api.vsluh.club    API Gateway → Go Lambda         →  REST API, разбор 
 ## Живая расшифровка
 
 Распознавание — около 6 с на минуту записи, поэтому фронт режет речь на WAV-куски
-(16 кГц, моно, PCM16, до ~20 с) и отправляет их, пока человек говорит.
+(16 кГц, моно, PCM16, 10–14 с) и отправляет их, пока человек говорит.
 
 - `POST /v1/checks/segments` `{"session_id","index","offset_sec","format":"wav","audio_base64","language"}`:
   `session_id` — `[A-Za-z0-9-]{8,64}`, `index` — 0..63, `offset_sec` ≥ 0. Кусок больше 2 МБ —
@@ -231,7 +231,7 @@ api.vsluh.club    API Gateway → Go Lambda         →  REST API, разбор 
 | Хватает разборов           | разбор не показываем         | `402 not enough credits` |
 | Подписка ещё не действует  | статус берём из `user.plan`  | `409 subscription already active` |
 | Имя в профиле 1..60        | `maxlength` в форме          | `422 name is required` / `name is too long` |
-| Кусок живой записи до 2 МБ | куски по ~20 с               | `413 audio is too large` |
+| Кусок живой записи до 2 МБ | куски по 10–14 с             | `413 audio is too large` |
 | Обращение с текстом и контактом | ошибка под формой       | `422 message is required` / `contact is required` |
 | Запись не пустая           | пустую не отправляем         | `400 invalid audio payload` |
 | Запись до 6 МБ             | пишем 32 кбит/с              | `413 recording is too large` |

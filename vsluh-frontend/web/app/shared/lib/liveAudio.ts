@@ -10,9 +10,12 @@ export interface LiveSegment {
 }
 
 const TARGET_RATE = 16000
-/** Кусок режем в паузе после 14 с, но не позже 20 с: так слова не рвутся пополам. */
-const MIN_SEGMENT_SEC = 14
-const MAX_SEGMENT_SEC = 20
+/**
+ * Кусок режем в паузе после 10 с, но не позже 14 с: так слова не рвутся пополам,
+ * а хвост, который распознаётся уже после «Закончить», остаётся коротким.
+ */
+const MIN_SEGMENT_SEC = 10
+const MAX_SEGMENT_SEC = 14
 const QUIET_RMS = 0.012
 const QUIET_RUN_SEC = 0.25
 /** Сколько отсчётов копим до обработки: ~85 мс при 48 кГц. */
