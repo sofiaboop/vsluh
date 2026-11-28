@@ -331,6 +331,8 @@
   "mic": {
     "denied": "Kein Mikrofonzugriff — erlaube ihn in den Browsereinstellungen, sonst klappt die Aufnahme nicht",
     "unsupported": "Dieser Browser kann keinen Ton aufnehmen. Öffne die Seite in Safari oder Chrome",
-    "retry": "Erlauben"
+    "retry": "Erlauben",
+    "deniedShort": "Kein Mikrofonzugriff — erlaube ihn in den Einstellungen",
+    "unsupportedShort": "Dieser Browser kann nicht aufnehmen — öffne Safari oder Chrome"
   }
 }

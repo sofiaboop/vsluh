@@ -319,12 +319,12 @@
 
 .account-logout {
   color: #718096;
-  text-underline-offset: 4px;
   margin: 28px auto 0;
+  padding-bottom: 3px;
   font-size: 11px;
   font-weight: 500;
   line-height: 16.5px;
-  text-decoration: underline;
+  border-bottom: 1px solid;
   display: block;
 }
 
@@ -902,7 +902,7 @@
   gap: 10px;
   width: min(1040px, 100% - 76px);
   min-height: 38px;
-  margin: -6px auto 10px;
+  margin: -6px auto 18px;
   padding: 6px 6px 6px 8px;
   font-size: 12px;
   font-weight: 600;
@@ -971,12 +971,30 @@
   transform: translateY(-6px);
 }
 
+.mic-banner-text--short {
+  display: none;
+}
+
+/* На низких экранах эталон подтягивает выбор тем под шапку; с баннером это наложение. */
+.mic-banner ~ .screen .selection-content {
+  top: 0;
+}
+
 @media (max-width: 680px) {
   .mic-banner {
     border-radius: 18px;
     width: calc(100% - 32px);
     margin-top: -4px;
+    margin-bottom: 14px;
     font-size: 11px;
+  }
+
+  .mic-banner-text--full {
+    display: none;
+  }
+
+  .mic-banner-text--short {
+    display: block;
   }
 }
 

@@ -331,6 +331,8 @@
   "mic": {
     "denied": "Nessun accesso al microfono — consentilo nelle impostazioni del browser, altrimenti la registrazione non funzionerà",
     "unsupported": "Questo browser non può registrare audio. Apri il sito in Safari o Chrome",
-    "retry": "Consenti"
+    "retry": "Consenti",
+    "deniedShort": "Nessun accesso al microfono — consentilo nelle impostazioni",
+    "unsupportedShort": "Questo browser non registra — apri Safari o Chrome"
   }
 }

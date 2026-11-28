@@ -75,15 +75,19 @@ useEventListener(import.meta.client ? window : null, 'keydown', (e: KeyboardEven
           </nav>
         </div>
         <div v-else class="auth-nav">
-          <button class="auth-nav-button" type="button" @click="openAuth('login')">
-            {{ t('auth.login') }}
-          </button>
           <button
             class="auth-nav-button auth-nav-button--register"
             type="button"
             @click="openAuth('register')"
           >
             {{ t('auth.register') }}
+          </button>
+          <button
+            class="auth-nav-button auth-nav-button--login"
+            type="button"
+            @click="openAuth('login')"
+          >
+            {{ t('auth.login') }}
           </button>
         </div>
       </template>

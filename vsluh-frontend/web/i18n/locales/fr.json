@@ -331,6 +331,8 @@
   "mic": {
     "denied": "Pas d’accès au micro — autorisez-le dans les réglages du navigateur, sinon l’enregistrement ne fonctionnera pas",
     "unsupported": "Ce navigateur ne peut pas enregistrer le son. Ouvrez le site dans Safari ou Chrome",
-    "retry": "Autoriser"
+    "retry": "Autoriser",
+    "deniedShort": "Pas d'accès au micro — autorise-le dans les réglages",
+    "unsupportedShort": "Ce navigateur ne peut pas enregistrer — ouvre Safari ou Chrome"
   }
 }

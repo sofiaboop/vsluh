@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { track } from '~/shared/lib/analytics'
+import { isRecordingSupported } from '~/shared/lib/audioRecorder'
 
 /**
  * Красный баннер под шапкой: висит всё время, пока микрофон закрыт
@@ -10,6 +11,8 @@ const { state, prepare, release } = useRecorder()
 const stage = useState<string>('practice-stage')
 
 const permissionDenied = ref(false)
+// Браузер без записи видно сразу, не дожидаясь первой попытки начать ответ.
+const recordingSupported = ref(true)
 let permission: PermissionStatus | null = null
 
 function syncPermission() {
@@ -17,6 +20,7 @@ function syncPermission() {
 }
 
 onMounted(async () => {
+  recordingSupported.value = isRecordingSupported()
   try {
     permission = await navigator.permissions.query({ name: 'microphone' as PermissionName })
     syncPermission()
@@ -29,7 +33,7 @@ onMounted(async () => {
 onBeforeUnmount(() => permission?.removeEventListener('change', syncPermission))
 
 const kind = computed<'denied' | 'unsupported' | null>(() => {
-  if (state.value === 'unsupported') return 'unsupported'
+  if (state.value === 'unsupported' || !recordingSupported.value) return 'unsupported'
   if (state.value === 'denied' || permissionDenied.value) return 'denied'
   return null
 })
@@ -58,7 +62,8 @@ async function retry() {
   <Transition name="mic-banner">
     <div v-if="kind" class="mic-banner" role="alert">
       <span class="mic-banner-icon" aria-hidden="true">!</span>
-      <span class="mic-banner-text">{{ t(`mic.${kind}`) }}</span>
+      <span class="mic-banner-text mic-banner-text--full">{{ t(`mic.${kind}`) }}</span>
+      <span class="mic-banner-text mic-banner-text--short">{{ t(`mic.${kind}Short`) }}</span>
       <button
         v-if="kind === 'denied'"
         type="button"

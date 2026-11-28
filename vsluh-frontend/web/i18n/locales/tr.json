@@ -331,6 +331,8 @@
   "mic": {
     "denied": "Mikrofon erişimi yok — tarayıcı ayarlarından izin ver, yoksa kayıt çalışmaz",
     "unsupported": "Bu tarayıcı ses kaydedemiyor. Siteyi Safari veya Chrome’da aç",
-    "retry": "İzin ver"
+    "retry": "İzin ver",
+    "deniedShort": "Mikrofon erişimi yok — ayarlardan izin ver",
+    "unsupportedShort": "Bu tarayıcı kayıt yapamıyor — Safari veya Chrome'u aç"
   }
 }

@@ -331,6 +331,8 @@
   "mic": {
     "denied": "Brak dostępu do mikrofonu — zezwól w ustawieniach przeglądarki, inaczej nagrywanie nie zadziała",
     "unsupported": "Ta przeglądarka nie nagrywa dźwięku. Otwórz stronę w Safari lub Chrome",
-    "retry": "Zezwól"
+    "retry": "Zezwól",
+    "deniedShort": "Brak dostępu do mikrofonu — zezwól w ustawieniach",
+    "unsupportedShort": "Ta przeglądarka nie nagrywa — otwórz Safari lub Chrome"
   }
 }

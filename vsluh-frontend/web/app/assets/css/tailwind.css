@@ -164,6 +164,21 @@
   transform: translateY(-1px);
 }
 
+.auth-nav-button--login {
+  background: #ffffff75;
+  border: 1px solid #5ea9ff66;
+  border-radius: 999px;
+  padding: 10px 17px;
+  transition:
+    background 0.18s,
+    transform 0.18s;
+}
+
+.auth-nav-button--login:hover {
+  color: #408fdc;
+  background: #a7d6ff33;
+}
+
 .lang {
   position: relative;
 }
@@ -2311,6 +2326,15 @@ h1 {
     font-size: 12px;
   }
 
+  .auth-nav-button--login {
+    padding: 8px 12px;
+  }
+
+  /* В макете со входом высоту строки задают сами кнопки, а не «Поддержать». */
+  .topbar-actions:has(.auth-nav) {
+    min-height: 0;
+  }
+
   .auth-dialog {
     padding: 28px 24px 24px;
   }
@@ -2481,10 +2505,10 @@ h1 {
 }
 
 @media (width <= 430px) {
-  /* На узкой шапке всё не помещается: язык сжимаем до глобуса, а регистрация
-     остаётся вкладкой внутри диалога, который открывает «Вход». */
+  /* На узкой шапке всё не помещается: как в макете, от логотипа остаётся знак,
+     а язык сжимаем до глобуса. */
+  .brand > span:last-child,
   .lang-code,
-  .auth-nav-button--register,
   .user-menu-name {
     display: none;
   }
