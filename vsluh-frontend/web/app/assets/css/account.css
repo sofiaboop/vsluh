@@ -340,30 +340,32 @@
 
 .plans-back {
   color: #718096;
-  float: left;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  width: fit-content;
   padding: 5px 0;
   font-size: 11px;
   font-weight: 600;
   line-height: 16.5px;
   text-decoration: none;
-  display: inline-flex;
+  display: flex;
 }
 
 .plans-back:hover {
   color: #344157;
 }
 
-.plans-content .account-kicker {
-  clear: both;
+.plans-head {
+  margin: 22px 0 28px;
+}
+
+.plans-head .account-kicker {
   letter-spacing: 0.18em;
-  padding-top: 30px;
 }
 
 .plans-title {
   letter-spacing: -0.05em;
-  margin: 12px 0 7px;
+  margin: 9px 0 7px;
   font-size: 52px;
   line-height: 1.1;
 }
@@ -377,24 +379,22 @@
   background: #ffffff7a;
   border: 1px solid #ffffffe0;
   border-radius: 26px;
-  flex-direction: column;
-  width: min(100%, 339px);
+  width: calc((100% - 24px) / 3);
   min-height: 330px;
-  margin: 28px auto 0;
-  padding: 34px 27px 27px;
+  margin: 0 auto;
+  padding: 28px 26px 25px;
   transition:
     background 0.2s,
     border-color 0.2s,
     box-shadow 0.2s,
     transform 0.2s;
-  display: flex;
+  display: block;
   box-shadow: 0 18px 48px #1f365312;
 }
 
 .plan-card.is-selected {
   background: radial-gradient(circle at 100% 0, #a7d6ff40, #0000 45%), #ffffffa3;
-  border-color: #5ea9ff4d;
-  transform: translateY(-3px);
+  border-color: #5ea9ff8c;
   box-shadow: 0 22px 55px #1f36531a;
 }
 
@@ -403,13 +403,13 @@
   margin: 0;
   font-size: 12px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 24px;
 }
 
 .plan-price {
   align-items: baseline;
   gap: 6px;
-  margin: 21px 0 0;
+  margin: 19px 0 0;
   display: flex;
 }
 
@@ -433,7 +433,7 @@
   align-items: center;
   gap: 12px;
   height: 77px;
-  margin-top: 26px;
+  margin: 26px 0 24px;
   display: flex;
 }
 
@@ -457,8 +457,8 @@
   background: #a7d6ff38;
   border: 1px solid #5ea9ff59;
   border-radius: 999px;
+  width: 100%;
   height: 49px;
-  margin-top: auto;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -485,7 +485,7 @@
   border-radius: 26px;
   width: min(720px, 100%);
   margin: 22px auto 0;
-  padding: 27px;
+  padding: 26px;
   animation: 0.36s cubic-bezier(0.22, 1, 0.36, 1) both enter;
   box-shadow: 0 18px 48px #1f365312;
 }
@@ -493,9 +493,15 @@
 .pay-summary {
   border-bottom: 1px solid #0a10200f;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  padding-bottom: 22px;
+  align-items: flex-end;
+  gap: 20px;
+  padding-bottom: 20px;
+  display: flex;
+}
+
+.pay-summary > div {
+  flex-direction: column;
+  gap: 5px;
   display: flex;
 }
 
@@ -511,15 +517,15 @@
 
 .pay-summary strong {
   color: #172136;
-  margin-top: 4px;
   font-size: 19px;
   font-weight: 600;
   line-height: 28.5px;
   display: block;
 }
 
-.pay-summary-price {
+.pay-summary > .pay-summary-price {
   text-align: right;
+  align-items: flex-end;
 }
 
 .pay-summary-price strong {
@@ -531,29 +537,29 @@
 }
 
 .pay-summary-price small {
-  margin-top: 5px;
+  text-transform: none;
 }
 
 .pay-methods {
   border: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
   min-width: 0;
-  margin: 0;
-  padding: 20px 0 0;
-  display: grid;
+  margin: 21px 0 0;
+  padding: 0;
 }
 
 .pay-methods legend {
   color: #526b86;
-  float: left;
-  grid-column: 1 / -1;
-  width: 100%;
-  margin-bottom: 11px;
-  padding: 20px 0 0;
+  margin-bottom: 12px;
+  padding: 0;
   font-size: 11px;
   font-weight: 600;
   line-height: 16.5px;
+}
+
+.pay-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  display: grid;
 }
 
 .pay-method {
@@ -565,7 +571,7 @@
   align-items: center;
   gap: 9px;
   height: 54px;
-  padding: 0 14px;
+  padding: 0 13px;
   font-size: 10px;
   font-weight: 600;
   line-height: 15px;
@@ -583,10 +589,11 @@
 
 .pay-method input {
   opacity: 0;
-  position: absolute;
-  inset: 0;
-  cursor: pointer;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
   margin: 0;
+  position: absolute;
 }
 
 .pay-method:has(input:focus-visible) {
@@ -626,6 +633,7 @@
 .pay-continue {
   width: min(280px, 100%);
   margin: 20px auto 0;
+  display: block;
 }
 
 /* ---------- спасибо ---------- */
@@ -638,8 +646,8 @@
   flex-direction: column;
   align-items: center;
   width: min(100%, 640px);
-  margin: 75px auto 0;
-  padding: 51px 55px 45px;
+  margin: auto;
+  padding: 50px 54px 44px;
   animation: 0.48s cubic-bezier(0.22, 1, 0.36, 1) both enter;
   display: flex;
   box-shadow: 0 24px 65px #1f36531a;
@@ -652,7 +660,7 @@
   place-items: center;
   width: 66px;
   height: 66px;
-  margin-bottom: 30px;
+  margin-bottom: 22px;
   display: grid;
 }
 
@@ -666,9 +674,14 @@
   transform: rotate(45deg);
 }
 
+.thanks-card .account-kicker {
+  letter-spacing: 0.18em;
+  line-height: 24px;
+}
+
 .thanks-title {
   letter-spacing: -0.05em;
-  margin: 12px 0 14px;
+  margin: 9px 0 7px;
   font-size: 52px;
   line-height: 1.1;
 }
@@ -676,7 +689,7 @@
 .thanks-text {
   color: #718096;
   max-width: 520px;
-  margin: 0;
+  margin: 7px 5px 0;
   font-size: 14px;
   line-height: 1.65;
 }
@@ -689,9 +702,8 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 54px;
   margin: 27px 0 20px;
-  padding: 0 19px;
+  padding: 16px 18px;
   display: flex;
 }
 
@@ -699,12 +711,14 @@
   color: #347fc8;
   font-size: 13px;
   font-weight: 700;
+  line-height: 19.5px;
 }
 
 .thanks-plan span {
   color: #5f7893;
   font-size: 11px;
   font-weight: 600;
+  line-height: 16.5px;
 }
 
 .thanks-card .account-secondary {
@@ -801,13 +815,6 @@
   }
 }
 
-@media (width <= 900px) {
-  .plans-title,
-  .thanks-title {
-    font-size: 38px;
-  }
-}
-
 @media (width <= 680px) {
   .app-nav {
     gap: 2px;
@@ -826,6 +833,10 @@
     padding: 10px 18px 40px;
   }
 
+  .screen--plans {
+    padding: 28px 18px 30px;
+  }
+
   .profile-grid {
     grid-template-columns: 1fr;
   }
@@ -837,17 +848,46 @@
 
   .plans-title,
   .thanks-title {
-    letter-spacing: -0.04em;
     font-size: 36px;
   }
 
-  .pay-methods {
+  .plans-head {
+    margin: 19px 0 22px;
+  }
+
+  .plan-card {
+    border-radius: 21px;
+    width: 100%;
+    min-height: 0;
+    padding: 23px 21px 21px;
+  }
+
+  .plan-row {
+    margin: 21px 0 20px;
+  }
+
+  .pay-panel {
+    border-radius: 21px;
+    padding: 21px;
+  }
+
+  .pay-options {
     grid-template-columns: 1fr;
   }
 
   .thanks-card {
-    margin-top: 24px;
-    padding: 40px 22px 28px;
+    border-radius: 24px;
+    padding: 38px 24px 30px;
+  }
+
+  .thanks-text {
+    margin-inline: 0;
+  }
+
+  .thanks-plan {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
   }
 
   .locked-dialog {

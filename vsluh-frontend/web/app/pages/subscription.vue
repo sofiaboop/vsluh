@@ -63,7 +63,7 @@ async function proceed() {
 </script>
 
 <template>
-  <div class="screen screen--account">
+  <div class="screen screen--account screen--plans">
     <section v-if="done" class="thanks-card">
       <span aria-hidden="true" class="thanks-check" />
       <p class="account-kicker">{{ t('plans.thanks.kicker') }}</p>
@@ -77,10 +77,14 @@ async function proceed() {
     </section>
 
     <section v-else class="content account-content plans-content">
-      <NuxtLink :to="localePath('/profile')" class="plans-back">← {{ t('plans.back') }}</NuxtLink>
-      <p class="account-kicker">{{ t('plans.kicker') }}</p>
-      <h1 class="account-title plans-title">{{ t('plans.title') }}</h1>
-      <p class="account-lead plans-lead">{{ t('plans.lead') }}</p>
+      <NuxtLink :to="localePath('/profile')" class="plans-back">
+        <span aria-hidden="true">←</span>{{ t('plans.back') }}
+      </NuxtLink>
+      <div class="plans-head">
+        <span class="account-kicker">{{ t('plans.kicker') }}</span>
+        <h1 class="account-title plans-title">{{ t('plans.title') }}</h1>
+        <p class="account-lead plans-lead">{{ t('plans.lead') }}</p>
+      </div>
 
       <p v-if="features.auth && sessionRestoring" class="analysis-pending" role="status">
         {{ t('history.loading') }}
@@ -115,22 +119,24 @@ async function proceed() {
           </div>
           <fieldset class="pay-methods">
             <legend>{{ t('plans.methodLegend') }}</legend>
-            <label
-              v-for="value in methods"
-              :key="value"
-              :class="{ 'is-selected': method === value }"
-              class="pay-method"
-            >
-              <input
-                :checked="method === value"
-                :value="value"
-                name="payment-method"
-                type="radio"
-                @change="pick(value)"
-              />
-              <span aria-hidden="true" class="pay-radio" />
-              <span>{{ t(`plans.methods.${value}`) }}</span>
-            </label>
+            <div class="pay-options">
+              <label
+                v-for="value in methods"
+                :key="value"
+                :class="{ 'is-selected': method === value }"
+                class="pay-method"
+              >
+                <input
+                  :checked="method === value"
+                  :value="value"
+                  name="payment-method"
+                  type="radio"
+                  @change="pick(value)"
+                />
+                <span aria-hidden="true" class="pay-radio" />
+                <span>{{ t(`plans.methods.${value}`) }}</span>
+              </label>
+            </div>
           </fieldset>
           <p v-if="failed" class="profile-error" role="alert">{{ t('plans.error') }}</p>
           <button :disabled="!method || pending" class="account-primary pay-continue" type="submit">
