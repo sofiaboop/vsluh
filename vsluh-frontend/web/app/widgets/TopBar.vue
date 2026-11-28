@@ -70,7 +70,6 @@ useEventListener(import.meta.client ? window : null, 'keydown', (e: KeyboardEven
             </NuxtLink>
             <NuxtLink
               :to="localePath('/profile')"
-              :class="{ 'app-nav-item--active': route.path === localePath('/subscription') }"
               class="app-nav-item"
               active-class="app-nav-item--active"
             >
