@@ -11,6 +11,10 @@
     border-color 0.16s;
 }
 
+.credits-badge-count {
+  display: none;
+}
+
 .credits-badge:hover {
   background: #fff;
   border-color: #347fc83d;
@@ -791,8 +795,13 @@
 
 /* ---------- адаптив ---------- */
 
+@media (width <= 960px) {
+  .account-title {
+    font-size: clamp(36px, 5vw, 48px);
+  }
+}
+
 @media (width <= 900px) {
-  .account-title,
   .plans-title,
   .thanks-title {
     font-size: 38px;
@@ -800,6 +809,19 @@
 }
 
 @media (width <= 680px) {
+  .app-nav {
+    gap: 2px;
+    height: 38px;
+    padding: 3px;
+  }
+
+  .app-nav-item {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 10px;
+    line-height: 15px;
+  }
+
   .screen--account {
     padding: 10px 18px 40px;
   }
@@ -813,7 +835,6 @@
     padding: 23px;
   }
 
-  .account-title,
   .plans-title,
   .thanks-title {
     letter-spacing: -0.04em;
@@ -838,25 +859,45 @@
   }
 }
 
-@media (width <= 430px) {
+/* Эталон шапки без счётчика и языка — на узких экранах от счётчика остаются точка и число. */
+@media (width <= 560px) {
+  .credits-badge-label {
+    display: none;
+  }
+
+  .credits-badge-count {
+    display: inline;
+  }
+
+  .auth-nav--in .credits-badge {
+    white-space: nowrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+}
+
+@media (width <= 500px) {
+  .topbar:has(.app-nav) .lang-code,
   .topbar:has(.app-nav) .brand > span:last-child {
     display: none;
   }
 
-  .app-nav {
-    gap: 0;
-    height: 38px;
-    padding: 3px;
+  .auth-nav--in {
+    gap: 6px;
+  }
+}
+
+@media (width <= 430px) {
+  .topbar:has(.app-nav) {
+    align-items: flex-start;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   .app-nav-item {
-    height: 30px;
-    padding: 0 8px;
+    padding: 0 5px;
     font-size: 9px;
-  }
-
-  .auth-nav--in {
-    gap: 6px;
+    line-height: 13.5px;
   }
 }
 

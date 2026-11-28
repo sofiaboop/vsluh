@@ -39,13 +39,17 @@ useEventListener(import.meta.client ? window : null, 'keydown', (e: KeyboardEven
       <template v-if="features.auth">
         <div v-if="isAuthenticated" class="auth-nav auth-nav--in">
           <button
+            :aria-label="t('credits.badge', { count: analysesLeft })"
             :title="t('credits.hint')"
             class="credits-badge"
             type="button"
             @click="openBuy('badge')"
           >
             <span aria-hidden="true" class="credits-badge-dot" />
-            {{ t('credits.badge', { count: analysesLeft }) }}
+            <span aria-hidden="true" class="credits-badge-label">
+              {{ t('credits.badge', { count: analysesLeft }) }}
+            </span>
+            <span aria-hidden="true" class="credits-badge-count">{{ analysesLeft }}</span>
           </button>
           <nav :aria-label="t('nav.menu')" class="app-nav">
             <NuxtLink
