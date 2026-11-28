@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ApiError } from '~/shared/api/apiInstance'
-import { createCheck, type Check } from '~/shared/api/checks'
+import { createCheck, fetchAdvice, type Check, type LiveTranscript } from '~/shared/api/checks'
+import { track } from '~/shared/lib/analytics'
 import { toBase64, type Recording } from '~/shared/lib/audioRecorder'
 
 const { t } = useI18n()
 const { locale } = useI18n()
 const { analysisWanted, analysisEnabled, chosen, mode, modeOption, again, repeatTopic, backToTopics } =
   usePractice()
-const { isAuthenticated, sessionRestoring, setCredits, openAuth, openBuy } = useAuth()
-const { state: recorderState, take } = useRecorder()
+const { isAuthenticated, sessionRestoring, setBalance, openAuth, openBuy } = useAuth()
+const { state: recorderState, take, takeLive } = useRecorder()
+const localePath = useLocalePath()
 const features = useFeatures()
 
 /** idle — разбор ещё не запускали, silent — в записи не нашлось речи. */
@@ -20,6 +22,9 @@ const audioFormat = ref('webm')
 // Запись держим у себя: рекордер отдаёт дорожку один раз, а повтор после сбоя
 // сети должен уйти с той же записью, а не с пустотой.
 const taken = ref<Recording | null>(null)
+// Куски живого распознавания годятся только для первой попытки: повтор после сбоя идёт целой записью.
+let liveUsed = false
+const advicePending = ref(false)
 
 const needsAnalysis = computed(() => features.value.analysis && analysisEnabled.value)
 const micBlocked = computed(
@@ -46,6 +51,13 @@ async function runAnalysis() {
   if (!audioUrl.value) audioUrl.value = URL.createObjectURL(recording.blob)
   audioFormat.value = recording.format
 
+  let live: LiveTranscript | null = null
+  if (!liveUsed) {
+    liveUsed = true
+    live = await takeLive()
+  }
+
+  const startedAt = performance.now()
   try {
     const result = await createCheck({
       audioBase64: await toBase64(recording.blob),
@@ -55,20 +67,42 @@ async function runAnalysis() {
       mode: mode.value,
       durationSec: recording.durationSec || modeOption.value.speakSec,
       language: locale.value,
+      live,
     })
     check.value = result.check
-    setCredits(result.credits)
+    setBalance(result.balance)
     state.value = 'ready'
+    track('analysis_ready', {
+      ms: Math.round(performance.now() - startedAt),
+      live: Boolean(live),
+      words: result.check.metrics.wordCount,
+    })
+    if (result.check.advicePending) void loadAdvice(result.check.id)
   } catch (error) {
-    if (error instanceof ApiError && error.status === 402) {
+    const status = error instanceof ApiError ? error.status : 0
+    track('analysis_failed', { status, live: Boolean(live) })
+    if (status === 402) {
       state.value = 'empty'
       return
     }
-    if (error instanceof ApiError && error.status === 422) {
+    if (status === 422) {
       state.value = 'silent'
       return
     }
     state.value = 'error'
+  }
+}
+
+/** Совет дописывается в уже показанный разбор; без него остаются подсказки по правилам. */
+async function loadAdvice(id: string) {
+  advicePending.value = true
+  try {
+    const advice = await fetchAdvice(id, locale.value)
+    if (check.value?.id === id && advice) check.value = { ...check.value, advice }
+  } catch {
+    // 503 и сбои сети: подсказки по правилам уже на экране
+  } finally {
+    advicePending.value = false
   }
 }
 
@@ -150,11 +184,14 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       </div>
 
       <p v-if="check.advice" class="analysis-advice">{{ check.advice }}</p>
-      <ul v-else-if="check.tips.length" class="analysis-tips">
+      <p v-else-if="advicePending" class="analysis-advice analysis-advice--pending" role="status">
+        {{ t('analysis.advicePending') }}
+      </p>
+      <ul v-if="!check.advice && check.tips.length" class="analysis-tips">
         <li v-for="tip in check.tips" :key="tip">{{ t(`report.tips.${tip}`) }}</li>
       </ul>
 
-      <NuxtLink class="analysis-history-link" to="/history">{{ t('report.historyLink') }}</NuxtLink>
+      <NuxtLink class="analysis-history-link" :to="localePath('/history')">{{ t('report.historyLink') }}</NuxtLink>
     </div>
 
     <div
@@ -165,15 +202,10 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       <button type="button" @click="openAuth('login')">{{ t('analysis.authCta') }}</button>
     </div>
 
-    <div v-else-if="needsAnalysis && micBlocked" class="analysis-auth-callout">
-      <strong>{{ t('report.micTitle') }}</strong>
-      <p>{{ t('report.micText') }}</p>
-    </div>
-
     <!-- Загрузка идёт раньше любых сообщений о неудаче: пока разбор не ответил,
          пользователь видит ожидание, а не «что-то пошло не так». -->
     <p
-      v-else-if="needsAnalysis && (state === 'pending' || state === 'idle')"
+      v-else-if="needsAnalysis && !micBlocked && (state === 'pending' || state === 'idle')"
       class="analysis-pending"
       role="status"
     >
@@ -183,7 +215,7 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
     <div v-else-if="needsAnalysis && state === 'empty'" class="analysis-auth-callout">
       <strong>{{ t('credits.empty.title') }}</strong>
       <p>{{ t('credits.empty.text') }}</p>
-      <button class="credits-buy" type="button" @click="openBuy">
+      <button class="credits-buy" type="button" @click="openBuy('analysis_empty')">
         {{ t('credits.empty.cta') }}
       </button>
     </div>

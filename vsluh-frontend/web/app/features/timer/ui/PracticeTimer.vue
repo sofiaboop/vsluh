@@ -16,7 +16,9 @@ const {
   backToTopics,
 } = usePractice()
 
+const { state: recorderState } = useRecorder()
 const isSpeak = computed(() => stage.value === 'speak')
+const recording = computed(() => isSpeak.value && recorderState.value === 'recording')
 const isDeep = computed(() => mode.value === 'deep')
 const showAnalysis = computed(() => features.value.analysis && analysisEnabled.value)
 
@@ -55,6 +57,7 @@ const clock = computed(() => {
             class="timer-aura timer-aura--animated"
             :style="{ '--timer-angle': `${timerAngle}deg` }"
           />
+          <VoiceWave v-if="recording" :paused="paused" />
           <div class="timer-display-content">
             <div class="timer-value" :aria-label="t('timer.remaining', { time: clock })">
               {{ clock }}

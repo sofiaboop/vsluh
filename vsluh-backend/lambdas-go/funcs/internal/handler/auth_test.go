@@ -81,3 +81,25 @@ func TestHeadersAllowCrossOrigin(t *testing.T) {
 		t.Errorf("Authorization должен быть в Access-Control-Allow-Headers: %q", h["Access-Control-Allow-Headers"])
 	}
 }
+
+func TestUpdateMeValidation(t *testing.T) {
+	jwtSecret = []byte("test-secret")
+	usersTable = "users"
+	t.Cleanup(func() { jwtSecret, usersTable = nil, "" })
+
+	resp, _ := UpdateMe(context.Background(), events.APIGatewayProxyRequest{Body: `{"name":"Аня"}`})
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("без токена: %d", resp.StatusCode)
+	}
+
+	headers := authHeader(t)
+	for body, want := range map[string]string{
+		`{"name":"   "}`: "name is required",
+		`{"name":"` + strings.Repeat("я", 61) + `"}`: "name is too long",
+	} {
+		resp, _ := UpdateMe(context.Background(), events.APIGatewayProxyRequest{Headers: headers, Body: body})
+		if resp.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(resp.Body, want) {
+			t.Errorf("%s: %d %s", body, resp.StatusCode, resp.Body)
+		}
+	}
+}

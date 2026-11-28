@@ -1,5 +1,6 @@
 import { MODES, MOOD_COUNT, TOPIC_IDS, WHEEL, type SpeakingMode, type TopicId } from '~/shared/constants/practice'
 import { topicBank } from '~/shared/data/topicBank'
+import { track } from '~/shared/lib/analytics'
 import { playStop } from '~/shared/lib/sound'
 
 export type Stage = 'topics' | 'wheel' | 'prepare' | 'speak' | 'finished'
@@ -85,6 +86,7 @@ export function usePractice() {
   function spin() {
     if (spinning.value) return
     rows.value = buildRows()
+    track('wheel_start', { mode: mode.value, topics: selected.value.join(',') })
     moodIndex.value = moodEnabled.value ? Math.floor(Math.random() * MOOD_COUNT) : null
     selectedIndex.value = WHEEL.startIndex
     settled.value = false
@@ -112,6 +114,12 @@ export function usePractice() {
 
   function startWheel() {
     if (!canContinue.value) return
+    track('topics_continue', {
+      mode: mode.value,
+      topics: selected.value.join(','),
+      mood: moodEnabled.value,
+      analysis: analysisEnabled.value,
+    })
     stage.value = 'wheel'
     rows.value = buildRows()
     selectedIndex.value = WHEEL.startIndex
@@ -151,12 +159,20 @@ export function usePractice() {
   function startSpeak() {
     stage.value = 'speak'
     remaining.value = modeOption.value.speakSec
-    if (analysisWanted.value) recorder.start()
+    if (analysisWanted.value) recorder.start({ language: locale.value })
+    track('speak_start', { mode: mode.value, topic: chosen.value?.topic ?? '', recording: analysisWanted.value })
     runTimer(finish)
   }
 
   function finish() {
+    const early = remaining.value > 0
     stopTimer()
+    track('speak_finish', {
+      mode: mode.value,
+      topic: chosen.value?.topic ?? '',
+      spoken_sec: modeOption.value.speakSec - Math.max(0, remaining.value),
+      early,
+    })
     stage.value = 'finished'
     void recorder.stop()
   }
@@ -166,6 +182,7 @@ export function usePractice() {
   }
 
   function backToTopics() {
+    if (stage.value !== 'topics') track('practice_exit', { stage: stage.value })
     stopTimer()
     recorder.release()
     clearTimeout(startDelay)
@@ -177,6 +194,7 @@ export function usePractice() {
 
   /** Новый вопрос по тем же темам. */
   function again() {
+    track('practice_again', { kind: 'new_topic' })
     stopTimer()
     void recorder.take()
     startWheel()
@@ -184,6 +202,7 @@ export function usePractice() {
 
   /** Тот же вопрос ещё раз. */
   function repeatTopic() {
+    track('practice_again', { kind: 'same_topic' })
     void recorder.take()
     startPrepare()
   }

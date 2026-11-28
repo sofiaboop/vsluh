@@ -49,6 +49,14 @@ resource "aws_cloudfront_response_headers_policy" "security" {
   }
 }
 
+resource "aws_cloudfront_function" "rewrite" {
+  name    = "${var.project}-${var.environment}-rewrite"
+  runtime = "cloudfront-js-2.0"
+  comment = "Путь страницы -> index.html для ${var.domain}"
+  publish = true
+  code    = file("${path.module}/functions/rewrite.js")
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -71,22 +79,28 @@ resource "aws_cloudfront_distribution" "site" {
     compress                   = true
     cache_policy_id            = data.aws_cloudfront_cache_policy.optimized.id
     response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.rewrite.arn
+    }
   }
 
-  # Закрытый бакет на отсутствующий ключ отвечает 403, а не 404, — сайт одностраничный,
-  # поэтому оба кода отдаём как 200 с index.html.
+  # Все страницы пререндерены, поэтому неизвестный путь — честный 404, а не главная
+  # с кодом 200 (поисковики считают такое мягкой ошибкой). Закрытый бакет на
+  # отсутствующий ключ отвечает 403 — его приводим к тому же 404.
   custom_error_response {
-    error_caching_min_ttl = 0
+    error_caching_min_ttl = 60
     error_code            = 403
-    response_code         = 200
-    response_page_path    = "/index.html"
+    response_code         = 404
+    response_page_path    = "/404.html"
   }
 
   custom_error_response {
-    error_caching_min_ttl = 0
+    error_caching_min_ttl = 60
     error_code            = 404
-    response_code         = 200
-    response_page_path    = "/index.html"
+    response_code         = 404
+    response_page_path    = "/404.html"
   }
 
   restrictions {

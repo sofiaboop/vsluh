@@ -10,6 +10,8 @@ import { verdictFor } from "~/shared/lib/verdict";
 
 const { t, locale } = useI18n();
 const { isAuthenticated, sessionRestoring, openAuth } = useAuth();
+const localePath = useLocalePath();
+useSeoMeta({ robots: "noindex, follow" });
 const features = useFeatures();
 
 const stats = ref<Stats | null>(null);
@@ -285,7 +287,7 @@ function barHeight(value: number) {
         </button>
       </template>
 
-      <NuxtLink class="analysis-history-link" to="/">{{
+      <NuxtLink class="analysis-history-link" :to="localePath('/')">{{
         t("history.back")
       }}</NuxtLink>
     </section>

@@ -24,12 +24,19 @@ var (
 	botToken    string
 	users       *repo.Users
 	checks      *repo.Checks
+	segments    *repo.Segments
+	analytics   *repo.Events
 	audioStore  *storage.Audio
 	models      *ai.Client
 	jwtSecret   []byte
 	usersTable  string
 	checksTable string
 	audioBucket string
+	// segmentsTable и eventsTable — живая расшифровка кусков и продуктовая аналитика.
+	segmentsTable string
+	eventsTable   string
+	// analyticsKey открывает сводку аналитики. Пусто — сводка отвечает 503.
+	analyticsKey string
 )
 
 // Init выполняется на холодном старте: читает конфигурацию и поднимает зависимости.
@@ -40,6 +47,9 @@ func Init(ctx context.Context) error {
 	usersTable = os.Getenv("DYNAMODB_USERS_TABLE_NAME")
 	checksTable = os.Getenv("DYNAMODB_CHECKS_TABLE_NAME")
 	audioBucket = os.Getenv("AUDIO_BUCKET_NAME")
+	segmentsTable = os.Getenv("DYNAMODB_SEGMENTS_TABLE_NAME")
+	eventsTable = os.Getenv("DYNAMODB_EVENTS_TABLE_NAME")
+	analyticsKey = os.Getenv("ANALYTICS_KEY")
 
 	cfg, err := config.LoadDefaultConfig(ctx)
 	if err != nil {
@@ -48,6 +58,8 @@ func Init(ctx context.Context) error {
 	db := dynamodb.NewFromConfig(cfg)
 	users = repo.NewUsers(db, usersTable)
 	checks = repo.NewChecks(db, checksTable)
+	segments = repo.NewSegments(db, segmentsTable)
+	analytics = repo.NewEvents(db, eventsTable)
 	audioStore = storage.NewAudio(s3.NewFromConfig(cfg), audioBucket)
 
 	models = ai.New(ai.Config{
@@ -65,6 +77,12 @@ func Init(ctx context.Context) error {
 	if !checksReady() {
 		log.Print("разбор отключён: нужны DYNAMODB_CHECKS_TABLE_NAME, AUDIO_BUCKET_NAME и ключ Model Studio")
 	}
+	if segmentsTable == "" {
+		log.Print("живая расшифровка отключена: нужен DYNAMODB_SEGMENTS_TABLE_NAME")
+	}
+	if eventsTable == "" {
+		log.Print("аналитика отключена: нужен DYNAMODB_EVENTS_TABLE_NAME")
+	}
 	if !models.LLMReady() {
 		log.Print("совет текстовой модели отключён: не задан DASHSCOPE_LLM_MODEL")
 	}
@@ -80,4 +98,14 @@ func authReady() bool {
 // в этот список не входит: совет необязателен, метрики считаются и без него.
 func checksReady() bool {
 	return checksTable != "" && audioStore.Ready() && models.ASRReady()
+}
+
+// segmentsReady сообщает, можно ли принимать куски записи на живую расшифровку.
+func segmentsReady() bool {
+	return segmentsTable != "" && models.ASRReady()
+}
+
+// eventsReady сообщает, есть ли куда писать аналитику.
+func eventsReady() bool {
+	return eventsTable != ""
 }

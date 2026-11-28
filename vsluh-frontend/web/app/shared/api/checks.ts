@@ -30,6 +30,8 @@ export interface Check {
   metrics: CheckMetrics
   /** Связный совет текстовой модели. Пустой, когда модель недоступна. */
   advice: string
+  /** Совет модели ещё готовится: его просят отдельным запросом. */
+  advicePending: boolean
   /** Коды коротких рекомендаций по правилам: ключи переводов analysis.tips.*. */
   tips: string[]
   audioUrl: string
@@ -78,6 +80,7 @@ interface CheckPayload {
   transcript: string
   metrics: MetricsPayload
   advice: string
+  advice_pending?: boolean
   tips: string[] | null
   audio_url?: string
 }
@@ -103,6 +106,7 @@ function toCheck(payload: CheckPayload): Check {
     mode: payload.mode,
     transcript: payload.transcript,
     advice: payload.advice ?? '',
+    advicePending: payload.advice_pending ?? false,
     tips: payload.tips ?? [],
     audioUrl: payload.audio_url ?? '',
     metrics: {
@@ -130,8 +134,9 @@ export async function createCheck(input: {
   mode: string
   durationSec: number
   language: string
-}): Promise<{ check: Check; credits: number }> {
-  const payload = await apiFetch<{ check: CheckPayload; credits: number }>('/v1/checks', {
+  live?: LiveTranscript | null
+}): Promise<{ check: Check; balance: Balance }> {
+  const payload = await apiFetch<{ check: CheckPayload } & BalancePayload>('/v1/checks', {
     method: 'POST',
     body: JSON.stringify({
       audio_base64: input.audioBase64,
@@ -141,9 +146,73 @@ export async function createCheck(input: {
       mode: input.mode,
       duration_sec: input.durationSec,
       language: input.language,
+      ...(input.live
+        ? {
+            segments_session_id: input.live.sessionId,
+            segments_count: input.live.count,
+            final_segment_base64: input.live.finalBase64,
+            final_segment_offset_sec: input.live.finalOffsetSec,
+          }
+        : {}),
     }),
   })
-  return { check: toCheck(payload.check), credits: payload.credits }
+  return { check: toCheck(payload.check), balance: toBalance(payload) }
+}
+
+export interface Balance {
+  credits: number
+  dailyLeft?: number
+  analysesLeft?: number
+}
+
+interface BalancePayload {
+  credits: number
+  daily_left?: number
+  analyses_left?: number
+}
+
+function toBalance(payload: BalancePayload): Balance {
+  return { credits: payload.credits, dailyLeft: payload.daily_left, analysesLeft: payload.analyses_left }
+}
+
+/** Куски, распознанные во время ответа: к концу записи остаётся распознать только хвост. */
+export interface LiveTranscript {
+  sessionId: string
+  count: number
+  finalBase64: string
+  finalOffsetSec: number
+}
+
+export async function uploadSegment(input: {
+  sessionId: string
+  index: number
+  offsetSec: number
+  audioBase64: string
+  language: string
+}): Promise<void> {
+  await apiFetch<{ index: number; text: string }>('/v1/checks/segments', {
+    method: 'POST',
+    body: JSON.stringify({
+      session_id: input.sessionId,
+      index: input.index,
+      offset_sec: input.offsetSec,
+      format: 'wav',
+      audio_base64: input.audioBase64,
+      language: input.language,
+    }),
+  })
+}
+
+/**
+ * Совет модели приходит отдельным запросом: разбор показываем сразу,
+ * а совет дописываем, когда он готов. 503 — модель недоступна, остаются подсказки по правилам.
+ */
+export async function fetchAdvice(id: string, language: string): Promise<string> {
+  const payload = await apiFetch<{ advice: string }>(`/v1/checks/${id}/advice`, {
+    method: 'POST',
+    body: JSON.stringify({ language }),
+  })
+  return payload.advice ?? ''
 }
 
 export async function fetchChecks(cursor = ''): Promise<{ checks: Check[]; nextCursor: string }> {

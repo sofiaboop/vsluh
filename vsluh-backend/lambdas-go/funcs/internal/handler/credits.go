@@ -5,13 +5,31 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"time"
+
+	"common/domain"
 
 	"funcs/internal/repo"
 
 	"github.com/aws/aws-lambda-go/events"
 )
 
-// SpendCredit списывает один кредит за разбор аудиодорожки.
+// balance — остатки пользователя в ответах списания и разбора.
+type balance struct {
+	Credits      int `json:"credits"`
+	DailyLeft    int `json:"daily_left"`
+	AnalysesLeft int `json:"analyses_left"`
+}
+
+func balanceOf(user domain.User, now time.Time) balance {
+	return balance{
+		Credits:      user.Credits,
+		DailyLeft:    user.DailyLeft(now),
+		AnalysesLeft: user.AnalysesLeft(now),
+	}
+}
+
+// SpendCredit списывает один разбор: сначала из суточного лимита, затем из бонусных кредитов.
 // Разбор доступен только своему владельцу, поэтому гостям здесь делать нечего.
 func SpendCredit(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 	if !authReady() {
@@ -23,16 +41,17 @@ func SpendCredit(ctx context.Context, req events.APIGatewayProxyRequest) (events
 		return respondError(http.StatusUnauthorized, "invalid or expired token")
 	}
 
-	credits, err := users.SpendCredit(ctx, claims.Email)
+	now := time.Now()
+	spent, err := users.Spend(ctx, claims.Email, now)
 	if err != nil {
 		if errors.Is(err, repo.ErrNoCredits) {
-			// 402: кредиты кончились. Фронт на этот ответ показывает предложение
-			// пополнить баланс и не запускает разбор.
+			// 402: на сегодня разборы кончились и бонусных нет. Фронт на этот ответ
+			// показывает предложение подписки и не запускает разбор.
 			return respondError(http.StatusPaymentRequired, "not enough credits")
 		}
 		log.Printf("spend credit: %v", err)
 		return respondError(http.StatusInternalServerError, "internal server error")
 	}
 
-	return respondJSON(http.StatusOK, map[string]any{"credits": credits})
+	return respondJSON(http.StatusOK, balanceOf(spent.User, now))
 }

@@ -15,6 +15,7 @@ backend:
   USER_BACKEND_DEV_THROTTLING_BURST_LIMIT: '40'
   USER_BACKEND_DEV_TELEGRAM_BOT_TOKEN: '' # секрет, заполняется из GH Secrets
   USER_BACKEND_DEV_AUTH_JWT_SECRET: '' # секрет, заполняется из GH Secrets
+  USER_BACKEND_DEV_ANALYTICS_KEY: '' # секрет, заполняется из GH Secrets
   USER_BACKEND_DEV_DASHSCOPE_API_KEY: '' # секрет, заполняется из GH Secrets
   USER_BACKEND_DEV_DASHSCOPE_BASE_URL: https://dashscope-intl.aliyuncs.com
   USER_BACKEND_DEV_DASHSCOPE_ASR_MODEL: qwen-audio-3.0-asr-flash
@@ -28,6 +29,7 @@ backend:
   USER_BACKEND_PROD_THROTTLING_BURST_LIMIT: '100'
   USER_BACKEND_PROD_TELEGRAM_BOT_TOKEN: '' # секрет, заполняется из GH Secrets
   USER_BACKEND_PROD_AUTH_JWT_SECRET: '' # секрет, заполняется из GH Secrets
+  USER_BACKEND_PROD_ANALYTICS_KEY: '' # секрет, заполняется из GH Secrets
   USER_BACKEND_PROD_DASHSCOPE_API_KEY: '' # секрет, заполняется из GH Secrets
   USER_BACKEND_PROD_DASHSCOPE_BASE_URL: https://dashscope-intl.aliyuncs.com
   USER_BACKEND_PROD_DASHSCOPE_ASR_MODEL: qwen-audio-3.0-asr-flash

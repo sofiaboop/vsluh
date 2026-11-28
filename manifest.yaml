@@ -36,6 +36,11 @@ Parameters:
     Type: String
     Default: ''
     Description: Текстовая модель для связного совета. Пусто — разбор остаётся на метриках.
+  AnalyticsKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Ключ сводки аналитики (/v1/analytics/summary). Пустое значение отключает сводку.
   DeletionProtectionEnabled:
     Type: String
     AllowedValues: ['true', 'false']
@@ -145,6 +150,58 @@ Resources:
         - Key: Environment
           Value: !Ref Environment
 
+  # Расшифровки кусков живой записи нужны только до разбора — через сутки их убирает TTL.
+  SegmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-${Environment}-segments'
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !Ref DeletionProtectionEnabled
+      AttributeDefinitions:
+        - AttributeName: session_key
+          AttributeType: S
+        - AttributeName: idx
+          AttributeType: N
+      KeySchema:
+        - AttributeName: session_key
+          KeyType: HASH
+        - AttributeName: idx
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+      Tags:
+        - Key: Product
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+
+  # Продуктовая аналитика: партиция — сутки (UTC), события живут 400 дней.
+  EventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-${Environment}-events'
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !Ref DeletionProtectionEnabled
+      AttributeDefinitions:
+        - AttributeName: day
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: day
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+      Tags:
+        - Key: Product
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+
   # Записи ответов храним бессрочно: история практики — смысл личного кабинета.
   AudioBucket:
     Type: AWS::S3::Bucket
@@ -223,6 +280,9 @@ Resources:
           DYNAMODB_QUESTIONS_TABLE_NAME: !Ref QuestionsTable
           DYNAMODB_USERS_TABLE_NAME: !Ref UsersTable
           DYNAMODB_CHECKS_TABLE_NAME: !Ref ChecksTable
+          DYNAMODB_SEGMENTS_TABLE_NAME: !Ref SegmentsTable
+          DYNAMODB_EVENTS_TABLE_NAME: !Ref EventsTable
+          ANALYTICS_KEY: !Ref AnalyticsKey
           AUDIO_BUCKET_NAME: !Ref AudioBucket
           TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
           AUTH_JWT_SECRET: !Ref AuthJwtSecret
@@ -239,6 +299,10 @@ Resources:
             TableName: !Ref UsersTable
         - DynamoDBCrudPolicy:
             TableName: !Ref ChecksTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SegmentsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref EventsTable
         - S3CrudPolicy:
             BucketName: !Ref AudioBucket
       Events:
@@ -261,5 +325,9 @@ Outputs:
     Value: !Ref UsersTable
   ChecksTableName:
     Value: !Ref ChecksTable
+  SegmentsTableName:
+    Value: !Ref SegmentsTable
+  EventsTableName:
+    Value: !Ref EventsTable
   AudioBucketName:
     Value: !Ref AudioBucket

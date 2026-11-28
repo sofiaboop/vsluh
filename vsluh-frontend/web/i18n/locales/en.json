@@ -4,7 +4,11 @@
     "brand": "VSLUH",
     "history": "History",
     "home": "Home",
-    "support": "Support us"
+    "support": "Support us",
+    "menu": "Sections",
+    "practice": "Practice",
+    "progress": "Progress",
+    "profile": "Profile"
   },
   "footer": "Speaking practice",
   "language": {
@@ -81,8 +85,8 @@
     }
   },
   "credits": {
-    "badge": "Credits: {count}",
-    "hint": "One speech analysis costs one credit",
+    "badge": "Reviews: {count}",
+    "hint": "How many speech reviews you have right now. Tap to get more",
     "gift": {
       "title": "{count} credits as a gift",
       "text": "That's {count} speech analyses. Turn on «Answer analysis» before practice and use them right away.",
@@ -92,14 +96,6 @@
       "title": "You are out of credits",
       "text": "A speech analysis costs one credit. Top up your balance to analyse the next answer.",
       "cta": "Top up balance"
-    },
-    "buy": {
-      "title": "Buy credits",
-      "lead": "One credit is one speech analysis. Credits never expire.",
-      "pack": "{count} credits",
-      "price": "{price} ₽",
-      "cta": "Buy",
-      "soon": "Payment is coming soon. For now analyses run on your gift credits."
     },
     "checking": "Preparing the analysis…",
     "error": "Could not spend a credit. Please try again",
@@ -134,7 +130,9 @@
   },
   "history": {
     "details": "Full report",
-    "report": { "title": "Full report" },
+    "report": {
+      "title": "Full report"
+    },
     "verdict": {
       "great": "Great answer",
       "good": "Good answer",
@@ -192,9 +190,14 @@
     "pace": "Pace",
     "paceValue": "142 words/min · comfortable",
     "demoPauses": "uhh / umm / err",
-    "demoWords": ["like", "you know", "basically"],
+    "demoWords": [
+      "like",
+      "you know",
+      "basically"
+    ],
     "authCallout": "For the full analysis and to keep track of your progress, log in or sign up.",
-    "authCta": "Log in or sign up"
+    "authCta": "Log in or sign up",
+    "advicePending": "Preparing advice…"
   },
   "steps": {
     "wheel": "02 / PICK A TOPIC",
@@ -235,5 +238,99 @@
     "title": "VSLUH {'|'} Speaking practice",
     "description": "VSLUH is a spontaneous speaking trainer. 30 seconds to prepare, one minute to speak. Pick your topics and practise every day.",
     "ogDescription": "30 seconds to prepare, one minute to speak. Spontaneous speaking practice."
+  },
+  "profile": {
+    "metaTitle": "Profile — VSLUH",
+    "kicker": "Your account",
+    "title": "Profile",
+    "lead": "Manage your account and access to speech reviews.",
+    "authCallout": "Sign in to see your reviews and plan.",
+    "quotaFree": "Free reviews",
+    "quotaPlan": "{plan} plan",
+    "left": "attempt left | attempts left",
+    "noteFree": "You get {n} free attempt every day | You get {n} free attempts every day",
+    "notePlan": "{count} reviews a day on your plan — until {date}",
+    "buy": "Get a subscription",
+    "manage": "Manage subscription",
+    "data": "Personal details",
+    "edit": "Edit details",
+    "save": "Save",
+    "cancel": "Cancel",
+    "logout": "Sign out",
+    "errors": {
+      "nameRequired": "Tell us your name",
+      "nameInvalid": "The name is too long",
+      "save": "Could not save. Please try again"
+    }
+  },
+  "plans": {
+    "metaTitle": "Subscription — VSLUH",
+    "back": "Back to profile",
+    "backToProfile": "Back to profile",
+    "kicker": "VSLUH subscription",
+    "title": "More practice every day",
+    "lead": "Pick a plan — your first month is on us.",
+    "month": "mo",
+    "perMonth": "per month",
+    "perDay": "{n} review a day | {n} reviews a day",
+    "checksLine1": "speech reviews",
+    "checksLine2": "every day",
+    "choose": "Choose",
+    "chosen": "Chosen",
+    "selected": "Selected plan",
+    "methodLegend": "Choose a payment method",
+    "methods": {
+      "card_ru": "Russian card",
+      "telegram_stars": "Telegram Stars",
+      "card_foreign": "International card"
+    },
+    "continue": "Continue",
+    "error": "Could not activate the plan. Please try again",
+    "basic": {
+      "name": "Basic"
+    },
+    "thanks": {
+      "kicker": "Subscription active",
+      "title": "Thank you for your trust",
+      "text": "Thank you so much for trusting us. The service is in test mode, so we are activating your plan for free for a month. Enjoy your practice!"
+    },
+    "locked": {
+      "kicker": "Test mode",
+      "title": "You already have a plan",
+      "text": "Sorry, plans cannot be changed in test mode. Your gift plan is active until {date}.",
+      "ok": "Got it"
+    }
+  },
+  "help": {
+    "open": "Contact support",
+    "close": "Close",
+    "kicker": "Support",
+    "title": "Write to us",
+    "text": "Tell us about a question or a problem — we are happy to help.",
+    "name": "Name",
+    "namePlaceholder": "What is your name?",
+    "telegram": "Telegram",
+    "telegramPlaceholder": "{'@'}username",
+    "email": "Email",
+    "emailPlaceholder": "name{'@'}example.com",
+    "message": "Message",
+    "messagePlaceholder": "Describe your question or problem",
+    "send": "Send",
+    "sending": "Sending…",
+    "sentTitle": "Message sent",
+    "sentText": "Thank you! We will reply on Telegram or by email.",
+    "again": "Write again",
+    "errors": {
+      "message": "Tell us what happened",
+      "contact": "Leave your Telegram or email so we can reply",
+      "email": "Check your email address",
+      "telegram": "Check your Telegram username",
+      "network": "Could not send. Please try again"
+    }
+  },
+  "mic": {
+    "denied": "No microphone access — allow it in your browser settings, otherwise recording will not work",
+    "unsupported": "This browser cannot record audio. Open the site in Safari or Chrome",
+    "retry": "Allow"
   }
 }

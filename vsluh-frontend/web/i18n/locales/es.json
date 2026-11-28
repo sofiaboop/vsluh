@@ -1,9 +1,20 @@
 {
   "nav": {
-    "account": "Cuenta", "brand": "VSLUH", "history": "Historial",
-    "home": "Inicio", "support": "Apoyar" },
+    "account": "Cuenta",
+    "brand": "VSLUH",
+    "history": "Historial",
+    "home": "Inicio",
+    "support": "Apoyar",
+    "menu": "Secciones",
+    "practice": "Práctica",
+    "progress": "Progreso",
+    "profile": "Perfil"
+  },
   "footer": "Práctica de habla",
-  "language": { "label": "Idioma", "switch": "Cambiar idioma" },
+  "language": {
+    "label": "Idioma",
+    "switch": "Cambiar idioma"
+  },
   "modes": {
     "spontaneous": {
       "label": "espontáneo",
@@ -74,8 +85,8 @@
     }
   },
   "credits": {
-    "badge": "Créditos: {count}",
-    "hint": "Un análisis de voz cuesta un crédito",
+    "badge": "Análisis: {count}",
+    "hint": "Cuántos análisis de voz tienes ahora. Toca para conseguir más",
     "gift": {
       "title": "Te regalamos {count} créditos",
       "text": "Son {count} análisis de tu discurso. Activa «Análisis de la respuesta» antes de practicar y úsalos enseguida.",
@@ -85,14 +96,6 @@
       "title": "Te quedaste sin créditos",
       "text": "Un análisis de voz cuesta un crédito. Recarga tu saldo para analizar la siguiente respuesta.",
       "cta": "Recargar saldo"
-    },
-    "buy": {
-      "title": "Comprar créditos",
-      "lead": "Un crédito es un análisis de tu discurso. Los créditos no caducan.",
-      "pack": "{count} créditos",
-      "price": "{price} ₽",
-      "cta": "Comprar",
-      "soon": "El pago estará disponible pronto. Por ahora los análisis usan tus créditos de regalo."
     },
     "checking": "Preparando el análisis…",
     "error": "No se pudo descontar el crédito. Inténtalo de nuevo",
@@ -127,7 +130,9 @@
   },
   "history": {
     "details": "Informe completo",
-    "report": { "title": "Informe completo" },
+    "report": {
+      "title": "Informe completo"
+    },
     "verdict": {
       "great": "Respuesta excelente",
       "good": "Buena respuesta",
@@ -185,12 +190,25 @@
     "pace": "Ritmo",
     "paceValue": "142 palabras/min · cómodo",
     "demoPauses": "eee / mmm / este",
-    "demoWords": ["o sea", "bueno", "tipo"],
+    "demoWords": [
+      "o sea",
+      "bueno",
+      "tipo"
+    ],
     "authCallout": "Para el análisis completo y para guardar tu progreso, inicia sesión o regístrate.",
-    "authCta": "Iniciar sesión o registrarse"
+    "authCta": "Iniciar sesión o registrarse",
+    "advicePending": "Preparando consejo…"
   },
-  "steps": { "wheel": "02 / ELEGIR TEMA", "prepare": "03 / PREPARACIÓN", "speak": "04 / HABLA" },
-  "wheel": { "start": "Empezar", "spinAgain": "Girar otra vez", "spinning": "Girando…" },
+  "steps": {
+    "wheel": "02 / ELEGIR TEMA",
+    "prepare": "03 / PREPARACIÓN",
+    "speak": "04 / HABLA"
+  },
+  "wheel": {
+    "start": "Empezar",
+    "spinAgain": "Girar otra vez",
+    "spinning": "Girando…"
+  },
   "timer": {
     "remaining": "Quedan {time}",
     "prepareCaption": "Piensa qué quieres decir",
@@ -220,5 +238,99 @@
     "title": "VSLUH {'|'} Práctica de habla",
     "description": "VSLUH es un entrenador de habla espontánea. 30 segundos para prepararte, un minuto para hablar. Elige tus temas y practica cada día.",
     "ogDescription": "30 segundos para prepararte, un minuto para hablar. Práctica de habla espontánea."
+  },
+  "profile": {
+    "metaTitle": "Perfil — VSLUH",
+    "kicker": "Tu cuenta",
+    "title": "Perfil",
+    "lead": "Gestiona tu cuenta y el acceso a los análisis de voz.",
+    "authCallout": "Inicia sesión para ver tus análisis y tu plan.",
+    "quotaFree": "Análisis gratis",
+    "quotaPlan": "Plan «{plan}»",
+    "left": "intento restante | intentos restantes",
+    "noteFree": "Cada día tienes {n} intento gratis | Cada día tienes {n} intentos gratis",
+    "notePlan": "{count} análisis al día con tu plan — hasta el {date}",
+    "buy": "Suscribirme",
+    "manage": "Gestionar suscripción",
+    "data": "Datos personales",
+    "edit": "Editar datos",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "logout": "Cerrar sesión",
+    "errors": {
+      "nameRequired": "Dinos tu nombre",
+      "nameInvalid": "El nombre es demasiado largo",
+      "save": "No se pudo guardar. Inténtalo de nuevo"
+    }
+  },
+  "plans": {
+    "metaTitle": "Suscripción — VSLUH",
+    "back": "Volver al perfil",
+    "backToProfile": "Volver al perfil",
+    "kicker": "Suscripción VSLUH",
+    "title": "Más práctica cada día",
+    "lead": "Elige un plan — el primer mes es gratis.",
+    "month": "mes",
+    "perMonth": "al mes",
+    "perDay": "{n} análisis al día | {n} análisis al día",
+    "checksLine1": "análisis de voz",
+    "checksLine2": "cada día",
+    "choose": "Elegir",
+    "chosen": "Elegido",
+    "selected": "Plan elegido",
+    "methodLegend": "Elige un método de pago",
+    "methods": {
+      "card_ru": "Tarjeta rusa",
+      "telegram_stars": "Telegram Stars",
+      "card_foreign": "Tarjeta internacional"
+    },
+    "continue": "Continuar",
+    "error": "No se pudo activar el plan. Inténtalo de nuevo",
+    "basic": {
+      "name": "Básico"
+    },
+    "thanks": {
+      "kicker": "Suscripción activada",
+      "title": "Gracias por tu confianza",
+      "text": "Muchas gracias por confiar en nosotros. El servicio está en modo de prueba, así que te activamos el plan elegido gratis durante un mes. ¡Buena práctica!"
+    },
+    "locked": {
+      "kicker": "Modo de prueba",
+      "title": "Ya tienes un plan",
+      "text": "Lo sentimos, en modo de prueba no se puede cambiar el plan. Tu plan de regalo está activo hasta el {date}.",
+      "ok": "Entendido"
+    }
+  },
+  "help": {
+    "open": "Escribir a soporte",
+    "close": "Cerrar",
+    "kicker": "Soporte",
+    "title": "Escríbenos",
+    "text": "Cuéntanos tu duda o problema — te ayudaremos con gusto.",
+    "name": "Nombre",
+    "namePlaceholder": "¿Cómo te llamas?",
+    "telegram": "Telegram",
+    "telegramPlaceholder": "{'@'}username",
+    "email": "Correo",
+    "emailPlaceholder": "name{'@'}example.com",
+    "message": "Comentario",
+    "messagePlaceholder": "Describe tu duda o problema",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sentTitle": "Mensaje enviado",
+    "sentText": "¡Gracias! Te responderemos por Telegram o por correo.",
+    "again": "Escribir de nuevo",
+    "errors": {
+      "message": "Cuéntanos qué pasó",
+      "contact": "Deja tu Telegram o correo para que podamos responder",
+      "email": "Revisa el correo",
+      "telegram": "Revisa tu usuario de Telegram",
+      "network": "No se pudo enviar. Inténtalo de nuevo"
+    }
+  },
+  "mic": {
+    "denied": "Sin acceso al micrófono — permítelo en los ajustes del navegador o la grabación no funcionará",
+    "unsupported": "Este navegador no puede grabar audio. Abre el sitio en Safari o Chrome",
+    "retry": "Permitir"
   }
 }

@@ -8,11 +8,14 @@ const { t } = useI18n()
     <div class="ambient ambient--two" />
 
     <TopBar />
+    <MicBanner />
 
     <slot />
 
     <footer class="footer">
       <span>{{ t('footer') }}</span>
     </footer>
+
+    <SupportWidget />
   </main>
 </template>

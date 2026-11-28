@@ -1,5 +1,6 @@
 import { ApiError } from '~/shared/api/apiInstance'
 import { fetchMe, loginUser, registerUser, type AuthUser } from '~/shared/api/auth'
+import { track } from '~/shared/lib/analytics'
 import { clearAuthToken, getAuthToken, setAuthToken } from '~/shared/lib/authToken'
 
 export type AuthMode = 'login' | 'register'
@@ -28,6 +29,7 @@ function errorKey(error: unknown): string {
 }
 
 export function useAuth() {
+  const localePath = useLocalePath()
   const user = useState<AuthUser | null>('auth-user', () => null)
   const dialogMode = useState<AuthMode | null>('auth-dialog', () => null)
   const pending = useState('auth-pending', () => false)
@@ -35,7 +37,6 @@ export function useAuth() {
   // Сколько кредитов подарили при регистрации. Число запоминаем отдельно от баланса:
   // поздравление должно говорить про подарок, а не про текущий остаток.
   const giftCredits = useState<number | null>('auth-gift', () => null)
-  const buyOpen = useState('credits-buy', () => false)
   // Пока сессия поднимается по сохранённому токену, пользователь ещё не гость:
   // экраны обязаны показывать ожидание, а не предложение войти.
   const sessionRestoring = useState('auth-restoring', () => false)
@@ -43,10 +44,17 @@ export function useAuth() {
   const isAuthenticated = computed(() => user.value !== null)
   const userName = computed(() => user.value?.name ?? '')
   const credits = computed(() => user.value?.credits ?? 0)
+  /** Сколько разборов доступно прямо сейчас: остаток дневной нормы плюс бонусные. */
+  const analysesLeft = computed(() => user.value?.analysesLeft ?? 0)
+  const plan = computed(() => {
+    const current = user.value?.plan
+    return current && current.until > Date.now() ? current : null
+  })
 
   function openAuth(mode: AuthMode) {
     errorKeyRef.value = null
     dialogMode.value = mode
+    track('auth_open', { mode })
   }
 
   function closeAuth() {
@@ -75,6 +83,7 @@ export function useAuth() {
       user.value = session.user
       dialogMode.value = null
       giftCredits.value = registered && session.user.credits > 0 ? session.user.credits : null
+      track(registered ? 'register_submit' : 'login_submit')
       return true
     } catch (error) {
       errorKeyRef.value = errorKey(error)
@@ -103,21 +112,40 @@ export function useAuth() {
     }
   }
 
-  /** Остаток после списания кредита: профиль перечитывать ради одного числа не нужно. */
-  function setCredits(value: number) {
-    if (user.value) user.value = { ...user.value, credits: value }
+  /** Остатки после списания разбора: профиль перечитывать ради двух чисел не нужно. */
+  function setBalance(balance: { credits: number; dailyLeft?: number; analysesLeft?: number }) {
+    if (!user.value) return
+    const dailyLeft = balance.dailyLeft ?? user.value.dailyLeft
+    user.value = {
+      ...user.value,
+      credits: balance.credits,
+      dailyLeft,
+      analysesLeft: balance.analysesLeft ?? dailyLeft + balance.credits,
+    }
+  }
+
+  function setUser(value: AuthUser) {
+    user.value = value
+  }
+
+  /** Перечитывает профиль: дневная норма обнуляется в полночь по UTC. */
+  async function refreshUser() {
+    if (!user.value) return
+    try {
+      user.value = await fetchMe()
+    } catch {
+      // старые цифры лучше пустоты: перечитаем на следующем заходе
+    }
   }
 
   function closeGift() {
     giftCredits.value = null
   }
 
-  function openBuy() {
-    buyOpen.value = true
-  }
-
-  function closeBuy() {
-    buyOpen.value = false
+  /** Кнопка с остатком разборов и «Купить» ведут на страницу тарифа. */
+  async function openBuy(source = 'unknown') {
+    track('subscription_click', { source })
+    await navigateTo(localePath('/subscription'))
   }
 
   function logout() {
@@ -126,7 +154,7 @@ export function useAuth() {
     dialogMode.value = null
     errorKeyRef.value = null
     giftCredits.value = null
-    buyOpen.value = false
+    track('logout')
   }
 
   return {
@@ -135,18 +163,20 @@ export function useAuth() {
     sessionRestoring,
     userName,
     credits,
+    analysesLeft,
+    plan,
     giftCredits,
-    buyOpen,
     dialogMode,
     pending,
     errorKey: errorKeyRef,
     openAuth,
     closeAuth,
     submitAuth,
-    setCredits,
+    setBalance,
+    setUser,
+    refreshUser,
     closeGift,
     openBuy,
-    closeBuy,
     restoreSession,
     logout,
   }

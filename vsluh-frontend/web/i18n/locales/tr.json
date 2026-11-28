@@ -1,9 +1,20 @@
 {
   "nav": {
-    "account": "Hesap", "brand": "VSLUH", "history": "Geçmiş",
-    "home": "Ana sayfa", "support": "Destek ol" },
+    "account": "Hesap",
+    "brand": "VSLUH",
+    "history": "Geçmiş",
+    "home": "Ana sayfa",
+    "support": "Destek ol",
+    "menu": "Bölümler",
+    "practice": "Antrenman",
+    "progress": "İlerleme",
+    "profile": "Profil"
+  },
   "footer": "Konuşma pratiği",
-  "language": { "label": "Dil", "switch": "Dili değiştir" },
+  "language": {
+    "label": "Dil",
+    "switch": "Dili değiştir"
+  },
   "modes": {
     "spontaneous": {
       "label": "doğaçlama",
@@ -74,8 +85,8 @@
     }
   },
   "credits": {
-    "badge": "Kredi: {count}",
-    "hint": "Bir konuşma analizi bir krediye mal olur",
+    "badge": "Analiz: {count}",
+    "hint": "Şu an kaç konuşma analizin var. Daha fazlası için dokun",
     "gift": {
       "title": "{count} kredi hediye",
       "text": "Bu {count} konuşma analizi demek. Pratikten önce «Yanıt analizi»ni aç ve hemen kullan.",
@@ -85,14 +96,6 @@
       "title": "Kredilerin bitti",
       "text": "Konuşma analizi bir krediye mal olur. Sonraki yanıtı analiz etmek için bakiyeni yükle.",
       "cta": "Bakiye yükle"
-    },
-    "buy": {
-      "title": "Kredi satın al",
-      "lead": "Bir kredi, bir konuşma analizi demek. Krediler geçerliliğini yitirmez.",
-      "pack": "{count} kredi",
-      "price": "{price} ₽",
-      "cta": "Satın al",
-      "soon": "Ödeme yakında geliyor. Şimdilik analizler hediye kredilerinle çalışıyor."
     },
     "checking": "Analiz hazırlanıyor…",
     "error": "Kredi düşülemedi. Tekrar dene",
@@ -127,7 +130,9 @@
   },
   "history": {
     "details": "Tam rapor",
-    "report": { "title": "Tam rapor" },
+    "report": {
+      "title": "Tam rapor"
+    },
     "verdict": {
       "great": "Harika cevap",
       "good": "İyi cevap",
@@ -185,12 +190,25 @@
     "pace": "Tempo",
     "paceValue": "142 kelime/dk · rahat",
     "demoPauses": "ııı / eee / mmm",
-    "demoWords": ["yani", "işte", "falan"],
+    "demoWords": [
+      "yani",
+      "işte",
+      "falan"
+    ],
     "authCallout": "Tam analiz ve ilerlemenin kaydı için giriş yap ya da kayıt ol.",
-    "authCta": "Giriş yap veya kayıt ol"
+    "authCta": "Giriş yap veya kayıt ol",
+    "advicePending": "Tavsiye hazırlanıyor…"
   },
-  "steps": { "wheel": "02 / KONU SEÇİMİ", "prepare": "03 / HAZIRLIK", "speak": "04 / KONUŞ" },
-  "wheel": { "start": "Başla", "spinAgain": "Tekrar çevir", "spinning": "Dönüyor…" },
+  "steps": {
+    "wheel": "02 / KONU SEÇİMİ",
+    "prepare": "03 / HAZIRLIK",
+    "speak": "04 / KONUŞ"
+  },
+  "wheel": {
+    "start": "Başla",
+    "spinAgain": "Tekrar çevir",
+    "spinning": "Dönüyor…"
+  },
   "timer": {
     "remaining": "{time} kaldı",
     "prepareCaption": "Ne söylemek istediğini düşün",
@@ -220,5 +238,99 @@
     "title": "VSLUH {'|'} Konuşma pratiği",
     "description": "VSLUH doğaçlama konuşma antrenörüdür. Hazırlanmak için 30 saniye, konuşmak için bir dakika. Konularını seç ve her gün pratik yap.",
     "ogDescription": "Hazırlanmak için 30 saniye, konuşmak için bir dakika. Doğaçlama konuşma pratiği."
+  },
+  "profile": {
+    "metaTitle": "Profil — VSLUH",
+    "kicker": "Hesabın",
+    "title": "Profil",
+    "lead": "Hesabını ve konuşma analizlerine erişimini yönet.",
+    "authCallout": "Analizlerini ve planını görmek için giriş yap.",
+    "quotaFree": "Ücretsiz analizler",
+    "quotaPlan": "«{plan}» planı",
+    "left": "deneme kaldı | deneme kaldı",
+    "noteFree": "Her gün {n} ücretsiz deneme hakkın var | Her gün {n} ücretsiz deneme hakkın var",
+    "notePlan": "Planınla günde {count} analiz — {date} tarihine kadar",
+    "buy": "Abone ol",
+    "manage": "Aboneliği yönet",
+    "data": "Kişisel bilgiler",
+    "edit": "Bilgileri düzenle",
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "logout": "Çıkış yap",
+    "errors": {
+      "nameRequired": "Adını yaz",
+      "nameInvalid": "Ad çok uzun",
+      "save": "Kaydedilemedi. Tekrar dene"
+    }
+  },
+  "plans": {
+    "metaTitle": "Abonelik — VSLUH",
+    "back": "Profile dön",
+    "backToProfile": "Profile dön",
+    "kicker": "VSLUH aboneliği",
+    "title": "Her gün daha fazla pratik",
+    "lead": "Bir plan seç — ilk ay bizden hediye.",
+    "month": "ay",
+    "perMonth": "aylık",
+    "perDay": "Günde {n} analiz | Günde {n} analiz",
+    "checksLine1": "konuşma analizi",
+    "checksLine2": "her gün",
+    "choose": "Seç",
+    "chosen": "Seçildi",
+    "selected": "Seçilen plan",
+    "methodLegend": "Ödeme yöntemini seç",
+    "methods": {
+      "card_ru": "Rus kartı",
+      "telegram_stars": "Telegram Stars",
+      "card_foreign": "Yabancı kart"
+    },
+    "continue": "Devam et",
+    "error": "Plan etkinleştirilemedi. Tekrar dene",
+    "basic": {
+      "name": "Temel"
+    },
+    "thanks": {
+      "kicker": "Abonelik etkin",
+      "title": "Güvenin için teşekkürler",
+      "text": "Bize güvendiğin için çok teşekkürler. Servis test modunda, bu yüzden seçtiğin planı bir ay boyunca ücretsiz açıyoruz. Pratiklerinde başarılar!"
+    },
+    "locked": {
+      "kicker": "Test modu",
+      "title": "Zaten bir planın var",
+      "text": "Üzgünüz, test modunda plan değiştirilemez. Hediye planın {date} tarihine kadar geçerli.",
+      "ok": "Anladım"
+    }
+  },
+  "help": {
+    "open": "Destekle iletişim",
+    "close": "Kapat",
+    "kicker": "Destek",
+    "title": "Bize yaz",
+    "text": "Sorunu ya da merak ettiğini anlat — yardım etmekten memnuniyet duyarız.",
+    "name": "Ad",
+    "namePlaceholder": "Adın ne?",
+    "telegram": "Telegram",
+    "telegramPlaceholder": "{'@'}username",
+    "email": "E-posta",
+    "emailPlaceholder": "name{'@'}example.com",
+    "message": "Yorum",
+    "messagePlaceholder": "Sorunu ya da merak ettiğini açıkla",
+    "send": "Gönder",
+    "sending": "Gönderiliyor…",
+    "sentTitle": "Mesaj gönderildi",
+    "sentText": "Teşekkürler! Telegram veya e-posta ile yanıt vereceğiz.",
+    "again": "Tekrar yaz",
+    "errors": {
+      "message": "Ne olduğunu yaz",
+      "contact": "Yanıt verebilmemiz için Telegram veya e-posta bırak",
+      "email": "E-posta adresini kontrol et",
+      "telegram": "Telegram kullanıcı adını kontrol et",
+      "network": "Gönderilemedi. Tekrar dene"
+    }
+  },
+  "mic": {
+    "denied": "Mikrofon erişimi yok — tarayıcı ayarlarından izin ver, yoksa kayıt çalışmaz",
+    "unsupported": "Bu tarayıcı ses kaydedemiyor. Siteyi Safari veya Chrome’da aç",
+    "retry": "İzin ver"
   }
 }

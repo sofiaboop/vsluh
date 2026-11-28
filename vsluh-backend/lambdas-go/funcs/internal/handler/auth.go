@@ -27,8 +27,8 @@ type credentials struct {
 
 // authResponse — единый ответ входа и регистрации: токен и профиль.
 type authResponse struct {
-	Token string      `json:"token"`
-	User  domain.User `json:"user"`
+	Token string         `json:"token"`
+	User  domain.Profile `json:"user"`
 }
 
 // Register создаёт учётную запись по почте и паролю. Подтверждение адреса пока не шлём.
@@ -82,6 +82,7 @@ func Register(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 		return respondError(http.StatusInternalServerError, "internal server error")
 	}
 
+	trackServer(ctx, req, "register_done", user, nil)
 	return respondWithToken(http.StatusCreated, user)
 }
 
@@ -110,6 +111,7 @@ func Login(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 		return respondError(http.StatusUnauthorized, "invalid email or password")
 	}
 
+	trackServer(ctx, req, "login_done", user, nil)
 	return respondWithToken(http.StatusOK, user)
 }
 
@@ -133,7 +135,44 @@ func Me(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatew
 		return respondError(http.StatusUnauthorized, "invalid or expired token")
 	}
 
-	return respondJSON(http.StatusOK, map[string]any{"user": user})
+	return respondJSON(http.StatusOK, map[string]any{"user": user.Profile(time.Now())})
+}
+
+type profileUpdate struct {
+	Name string `json:"name"`
+}
+
+// UpdateMe меняет имя владельца токена. Почта — ключ записи, её не правим.
+func UpdateMe(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
+	if !authReady() {
+		return respondError(http.StatusServiceUnavailable, "auth is not configured")
+	}
+
+	claims, ok := claimsFromRequest(req)
+	if !ok {
+		return respondError(http.StatusUnauthorized, "invalid or expired token")
+	}
+
+	var body profileUpdate
+	if err := json.Unmarshal([]byte(req.Body), &body); err != nil {
+		return respondError(http.StatusBadRequest, "invalid json body")
+	}
+	name := domain.NormalizeName(body.Name)
+	if err := domain.ValidateProfileName(name); err != nil {
+		return respondError(http.StatusUnprocessableEntity, err.Error())
+	}
+
+	user, found, err := users.SetName(ctx, claims.Email, name)
+	if err != nil {
+		log.Printf("update profile: %v", err)
+		return respondError(http.StatusInternalServerError, "internal server error")
+	}
+	if !found {
+		return respondError(http.StatusUnauthorized, "invalid or expired token")
+	}
+
+	trackServer(ctx, req, "profile_update", user, nil)
+	return respondJSON(http.StatusOK, map[string]any{"user": user.Profile(time.Now())})
 }
 
 // claimsFromRequest разбирает токен из заголовка Authorization.
@@ -160,16 +199,17 @@ func headerValue(req events.APIGatewayProxyRequest, name string) string {
 }
 
 func respondWithToken(status int, user domain.User) (events.APIGatewayProxyResponse, error) {
+	now := time.Now()
 	token, err := auth.IssueToken(jwtSecret, auth.Claims{
 		Sub:   user.ID,
 		Email: user.Email,
 		Name:  user.Name,
-	}, time.Now(), tokenTTL)
+	}, now, tokenTTL)
 	if err != nil {
 		log.Printf("issue token: %v", err)
 		return respondError(http.StatusInternalServerError, "internal server error")
 	}
-	return respondJSON(status, authResponse{Token: token, User: user})
+	return respondJSON(status, authResponse{Token: token, User: user.Profile(now)})
 }
 
 func newUserID() (string, error) {

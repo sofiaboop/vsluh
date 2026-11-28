@@ -9,6 +9,16 @@ export class ApiError extends Error {
     super(message)
     this.name = 'ApiError'
   }
+
+  /** Тело ошибки как JSON: бэкенд отвечает `{"error": "...", ...}`. */
+  get body(): Record<string, unknown> {
+    try {
+      const parsed = JSON.parse(this.message)
+      return parsed && typeof parsed === 'object' ? parsed : {}
+    } catch {
+      return {}
+    }
+  }
 }
 
 /**
@@ -37,5 +47,6 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
     throw new ApiError(response.status, detail || response.statusText)
   }
 
+  if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }

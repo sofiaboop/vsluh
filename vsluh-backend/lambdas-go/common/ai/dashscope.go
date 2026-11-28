@@ -21,6 +21,30 @@ var ErrNotConfigured = errors.New("model studio is not configured")
 // ErrNoSpeech — модель не нашла в дорожке слов.
 var ErrNoSpeech = errors.New("no speech recognized")
 
+// StatusError — Model Studio ответила не 200.
+type StatusError struct {
+	Code int
+	Body string
+}
+
+func (e *StatusError) Error() string {
+	return fmt.Sprintf("model studio %d: %s", e.Code, e.Body)
+}
+
+// IsTransient сообщает, есть ли смысл повторить вызов: перегрузка, 5xx
+// или обрыв соединения. Истёкший контекст повтором не лечится.
+func IsTransient(err error) bool {
+	if err == nil || errors.Is(err, ErrNotConfigured) ||
+		errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+		return false
+	}
+	var status *StatusError
+	if errors.As(err, &status) {
+		return status.Code == http.StatusTooManyRequests || status.Code >= 500
+	}
+	return true
+}
+
 // Word — слово расшифровки с таймингами в секундах.
 type Word struct {
 	Text  string
@@ -266,7 +290,7 @@ func (c *Client) post(ctx context.Context, path string, payload any, out any) er
 		return fmt.Errorf("read response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("model studio %d: %s", resp.StatusCode, truncate(string(raw), 300))
+		return &StatusError{Code: resp.StatusCode, Body: truncate(string(raw), 300)}
 	}
 	if err := json.Unmarshal(raw, out); err != nil {
 		return fmt.Errorf("decode response: %w", err)

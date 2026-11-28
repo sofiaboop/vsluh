@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MODES, TOPIC_IDS } from '~/shared/constants/practice'
+import { track } from '~/shared/lib/analytics'
 
 const { t } = useI18n()
 const features = useFeatures()
@@ -7,6 +8,16 @@ const { mode, selected, moodEnabled, analysisEnabled, allSelected, canContinue, 
   usePractice()
 
 const tooltipOpen = ref(false)
+
+function toggleAnalysis() {
+  analysisEnabled.value = !analysisEnabled.value
+  track('analysis_toggle', { on: analysisEnabled.value })
+}
+
+function toggleMood() {
+  moodEnabled.value = !moodEnabled.value
+  track('mood_toggle', { on: moodEnabled.value })
+}
 const analysisTooltipOpen = ref(false)
 </script>
 
@@ -65,7 +76,7 @@ const analysisTooltipOpen = ref(false)
           role="switch"
           :aria-checked="moodEnabled"
           :aria-label="t('mood.toggle')"
-          @click="moodEnabled = !moodEnabled"
+          @click="toggleMood"
         >
           <span />
         </button>
@@ -90,7 +101,7 @@ const analysisTooltipOpen = ref(false)
           role="switch"
           :aria-checked="analysisEnabled"
           :aria-label="t('analysis.toggle')"
-          @click="analysisEnabled = !analysisEnabled"
+          @click="toggleAnalysis"
         >
           <span />
         </button>

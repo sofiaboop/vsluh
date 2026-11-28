@@ -79,7 +79,9 @@ Workflow поднимает Go-лямбды (`sam build`) и катит стек
 
 Секреты репозитория: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
 `USER_BACKEND_{DEV|PROD}_AUTH_JWT_SECRET`, `USER_BACKEND_{DEV|PROD}_DASHSCOPE_API_KEY`,
-`USER_BACKEND_PROD_TELEGRAM_BOT_TOKEN`.
+`USER_BACKEND_{DEV|PROD}_ANALYTICS_KEY`, `USER_BACKEND_PROD_TELEGRAM_BOT_TOKEN`.
+`ANALYTICS_KEY` открывает сводку `GET /v1/analytics/summary?key=…`; не задан — сводка
+отвечает `503`, сбор событий при этом работает.
 Переменные: `AWS_REGION`, `AWS_ACCOUNT_ID`.
 
 > Для `dev`-окружения секрет `USER_BACKEND_DEV_TELEGRAM_BOT_TOKEN` ещё не заведён —

@@ -41,11 +41,32 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 	case req.HTTPMethod == http.MethodGet && path == "/v1/auth/me":
 		return handler.Me(ctx, req)
 
+	case req.HTTPMethod == http.MethodPut && path == "/v1/auth/me":
+		return handler.UpdateMe(ctx, req)
+
 	case req.HTTPMethod == http.MethodPost && path == "/v1/credits/spend":
 		return handler.SpendCredit(ctx, req)
 
+	case req.HTTPMethod == http.MethodPost && path == "/v1/subscription":
+		return handler.Subscribe(ctx, req)
+
 	case req.HTTPMethod == http.MethodPost && path == "/v1/checks":
 		return handler.CreateCheck(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && path == "/v1/checks/segments":
+		return handler.UploadSegment(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && adviceCheckID(path) != "":
+		return handler.CheckAdvice(ctx, req, adviceCheckID(path))
+
+	case req.HTTPMethod == http.MethodPost && path == "/v1/events":
+		return handler.PostEvents(ctx, req)
+
+	case req.HTTPMethod == http.MethodGet && path == "/v1/analytics/summary":
+		return handler.AnalyticsSummary(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && path == "/v1/support":
+		return handler.PostSupport(ctx, req)
 
 	case req.HTTPMethod == http.MethodGet && path == "/v1/checks":
 		return handler.ListChecks(ctx, req)
@@ -66,4 +87,17 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 			Body:       `{"error":"not found"}`,
 		}, nil
 	}
+}
+
+// adviceCheckID достаёт id из пути /v1/checks/{id}/advice; пусто — путь не тот.
+func adviceCheckID(path string) string {
+	rest, ok := strings.CutPrefix(path, "/v1/checks/")
+	if !ok {
+		return ""
+	}
+	id, ok := strings.CutSuffix(rest, "/advice")
+	if !ok || id == "" || strings.Contains(id, "/") {
+		return ""
+	}
+	return id
 }

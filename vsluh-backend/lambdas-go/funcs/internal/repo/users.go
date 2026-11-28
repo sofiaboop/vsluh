@@ -5,6 +5,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
+	"strings"
+	"time"
 
 	"common/domain"
 
@@ -74,57 +77,173 @@ func (r *Users) ByEmail(ctx context.Context, email string) (domain.User, bool, e
 	return user, true, nil
 }
 
-// SpendCredit списывает один кредит и возвращает остаток. Проверка баланса
-// живёт в условии записи: два параллельных разбора не должны увести в минус.
-func (r *Users) SpendCredit(ctx context.Context, email string) (int, error) {
-	out, err := r.db.UpdateItem(ctx, &dynamodb.UpdateItemInput{
-		TableName:           aws.String(r.table),
-		Key:                 map[string]types.AttributeValue{"email": &types.AttributeValueMemberS{Value: email}},
-		UpdateExpression:    aws.String("SET credits = credits - :one"),
-		ConditionExpression: aws.String("attribute_exists(email) AND credits >= :one"),
-		ExpressionAttributeValues: map[string]types.AttributeValue{
-			":one": &types.AttributeValueMemberN{Value: "1"},
-		},
-		ReturnValues: types.ReturnValueUpdatedNew,
-	})
+// SpendResult — итог списания: откуда списали, за какие сутки и запись после него.
+type SpendResult struct {
+	Source domain.SpendSource
+	Day    string
+	User   domain.User
+}
+
+// Spend списывает один разбор: сначала из суточного лимита, затем из бонусных
+// кредитов. Каждая попытка — условная запись: два параллельных разбора не уведут
+// ни лимит, ни баланс за границу. Лимит зависит от подписки, поэтому запись
+// сначала читается — смена тарифа между чтением и списанием на практике не встречается.
+func (r *Users) Spend(ctx context.Context, email string, now time.Time) (SpendResult, error) {
+	user, found, err := r.ByEmail(ctx, email)
+	if err != nil {
+		return SpendResult{}, err
+	}
+	if !found {
+		return SpendResult{}, ErrNoCredits
+	}
+
+	today := domain.QuotaDay(now)
+	if user.NextSpendSource(now) == domain.SpendDaily {
+		limit := user.DailyLimit(now)
+		if user.QuotaDay != today {
+			// Новые сутки: счётчик начинается заново. Если параллельный запрос
+			// успел его обнулить, условие не пройдёт и сработает инкремент ниже.
+			updated, ok, err := r.update(ctx, email,
+				"SET quota_day = :today, quota_used = :one",
+				"attribute_exists(email) AND (attribute_not_exists(quota_day) OR quota_day <> :today)",
+				map[string]types.AttributeValue{
+					":today": &types.AttributeValueMemberS{Value: today},
+					":one":   &types.AttributeValueMemberN{Value: "1"},
+				})
+			if err != nil {
+				return SpendResult{}, fmt.Errorf("reset quota: %w", err)
+			}
+			if ok {
+				return SpendResult{Source: domain.SpendDaily, Day: today, User: updated}, nil
+			}
+		}
+
+		updated, ok, err := r.update(ctx, email,
+			"SET quota_used = quota_used + :one",
+			"attribute_exists(email) AND quota_day = :today AND quota_used < :limit",
+			map[string]types.AttributeValue{
+				":today": &types.AttributeValueMemberS{Value: today},
+				":one":   &types.AttributeValueMemberN{Value: "1"},
+				":limit": &types.AttributeValueMemberN{Value: strconv.Itoa(limit)},
+			})
+		if err != nil {
+			return SpendResult{}, fmt.Errorf("spend quota: %w", err)
+		}
+		if ok {
+			return SpendResult{Source: domain.SpendDaily, Day: today, User: updated}, nil
+		}
+	}
+
+	updated, ok, err := r.update(ctx, email,
+		"SET credits = credits - :one",
+		"attribute_exists(email) AND credits >= :one",
+		map[string]types.AttributeValue{":one": &types.AttributeValueMemberN{Value: "1"}})
+	if err != nil {
+		return SpendResult{}, fmt.Errorf("spend credit: %w", err)
+	}
+	if !ok {
+		return SpendResult{}, ErrNoCredits
+	}
+	return SpendResult{Source: domain.SpendCredits, Day: today, User: updated}, nil
+}
+
+// Refund возвращает разбор туда, откуда его списали, когда разбор не состоялся.
+// Суточный лимит возвращается только в те же сутки: после полуночи он и так обнулился.
+func (r *Users) Refund(ctx context.Context, email string, spent SpendResult) (domain.User, error) {
+	switch spent.Source {
+	case domain.SpendDaily:
+		updated, ok, err := r.update(ctx, email,
+			"SET quota_used = quota_used - :one",
+			"attribute_exists(email) AND quota_day = :day AND quota_used >= :one",
+			map[string]types.AttributeValue{
+				":day": &types.AttributeValueMemberS{Value: spent.Day},
+				":one": &types.AttributeValueMemberN{Value: "1"},
+			})
+		if err != nil {
+			return domain.User{}, fmt.Errorf("refund quota: %w", err)
+		}
+		if !ok {
+			user, _, err := r.ByEmail(ctx, email)
+			return user, err
+		}
+		return updated, nil
+	case domain.SpendCredits:
+		updated, _, err := r.update(ctx, email,
+			"SET credits = credits + :one",
+			"attribute_exists(email)",
+			map[string]types.AttributeValue{":one": &types.AttributeValueMemberN{Value: "1"}})
+		if err != nil {
+			return domain.User{}, fmt.Errorf("refund credit: %w", err)
+		}
+		return updated, nil
+	default:
+		return spent.User, nil
+	}
+}
+
+// ActivatePlan включает подписку. Условие на сроке не даёт включить её второй раз,
+// пока действует текущая: строки RFC3339 в UTC сравниваются как время.
+func (r *Users) ActivatePlan(ctx context.Context, email, planID, method string, until, now time.Time) (domain.User, error) {
+	updated, ok, err := r.update(ctx, email,
+		"SET #plan = :plan, plan_until = :until, plan_payment = :method",
+		"attribute_exists(email) AND (attribute_not_exists(plan_until) OR plan_until <= :now)",
+		map[string]types.AttributeValue{
+			":plan":   &types.AttributeValueMemberS{Value: planID},
+			":until":  &types.AttributeValueMemberS{Value: domain.FormatPlanUntil(until)},
+			":method": &types.AttributeValueMemberS{Value: method},
+			":now":    &types.AttributeValueMemberS{Value: domain.FormatPlanUntil(now)},
+		})
+	if err != nil {
+		return domain.User{}, fmt.Errorf("activate plan: %w", err)
+	}
+	if !ok {
+		return domain.User{}, domain.ErrPlanActive
+	}
+	return updated, nil
+}
+
+// SetName меняет отображаемое имя.
+func (r *Users) SetName(ctx context.Context, email, name string) (domain.User, bool, error) {
+	updated, ok, err := r.update(ctx, email, "SET #name = :name", "attribute_exists(email)",
+		map[string]types.AttributeValue{":name": &types.AttributeValueMemberS{Value: name}})
+	if err != nil {
+		return domain.User{}, false, fmt.Errorf("set name: %w", err)
+	}
+	return updated, ok, nil
+}
+
+// update выполняет условную запись и возвращает запись целиком после неё.
+// ok=false — условие не выполнилось, это не ошибка.
+func (r *Users) update(ctx context.Context, email, expr, cond string, values map[string]types.AttributeValue) (domain.User, bool, error) {
+	input := &dynamodb.UpdateItemInput{
+		TableName:                 aws.String(r.table),
+		Key:                       map[string]types.AttributeValue{"email": &types.AttributeValueMemberS{Value: email}},
+		UpdateExpression:          aws.String(expr),
+		ConditionExpression:       aws.String(cond),
+		ExpressionAttributeValues: values,
+		ReturnValues:              types.ReturnValueAllNew,
+	}
+	// plan и name — зарезервированные слова DynamoDB, обращаемся через подстановку.
+	for _, attr := range []string{"plan", "name"} {
+		if strings.Contains(expr, "#"+attr) {
+			if input.ExpressionAttributeNames == nil {
+				input.ExpressionAttributeNames = map[string]string{}
+			}
+			input.ExpressionAttributeNames["#"+attr] = attr
+		}
+	}
+	out, err := r.db.UpdateItem(ctx, input)
 	if err != nil {
 		var conflict *types.ConditionalCheckFailedException
 		if errors.As(err, &conflict) {
-			return 0, ErrNoCredits
+			return domain.User{}, false, nil
 		}
-		return 0, fmt.Errorf("spend credit: %w", err)
+		return domain.User{}, false, err
 	}
 
-	var updated struct {
-		Credits int `dynamodbav:"credits"`
+	var user domain.User
+	if err := attributevalue.UnmarshalMap(out.Attributes, &user); err != nil {
+		return domain.User{}, false, fmt.Errorf("unmarshal user: %w", err)
 	}
-	if err := attributevalue.UnmarshalMap(out.Attributes, &updated); err != nil {
-		return 0, fmt.Errorf("unmarshal credits: %w", err)
-	}
-	return updated.Credits, nil
-}
-
-// RefundCredit возвращает списанный кредит, когда разбор не состоялся.
-func (r *Users) RefundCredit(ctx context.Context, email string) (int, error) {
-	out, err := r.db.UpdateItem(ctx, &dynamodb.UpdateItemInput{
-		TableName:           aws.String(r.table),
-		Key:                 map[string]types.AttributeValue{"email": &types.AttributeValueMemberS{Value: email}},
-		UpdateExpression:    aws.String("SET credits = credits + :one"),
-		ConditionExpression: aws.String("attribute_exists(email)"),
-		ExpressionAttributeValues: map[string]types.AttributeValue{
-			":one": &types.AttributeValueMemberN{Value: "1"},
-		},
-		ReturnValues: types.ReturnValueUpdatedNew,
-	})
-	if err != nil {
-		return 0, fmt.Errorf("refund credit: %w", err)
-	}
-
-	var updated struct {
-		Credits int `dynamodbav:"credits"`
-	}
-	if err := attributevalue.UnmarshalMap(out.Attributes, &updated); err != nil {
-		return 0, fmt.Errorf("unmarshal credits: %w", err)
-	}
-	return updated.Credits, nil
+	return user, true, nil
 }

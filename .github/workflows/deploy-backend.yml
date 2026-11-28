@@ -66,6 +66,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets[format('USER_BACKEND_{0}_TELEGRAM_BOT_TOKEN', env.ENVIRONMENT == 'prod' && 'PROD' || 'DEV')] }}
           AUTH_JWT_SECRET: ${{ secrets[format('USER_BACKEND_{0}_AUTH_JWT_SECRET', env.ENVIRONMENT == 'prod' && 'PROD' || 'DEV')] }}
           DASHSCOPE_API_KEY: ${{ secrets[format('USER_BACKEND_{0}_DASHSCOPE_API_KEY', env.ENVIRONMENT == 'prod' && 'PROD' || 'DEV')] }}
+          ANALYTICS_KEY: ${{ secrets[format('USER_BACKEND_{0}_ANALYTICS_KEY', env.ENVIRONMENT == 'prod' && 'PROD' || 'DEV')] }}
         run: |
           PARAMS=(
             "ProjectName=$PROJECT_NAME"
@@ -94,6 +95,11 @@ jobs:
             PARAMS+=("AuthJwtSecret=$AUTH_JWT_SECRET")
           else
             echo "::warning::секрет USER_BACKEND_$(echo "$ENVIRONMENT" | tr '[:lower:]' '[:upper:]')_AUTH_JWT_SECRET не задан, вход и регистрация будут отвечать 503"
+          fi
+          if [ -n "$ANALYTICS_KEY" ]; then
+            PARAMS+=("AnalyticsKey=$ANALYTICS_KEY")
+          else
+            echo "::warning::секрет USER_BACKEND_$(echo "$ENVIRONMENT" | tr '[:lower:]' '[:upper:]')_ANALYTICS_KEY не задан, сводка аналитики будет отвечать 503"
           fi
           sam deploy \
             --stack-name "$PROJECT_NAME-$ENVIRONMENT" \

@@ -1,13 +1,29 @@
 import { apiFetch } from '~/shared/api/apiInstance'
 
+export type PaymentMethod = 'card_ru' | 'telegram_stars' | 'card_foreign'
+
+export interface ActivePlan {
+  id: string
+  dailyChecks: number
+  /** До какого момента действует тариф, мс. */
+  until: number
+  paymentMethod: string
+}
+
 /** Профиль пользователя. На границе API snake_case превращается в camelCase (L1, правило 3). */
 export interface AuthUser {
   id: string
   email: string
   name: string
   createdAt: number
-  /** Остаток разборов речи: один разбор стоит один кредит. */
+  /** Бонусные разборы сверх дневной нормы: подарок за регистрацию. */
   credits: number
+  /** Дневная норма: бесплатная или по тарифу. */
+  dailyLimit: number
+  dailyLeft: number
+  /** Всего доступно прямо сейчас: остаток нормы плюс бонусные. */
+  analysesLeft: number
+  plan: ActivePlan | null
 }
 
 export interface AuthSession {
@@ -15,12 +31,23 @@ export interface AuthSession {
   user: AuthUser
 }
 
-interface UserPayload {
+interface PlanPayload {
+  id: string
+  daily_checks: number
+  until: string
+  payment_method: string
+}
+
+export interface UserPayload {
   id: string
   email: string
   name: string
   created_at: number
   credits: number
+  daily_limit?: number
+  daily_left?: number
+  analyses_left?: number
+  plan?: PlanPayload | null
 }
 
 interface SessionPayload {
@@ -28,13 +55,25 @@ interface SessionPayload {
   user: UserPayload
 }
 
-function toUser(payload: UserPayload): AuthUser {
+export function toUser(payload: UserPayload): AuthUser {
+  const dailyLeft = payload.daily_left ?? 0
   return {
     id: payload.id,
     email: payload.email,
     name: payload.name,
     createdAt: payload.created_at,
     credits: payload.credits,
+    dailyLimit: payload.daily_limit ?? 1,
+    dailyLeft,
+    analysesLeft: payload.analyses_left ?? dailyLeft + payload.credits,
+    plan: payload.plan
+      ? {
+          id: payload.plan.id,
+          dailyChecks: payload.plan.daily_checks,
+          until: Date.parse(payload.plan.until),
+          paymentMethod: payload.plan.payment_method,
+        }
+      : null,
   }
 }
 
@@ -63,8 +102,32 @@ export async function fetchMe(): Promise<AuthUser> {
   return toUser(payload.user)
 }
 
-/** Списывает кредит за разбор и возвращает остаток. 402 — кредиты кончились. */
-export async function spendCredit(): Promise<number> {
-  const payload = await apiFetch<{ credits: number }>('/v1/credits/spend', { method: 'POST' })
-  return payload.credits
+/**
+ * Подключает тариф. В тестовом режиме оплаты нет — месяц дарится.
+ * 409 с датой окончания значит, что тариф уже действует.
+ */
+export async function subscribe(plan: string, paymentMethod: PaymentMethod): Promise<AuthUser> {
+  const payload = await apiFetch<{ user: UserPayload }>('/v1/subscription', {
+    method: 'POST',
+    body: JSON.stringify({ plan, payment_method: paymentMethod }),
+  })
+  return toUser(payload.user)
+}
+
+export async function sendSupport(input: {
+  name: string
+  telegram: string
+  email: string
+  message: string
+  path: string
+}): Promise<void> {
+  await apiFetch<void>('/v1/support', { method: 'POST', body: JSON.stringify(input) })
+}
+
+export async function updateProfile(input: { name: string }): Promise<AuthUser> {
+  const payload = await apiFetch<{ user: UserPayload }>('/v1/auth/me', {
+    method: 'PUT',
+    body: JSON.stringify({ name: input.name }),
+  })
+  return toUser(payload.user)
 }

@@ -2,70 +2,28 @@
 import { SUPPORT } from '~/shared/constants/practice'
 
 const { t } = useI18n()
+const localePath = useLocalePath()
 const { backToTopics } = usePractice()
-const { isAuthenticated, dialogMode, giftCredits, buyOpen, credits, userName, openAuth, logout } =
-  useAuth()
+const { isAuthenticated, dialogMode, giftCredits, analysesLeft, openAuth, openBuy } = useAuth()
 const features = useFeatures()
 const route = useRoute()
 const supportOpen = ref(false)
-const menuOpen = ref(false)
-const hoverOpened = ref(false)
-const menuRef = ref<HTMLElement | null>(null)
 
-/** Первая буква имени для кружка-аватара: у старых аккаунтов имя может быть пустым. */
-const initial = computed(() => (userName.value.trim()[0] ?? '?').toUpperCase())
+const home = computed(() => localePath('/'))
 
-/** Логотип всегда уводит на главную: со страницы истории — переходом, на самой практике — сбросом к выбору тем. */
+/** Логотип и «Тренировка» уводят к выбору тем: с других страниц — переходом, на практике — сбросом. */
 async function goHome() {
-  closeMenu()
   backToTopics()
-  if (route.path !== '/') await navigateTo('/')
+  if (route.path !== home.value) await navigateTo(home.value)
 }
 
 function close() {
   supportOpen.value = false
 }
 
-function closeMenu() {
-  menuOpen.value = false
-  hoverOpened.value = false
-}
-
-function openMenuByHover() {
-  if (!menuOpen.value) hoverOpened.value = true
-  menuOpen.value = true
-}
-
-/** На тач-экранах перед нажатием прилетает mouseenter, поэтому клик не должен
- *  закрывать меню, которое открылось наведением прямо перед ним. */
-function toggleMenu() {
-  if (!menuOpen.value || hoverOpened.value) {
-    menuOpen.value = true
-    hoverOpened.value = false
-    return
-  }
-  menuOpen.value = false
-}
-
-onMounted(() => {
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape') return
-    close()
-    closeMenu()
-  }
-  // На тач-экранах наведения нет, меню открывается нажатием — значит нужен и выход по промаху.
-  const onPointer = (e: PointerEvent) => {
-    if (menuOpen.value && !menuRef.value?.contains(e.target as Node)) closeMenu()
-  }
-  window.addEventListener('keydown', onKey)
-  window.addEventListener('pointerdown', onPointer)
-  onUnmounted(() => {
-    window.removeEventListener('keydown', onKey)
-    window.removeEventListener('pointerdown', onPointer)
-  })
+useEventListener(import.meta.client ? window : null, 'keydown', (e: KeyboardEvent) => {
+  if (e.key === 'Escape') close()
 })
-
-watch(isAuthenticated, closeMenu)
 </script>
 
 <template>
@@ -79,33 +37,42 @@ watch(isAuthenticated, closeMenu)
       <LanguagePicker />
 
       <template v-if="features.auth">
-        <div v-if="isAuthenticated" class="auth-nav">
-          <span class="credits-badge" :title="t('credits.hint')">
+        <div v-if="isAuthenticated" class="auth-nav auth-nav--in">
+          <button
+            :title="t('credits.hint')"
+            class="credits-badge"
+            type="button"
+            @click="openBuy('badge')"
+          >
             <span aria-hidden="true" class="credits-badge-dot" />
-            {{ t('credits.badge', { count: credits }) }}
-          </span>
-          <div ref="menuRef" class="user-menu" @mouseenter="openMenuByHover" @mouseleave="closeMenu">
-            <button
-              :aria-expanded="menuOpen"
-              :aria-label="userName || t('nav.account')"
-              aria-haspopup="menu"
-              class="user-menu-button"
-              type="button"
-              @click="toggleMenu"
+            {{ t('credits.badge', { count: analysesLeft }) }}
+          </button>
+          <nav :aria-label="t('nav.menu')" class="app-nav">
+            <NuxtLink
+              :to="home"
+              active-class=""
+              class="app-nav-item"
+              exact-active-class="app-nav-item--active"
+              @click.prevent="goHome"
             >
-              <span aria-hidden="true" class="user-menu-avatar">{{ initial }}</span>
-              <span class="user-menu-name">{{ userName || t('nav.account') }}</span>
-            </button>
-
-            <div v-show="menuOpen" class="user-menu-drop" role="menu">
-              <NuxtLink class="user-menu-item" role="menuitem" to="/history" @click="closeMenu">
-                {{ t('nav.history') }}
-              </NuxtLink>
-              <button class="user-menu-item" role="menuitem" type="button" @click="logout">
-                {{ t('auth.logout') }}
-              </button>
-            </div>
-          </div>
+              {{ t('nav.practice') }}
+            </NuxtLink>
+            <NuxtLink
+              :to="localePath('/history')"
+              class="app-nav-item"
+              active-class="app-nav-item--active"
+            >
+              {{ t('nav.progress') }}
+            </NuxtLink>
+            <NuxtLink
+              :to="localePath('/profile')"
+              :class="{ 'app-nav-item--active': route.path === localePath('/subscription') }"
+              class="app-nav-item"
+              active-class="app-nav-item--active"
+            >
+              {{ t('nav.profile') }}
+            </NuxtLink>
+          </nav>
         </div>
         <div v-else class="auth-nav">
           <button class="auth-nav-button" type="button" @click="openAuth('login')">
@@ -134,7 +101,6 @@ watch(isAuthenticated, closeMenu)
 
   <AuthDialog v-if="features.auth && dialogMode" />
   <CreditsGiftDialog v-if="features.auth && giftCredits !== null" />
-  <CreditsBuyDialog v-if="features.auth && buyOpen" />
 
   <Teleport to="body">
     <div v-if="supportOpen" class="support-overlay" @click.self="close">

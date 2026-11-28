@@ -1,0 +1,163 @@
+/**
+ * Живой отвод звука с микрофона: уровни для волны за таймером и куски
+ * 16 кГц моно PCM16 WAV, которые уходят на распознавание прямо во время ответа.
+ * Тогда к концу записи распознать остаётся только последний короткий хвост.
+ */
+export interface LiveSegment {
+  index: number
+  offsetSec: number
+  wav: Blob
+}
+
+const TARGET_RATE = 16000
+/** Кусок режем в паузе после 14 с, но не позже 20 с: так слова не рвутся пополам. */
+const MIN_SEGMENT_SEC = 14
+const MAX_SEGMENT_SEC = 20
+const QUIET_RMS = 0.012
+const QUIET_RUN_SEC = 0.25
+
+export interface LiveTap {
+  /** Громкость последнего кадра 0..1 — для столбиков волны. */
+  level: () => number
+  /** Останавливает отвод и отдаёт хвост записи, который не успел стать куском. */
+  stop: () => LiveSegment | null
+}
+
+type AudioContextCtor = typeof AudioContext
+
+function audioContextCtor(): AudioContextCtor | null {
+  if (typeof window === 'undefined') return null
+  return (
+    window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioContextCtor }).webkitAudioContext ?? null
+  )
+}
+
+export function isLiveAudioSupported(): boolean {
+  return audioContextCtor() !== null
+}
+
+export function encodeWav(samples: Int16Array, rate = TARGET_RATE): Blob {
+  const buffer = new ArrayBuffer(44 + samples.length * 2)
+  const view = new DataView(buffer)
+  const write = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i))
+  }
+  write(0, 'RIFF')
+  view.setUint32(4, 36 + samples.length * 2, true)
+  write(8, 'WAVE')
+  write(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, rate, true)
+  view.setUint32(28, rate * 2, true)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  write(36, 'data')
+  view.setUint32(40, samples.length * 2, true)
+  new Int16Array(buffer, 44).set(samples)
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
+export function startLiveTap(stream: MediaStream, onSegment?: (segment: LiveSegment) => void): LiveTap | null {
+  const Ctor = audioContextCtor()
+  if (!Ctor) return null
+
+  const context = new Ctor()
+  void context.resume()
+  const source = context.createMediaStreamSource(stream)
+  const analyser = context.createAnalyser()
+  analyser.fftSize = 1024
+  analyser.smoothingTimeConstant = 0.4
+  source.connect(analyser)
+
+  const frame = new Float32Array(analyser.fftSize)
+  const ratio = context.sampleRate / TARGET_RATE
+
+  // ScriptProcessor устарел, но AudioWorklet в Safari внутри Telegram ведёт себя
+  // нестабильно, а этот узел работает везде одинаково.
+  const processor = onSegment ? context.createScriptProcessor(4096, 1, 1) : null
+  const mute = context.createGain()
+  mute.gain.value = 0
+
+  let pending: Int16Array[] = []
+  let pendingLength = 0
+  let index = 0
+  let emitted = 0
+  let quietRun = 0
+  let phase = 0
+  let stopped = false
+
+  const flush = (): LiveSegment | null => {
+    if (!pendingLength) return null
+    const samples = new Int16Array(pendingLength)
+    let at = 0
+    for (const part of pending) {
+      samples.set(part, at)
+      at += part.length
+    }
+    pending = []
+    pendingLength = 0
+    const segment = { index: index++, offsetSec: emitted / TARGET_RATE, wav: encodeWav(samples) }
+    emitted += samples.length
+    return segment
+  }
+
+  if (processor && onSegment) {
+    processor.onaudioprocess = (event) => {
+      if (stopped) return
+      const input = event.inputBuffer.getChannelData(0)
+      // Децимация усреднением: для речи в 16 кГц этого фильтра хватает.
+      // phase — где в текущем буфере начинается окно следующего выходного отсчёта.
+      const values: number[] = []
+      let energy = 0
+      let start = phase
+      while (start + ratio <= input.length) {
+        const from = Math.max(0, Math.floor(start))
+        const to = Math.floor(start + ratio)
+        let sum = 0
+        for (let j = from; j < to; j++) sum += input[j]!
+        const value = to > from ? sum / (to - from) : 0
+        energy += value * value
+        values.push(value)
+        start += ratio
+      }
+      phase = start - input.length
+      const outLength = values.length
+      const out = new Int16Array(outLength)
+      for (let i = 0; i < outLength; i++) out[i] = Math.max(-32768, Math.min(32767, Math.round(values[i]! * 32767)))
+      pending.push(out)
+      pendingLength += out.length
+
+      const rms = outLength ? Math.sqrt(energy / outLength) : 0
+      quietRun = rms < QUIET_RMS ? quietRun + outLength / TARGET_RATE : 0
+      const length = pendingLength / TARGET_RATE
+      if ((length >= MIN_SEGMENT_SEC && quietRun >= QUIET_RUN_SEC) || length >= MAX_SEGMENT_SEC) {
+        const segment = flush()
+        if (segment) onSegment(segment)
+      }
+    }
+    source.connect(processor)
+    processor.connect(mute)
+    mute.connect(context.destination)
+  }
+
+  return {
+    level() {
+      analyser.getFloatTimeDomainData(frame)
+      let sum = 0
+      for (const v of frame) sum += v * v
+      return Math.min(1, Math.sqrt(sum / frame.length) * 4)
+    },
+    stop() {
+      if (stopped) return null
+      stopped = true
+      const tail = flush()
+      processor?.disconnect()
+      source.disconnect()
+      mute.disconnect()
+      void context.close()
+      return tail
+    },
+  }
+}

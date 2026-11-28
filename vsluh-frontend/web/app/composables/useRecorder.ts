@@ -2,8 +2,13 @@ import {
   isRecordingSupported,
   openMicrophone,
   recordStream,
+  toBase64,
   type Recording,
 } from '~/shared/lib/audioRecorder'
+import { ApiError } from '~/shared/api/apiInstance'
+import { uploadSegment, type LiveTranscript } from '~/shared/api/checks'
+import { startLiveTap, type LiveSegment, type LiveTap } from '~/shared/lib/liveAudio'
+import { track } from '~/shared/lib/analytics'
 
 /** idle — микрофон не открывали, denied — доступ не дали, error — не смогли записать. */
 export type RecorderState = 'idle' | 'ready' | 'recording' | 'denied' | 'unsupported' | 'error'
@@ -17,6 +22,52 @@ let recording: Recording | null = null
 // MediaRecorder отдаёт последний кусок, и должен дождаться именно его.
 let stopping: Promise<void> | null = null
 
+// Живой отвод: уровни для волны и куски для распознавания на лету.
+let tap: LiveTap | null = null
+interface LiveRun {
+  sessionId: string
+  language: string
+  uploads: Promise<boolean>[]
+  count: number
+  broken: boolean
+  tail: LiveSegment | null
+}
+let live: LiveRun | null = null
+
+function newSessionId(): string {
+  if ('randomUUID' in crypto) return crypto.randomUUID()
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
+
+function sendSegment(run: LiveRun, segment: LiveSegment) {
+  if (run.broken) return
+  run.count = segment.index + 1
+  run.uploads.push(
+    toBase64(segment.wav)
+      .then((audioBase64) =>
+        uploadSegment({
+          sessionId: run.sessionId,
+          index: segment.index,
+          offsetSec: segment.offsetSec,
+          audioBase64,
+          language: run.language,
+        }),
+      )
+      .then(() => true)
+      .catch((error) => {
+        // Кусок потерян — разбор распознает запись целиком, как раньше.
+        run.broken = true
+        track('segment_failed', { status: error instanceof ApiError ? error.status : 0 })
+        return false
+      }),
+  )
+}
+
+/** Громкость микрофона 0..1 для волны за таймером; 0, когда запись не идёт. */
+export function micLevel(): number {
+  return tap?.level() ?? 0
+}
+
 export function useRecorder() {
   const state = useState<RecorderState>('recorder-state', () => 'idle')
 
@@ -24,6 +75,7 @@ export function useRecorder() {
   async function prepare(): Promise<boolean> {
     if (!isRecordingSupported()) {
       state.value = 'unsupported'
+      track('mic_unsupported')
       return false
     }
     if (stream && stream.getAudioTracks().some((track) => track.readyState === 'live')) {
@@ -38,11 +90,12 @@ export function useRecorder() {
     } catch {
       // Отказ в доступе — обычный сценарий: практика продолжается без разбора.
       state.value = 'denied'
+      track('mic_denied')
       return false
     }
   }
 
-  function start() {
+  function start(options: { language?: string } = {}) {
     if (!stream || state.value === 'denied' || state.value === 'unsupported') return
     try {
       recording = null
@@ -51,11 +104,54 @@ export function useRecorder() {
       state.value = 'recording'
     } catch {
       state.value = 'error'
+      return
+    }
+    try {
+      const run: LiveRun = {
+        sessionId: newSessionId(),
+        language: options.language ?? 'ru',
+        uploads: [],
+        count: 0,
+        broken: false,
+        tail: null,
+      }
+      live = run
+      tap = startLiveTap(stream, (segment) => sendSegment(run, segment))
+    } catch {
+      // Без живого отвода запись всё равно идёт: волны не будет, разбор просто чуть дольше.
+      tap = null
+      live = null
+    }
+  }
+
+  function stopTap() {
+    const tail = tap?.stop() ?? null
+    tap = null
+    if (live) live.tail = tail
+  }
+
+  /**
+   * Дожидается отправленных кусков и отдаёт их вместе с хвостом.
+   * null — живого распознавания не было или кусок потерялся: тогда разбор идёт по целой записи.
+   */
+  async function takeLive(): Promise<LiveTranscript | null> {
+    const run = live
+    live = null
+    if (!run) return null
+    const results = await Promise.all(run.uploads)
+    if (run.broken || results.some((ok) => !ok) || (!run.count && !run.tail)) return null
+    const tail = run.tail
+    return {
+      sessionId: run.sessionId,
+      count: run.count,
+      finalBase64: tail ? await toBase64(tail.wav) : '',
+      finalOffsetSec: tail?.offsetSec ?? 0,
     }
   }
 
   /** Останавливает запись и запоминает её до отправки на разбор. */
   async function stop(): Promise<Recording | null> {
+    stopTap()
     if (!session) return null
     const current = session
     session = null
@@ -83,6 +179,8 @@ export function useRecorder() {
 
   /** Закрывает микрофон — иначе индикатор записи висит в браузере после практики. */
   function release() {
+    stopTap()
+    live = null
     session = null
     stopping = null
     recording = null
@@ -91,5 +189,5 @@ export function useRecorder() {
     if (state.value !== 'denied' && state.value !== 'unsupported') state.value = 'idle'
   }
 
-  return { state, prepare, start, stop, take, release }
+  return { state, prepare, start, stop, take, takeLive, release }
 }

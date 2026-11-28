@@ -1,13 +1,22 @@
 <script setup lang="ts">
-const { locale, locales, setLocale, t } = useI18n()
+import { LOCALE_COOKIE } from '~/shared/lib/locale'
+import { track } from '~/shared/lib/analytics'
+
+const { locale, locales, t } = useI18n()
+const switchLocalePath = useSwitchLocalePath()
+const cookie = useCookie<string | null>(LOCALE_COOKIE, { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
 
 const root = ref<HTMLElement | null>(null)
 const open = ref(false)
 const current = computed(() => locales.value.find((item) => item.code === locale.value))
 
-function choose(code: string) {
-  setLocale(code as typeof locale.value)
+/** Язык живёт в адресе: переключение — это переход на ту же страницу другого языка. */
+async function choose(code: string) {
   open.value = false
+  if (code === locale.value) return
+  cookie.value = code
+  track('language_change', { from: locale.value, to: code })
+  await navigateTo(switchLocalePath(code as typeof locale.value))
 }
 
 onClickOutside(root, () => (open.value = false))

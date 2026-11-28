@@ -1,9 +1,11 @@
 package domain
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestNormalizeEmail(t *testing.T) {
@@ -50,5 +52,90 @@ func TestValidateName(t *testing.T) {
 	}
 	if err := ValidateName(strings.Repeat("я", MaxNameLen+1)); !errors.Is(err, ErrInvalidName) {
 		t.Error("слишком длинное имя должно отклоняться")
+	}
+}
+
+func TestDailyQuotaAndSpendOrder(t *testing.T) {
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	today := QuotaDay(now)
+
+	fresh := User{Credits: 3}
+	if got := fresh.DailyLeft(now); got != FreeDailyChecks {
+		t.Fatalf("новый пользователь: DailyLeft = %d", got)
+	}
+	if got := fresh.NextSpendSource(now); got != SpendDaily {
+		t.Fatalf("сначала тратится суточный лимит, а не %q", got)
+	}
+
+	spentToday := User{Credits: 3, QuotaDay: today, QuotaUsed: 1}
+	if got := spentToday.NextSpendSource(now); got != SpendCredits {
+		t.Fatalf("лимит исчерпан — списываем кредиты, а не %q", got)
+	}
+	if got := spentToday.AnalysesLeft(now); got != 3 {
+		t.Fatalf("AnalysesLeft = %d, want 3", got)
+	}
+
+	// Сутки сменились — счётчик прошлого дня не действует.
+	yesterday := User{QuotaDay: QuotaDay(now.AddDate(0, 0, -1)), QuotaUsed: 1}
+	if got := yesterday.DailyLeft(now); got != FreeDailyChecks {
+		t.Fatalf("после полуночи DailyLeft = %d", got)
+	}
+
+	empty := User{QuotaDay: today, QuotaUsed: 1}
+	if got := empty.NextSpendSource(now); got != SpendNone {
+		t.Fatalf("списывать нечего, а получили %q", got)
+	}
+
+	plan := User{Plan: "basic", PlanUntil: FormatPlanUntil(now.Add(time.Hour)), QuotaDay: today, QuotaUsed: 1}
+	if got := plan.DailyLeft(now); got != 4 {
+		t.Fatalf("подписка: DailyLeft = %d, want 4", got)
+	}
+	expired := User{Plan: "basic", PlanUntil: FormatPlanUntil(now.Add(-time.Hour))}
+	if _, ok := expired.ActivePlan(now); ok || expired.DailyLimit(now) != FreeDailyChecks {
+		t.Fatalf("истёкшая подписка считается действующей")
+	}
+}
+
+func TestProfileJSON(t *testing.T) {
+	now := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	until := FormatPlanUntil(now.AddDate(0, 0, 30))
+	user := User{ID: "u1", Email: "a@b.co", Name: "Аня", PasswordHash: "hash", Credits: 2,
+		Plan: "basic", PlanUntil: until, PlanPayment: "card_ru", QuotaDay: QuotaDay(now), QuotaUsed: 2}
+
+	raw, err := json.Marshal(user.Profile(now))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	_ = json.Unmarshal(raw, &got)
+	if got["daily_limit"] != 5.0 || got["daily_left"] != 3.0 || got["analyses_left"] != 5.0 || got["credits"] != 2.0 {
+		t.Fatalf("остатки в профиле: %s", raw)
+	}
+	plan, _ := got["plan"].(map[string]any)
+	if plan["id"] != "basic" || plan["daily_checks"] != 5.0 || plan["until"] != until || plan["payment_method"] != "card_ru" {
+		t.Fatalf("подписка в профиле: %s", raw)
+	}
+	if strings.Contains(string(raw), "hash") || strings.Contains(string(raw), "quota") {
+		t.Fatalf("наружу ушли служебные поля: %s", raw)
+	}
+
+	raw, _ = json.Marshal(User{Email: "a@b.co"}.Profile(now))
+	if !strings.Contains(string(raw), `"plan":null`) {
+		t.Fatalf("без подписки plan должен быть null: %s", raw)
+	}
+}
+
+func TestValidateProfileName(t *testing.T) {
+	if err := ValidateProfileName(NormalizeName("  Аня ")); err != nil {
+		t.Fatalf("корректное имя: %v", err)
+	}
+	if err := ValidateProfileName(NormalizeName("   ")); !errors.Is(err, ErrNameRequired) {
+		t.Fatalf("пустое имя: %v", err)
+	}
+	if err := ValidateProfileName(strings.Repeat("я", MaxProfileNameLen)); err != nil {
+		t.Fatalf("60 символов допустимы: %v", err)
+	}
+	if err := ValidateProfileName(strings.Repeat("я", MaxProfileNameLen+1)); !errors.Is(err, ErrNameTooLong) {
+		t.Fatalf("61 символ: %v", err)
 	}
 }

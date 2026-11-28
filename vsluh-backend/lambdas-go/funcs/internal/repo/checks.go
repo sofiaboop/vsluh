@@ -115,3 +115,22 @@ func (r *Checks) Recent(ctx context.Context, email string) ([]domain.Check, erro
 	checks, _, err := r.List(ctx, email, statsWindow, "")
 	return checks, err
 }
+
+// SetAdvice дописывает совет модели в уже сохранённую проверку.
+func (r *Checks) SetAdvice(ctx context.Context, email, sortKey, advice string) error {
+	if _, err := r.db.UpdateItem(ctx, &dynamodb.UpdateItemInput{
+		TableName: aws.String(r.table),
+		Key: map[string]types.AttributeValue{
+			"user_email": &types.AttributeValueMemberS{Value: email},
+			"sort_key":   &types.AttributeValueMemberS{Value: sortKey},
+		},
+		UpdateExpression:    aws.String("SET advice = :advice"),
+		ConditionExpression: aws.String("attribute_exists(sort_key)"),
+		ExpressionAttributeValues: map[string]types.AttributeValue{
+			":advice": &types.AttributeValueMemberS{Value: advice},
+		},
+	}); err != nil {
+		return fmt.Errorf("set advice: %w", err)
+	}
+	return nil
+}

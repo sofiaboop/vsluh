@@ -40,6 +40,11 @@ type Check struct {
 	// Advice — связный совет текстовой модели. Пустой, когда модель недоступна:
 	// в этом случае интерфейс показывает подсказки из Tips.
 	Advice string `json:"advice" dynamodbav:"advice"`
+	// AdvicePending — совет ещё не написан, но модель настроена: фронт
+	// запрашивает его отдельно через /v1/checks/{id}/advice. В базе не хранится.
+	AdvicePending bool `json:"advice_pending" dynamodbav:"-"`
+	// Language — язык интерфейса на момент разбора, на нём модель пишет совет.
+	Language string `json:"-" dynamodbav:"language,omitempty"`
 	// Tips — короткие рекомендации по правилам, считаются всегда.
 	Tips []string `json:"tips" dynamodbav:"tips"`
 	// AudioKey — объект в S3. Наружу отдаётся не ключ, а подписанная ссылка.
@@ -49,17 +54,17 @@ type Check struct {
 
 // Stats — агрегаты личного кабинета.
 type Stats struct {
-	TotalChecks    int          `json:"total_checks"`
-	TotalSpeechSec float64      `json:"total_speech_sec"`
-	TotalWords     int          `json:"total_words"`
-	TotalFillers   int          `json:"total_fillers"`
-	AvgWordsPerMin int          `json:"avg_words_per_min"`
+	TotalChecks    int     `json:"total_checks"`
+	TotalSpeechSec float64 `json:"total_speech_sec"`
+	TotalWords     int     `json:"total_words"`
+	TotalFillers   int     `json:"total_fillers"`
+	AvgWordsPerMin int     `json:"avg_words_per_min"`
 	// AvgFillersPerCheck — сколько слов-паразитов приходится на одну проверку,
 	// с одним знаком после запятой: на коротких ответах целое всегда давало ноль.
-	AvgFillersPerCheck float64 `json:"avg_fillers_per_check"`
-	StreakDays         int     `json:"streak_days"`
-	TopFillers     []FillerWord `json:"top_fillers"`
-	Daily          []DailyPoint `json:"daily"`
+	AvgFillersPerCheck float64      `json:"avg_fillers_per_check"`
+	StreakDays         int          `json:"streak_days"`
+	TopFillers         []FillerWord `json:"top_fillers"`
+	Daily              []DailyPoint `json:"daily"`
 }
 
 // DailyPoint — одна точка графика динамики. Дата в UTC, формат YYYY-MM-DD.

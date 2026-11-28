@@ -143,21 +143,106 @@ func TestHistoryEndpointsRequireToken(t *testing.T) {
 	}
 }
 
-func TestAdviceSkippedWhenBudgetIsSpent(t *testing.T) {
-	called := false
+func TestAdviseWithRetryRepeatsTransientError(t *testing.T) {
+	calls := 0
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		called = true
+		calls++
+		if calls == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"совет"}}]}`))
 	}))
 	t.Cleanup(srv.Close)
 	models = ai.New(ai.Config{APIKey: "k", BaseURL: srv.URL, LLMModel: "llm"})
 	t.Cleanup(func() { models = ai.New(ai.Config{}) })
 
-	if got := advice(context.Background(), time.Now().Add(time.Second), domain.Check{}, "ru"); got != "" || called {
-		t.Fatalf("совет запрошен без запаса времени: %q", got)
+	got, err := adviseWithRetry(context.Background(), "prompt", time.Now().Add(20*time.Second))
+	if err != nil || got != "совет" || calls != 2 {
+		t.Fatalf("got %q, err %v, calls %d", got, err, calls)
 	}
-	if got := advice(context.Background(), time.Now().Add(20*time.Second), domain.Check{}, "ru"); got != "совет" {
-		t.Fatalf("совет при достаточном бюджете = %q", got)
+
+	// Без запаса времени второй попытки нет.
+	calls = 0
+	if _, err := adviseWithRetry(context.Background(), "prompt", time.Now().Add(2*time.Second)); err == nil || calls != 1 {
+		t.Fatalf("повтор без запаса времени: err %v, calls %d", err, calls)
+	}
+}
+
+func TestAdviceRequiresToken(t *testing.T) {
+	configureChecks(t)
+
+	resp, err := CheckAdvice(context.Background(), events.APIGatewayProxyRequest{}, "id")
+	if err != nil {
+		t.Fatalf("неожиданная ошибка: %v", err)
+	}
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", resp.StatusCode)
+	}
+}
+
+func TestUploadSegmentRequiresToken(t *testing.T) {
+	configureChecks(t)
+	segmentsTable = "segments"
+	t.Cleanup(func() { segmentsTable = "" })
+
+	resp, err := UploadSegment(context.Background(), events.APIGatewayProxyRequest{})
+	if err != nil {
+		t.Fatalf("неожиданная ошибка: %v", err)
+	}
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", resp.StatusCode)
+	}
+}
+
+func TestUploadSegmentRejectsBadInput(t *testing.T) {
+	configureChecks(t)
+	segmentsTable = "segments"
+	t.Cleanup(func() { segmentsTable = "" })
+
+	wav := base64.StdEncoding.EncodeToString([]byte("RIFF"))
+	cases := map[string]struct {
+		body segmentRequest
+		want int
+	}{
+		"session":  {segmentRequest{SessionID: "short", Format: "wav", AudioBase64: wav}, http.StatusUnprocessableEntity},
+		"index":    {segmentRequest{SessionID: "abcdef12-3456", Index: 64, Format: "wav", AudioBase64: wav}, http.StatusUnprocessableEntity},
+		"offset":   {segmentRequest{SessionID: "abcdef12-3456", OffsetSec: -1, Format: "wav", AudioBase64: wav}, http.StatusUnprocessableEntity},
+		"format":   {segmentRequest{SessionID: "abcdef12-3456", Format: "webm", AudioBase64: wav}, http.StatusUnprocessableEntity},
+		"too_big":  {segmentRequest{SessionID: "abcdef12-3456", Format: "wav", AudioBase64: base64.StdEncoding.EncodeToString(make([]byte, domain.MaxSegmentBytes+1))}, http.StatusRequestEntityTooLarge},
+		"no_audio": {segmentRequest{SessionID: "abcdef12-3456", Format: "wav"}, http.StatusBadRequest},
+	}
+	for name, c := range cases {
+		body, _ := json.Marshal(c.body)
+		resp, err := UploadSegment(context.Background(), events.APIGatewayProxyRequest{Headers: authHeader(t), Body: string(body)})
+		if err != nil {
+			t.Fatalf("%s: неожиданная ошибка: %v", name, err)
+		}
+		if resp.StatusCode != c.want {
+			t.Errorf("%s: status = %d, want %d", name, resp.StatusCode, c.want)
+		}
+	}
+}
+
+func TestCreateCheckValidatesSegmentFields(t *testing.T) {
+	configureChecks(t)
+
+	audio := base64.StdEncoding.EncodeToString([]byte("audio"))
+	cases := map[string]createCheckRequest{
+		"session": {SegmentsSessionID: "bad id!"},
+		"count":   {SegmentsSessionID: "abcdef12-3456", SegmentsCount: 65},
+		"offset":  {SegmentsSessionID: "abcdef12-3456", FinalSegmentOffsetSec: -3},
+	}
+	for name, req := range cases {
+		req.AudioBase64, req.Format, req.Mode = audio, "webm", domain.ModeSpontaneous
+		body, _ := json.Marshal(req)
+		resp, err := CreateCheck(context.Background(), events.APIGatewayProxyRequest{Headers: authHeader(t), Body: string(body)})
+		if err != nil {
+			t.Fatalf("%s: неожиданная ошибка: %v", name, err)
+		}
+		if resp.StatusCode != http.StatusUnprocessableEntity {
+			t.Errorf("%s: status = %d, want 422", name, resp.StatusCode)
+		}
 	}
 }
 

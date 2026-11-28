@@ -124,11 +124,11 @@ git remote set-url origin "https://x-access-token:$GITHUB_TOKEN@github.com/sofia
    в S3 (бакеты `vsluh.club` и `dev.vsluh.club`), раздаётся CloudFront,
    снаружи стоит Cloudflare. GitHub Pages больше не используется.
 9. **Всё едет через тестовый контур.** Любая правка сначала уходит в ветку `dev`,
-   проверяется на `test.vsluh.club` — и только потом переносится в `main`.
+   проверяется на `dev.vsluh.club` — и только потом переносится в `main`.
    Прямые коммиты и пуши в `main` запрещены. Перенос — только `--ff-only`:
 
    ```bash
-   git checkout dev && git commit && git push origin dev   # проверили на test.vsluh.club
+   git checkout dev && git commit && git push origin dev   # проверили на dev.vsluh.club
    git checkout main && git merge --ff-only dev && git push origin main
    ```
 10. **Инфраструктура — только Terraform.** Cloudflare, AWS вне SAM и всё остальное
