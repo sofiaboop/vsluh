@@ -1720,6 +1720,16 @@
   display: flex;
 }
 
+.stats-support header strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stats-review-stars {
+  margin-right: auto;
+  font-size: 13px;
+}
+
 .stats-support time,
 .stats-support small {
   color: #8a99ab;

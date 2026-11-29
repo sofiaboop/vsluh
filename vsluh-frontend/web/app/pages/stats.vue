@@ -539,10 +539,10 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
           <ul v-else class="stats-support stats-reviews">
             <li v-for="r in reviewList" :key="r.id">
               <header>
-                <strong
-                  >{{ r.name || 'Без имени' }} · {{ '★'.repeat(r.stars)
-                  }}{{ '☆'.repeat(5 - r.stars) }}</strong
-                >
+                <strong>{{ r.name || 'Без имени' }}</strong>
+                <span class="review-item-stars stats-review-stars" :aria-label="`${r.stars} из 5`">
+                  <span v-for="v in 5" :key="v" :class="{ 'is-on': v <= r.stars }" aria-hidden="true">★</span>
+                </span>
                 <time
                   >{{ dateTime.format(new Date(r.createdAt))
                   }}<template v-if="r.locale"> · {{ r.locale }}</template></time
