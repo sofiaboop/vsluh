@@ -175,6 +175,7 @@
   },
   "analysis": {
     "topicLabel": "الموضوع",
+    "questionLabel": "السؤال",
     "toggle": "تحليل الإجابة",
     "help": "ما معنى تحليل الإجابة",
     "tooltipTitle": "التحليل يحتاج إلى الميكروفون",

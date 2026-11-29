@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { TOPIC_IDS, type TopicId } from '~/shared/constants/practice'
 
-/** Тема с колеса, на которую отвечали, и её категория. */
+/** Что выпало на колесе — вопрос или слово-тема — и его категория. */
 const props = defineProps<{ topicId: string; label: string; heading?: boolean }>()
 const { t } = useI18n()
 
 const kicker = computed(() => {
-  const kind = t('analysis.topicLabel')
+  const kind = t(/[?؟]\s*$/.test(props.label) ? 'analysis.questionLabel' : 'analysis.topicLabel')
   const known = (TOPIC_IDS as readonly string[]).includes(props.topicId)
   return known ? `${kind} · ${t(`categories.${props.topicId as TopicId}`)}` : kind
 })

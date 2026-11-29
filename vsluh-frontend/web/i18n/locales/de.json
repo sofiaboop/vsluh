@@ -175,6 +175,7 @@
   },
   "analysis": {
     "topicLabel": "Thema",
+    "questionLabel": "Frage",
     "toggle": "Antwortanalyse",
     "help": "Was die Antwortanalyse bedeutet",
     "tooltipTitle": "Für die Analyse brauchen wir dein Mikrofon",
