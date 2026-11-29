@@ -165,3 +165,60 @@ func (r *Reviews) Stats(ctx context.Context) (domain.ReviewStats, error) {
 	}
 	return domain.NewReviewStats(breakdown), nil
 }
+
+// Delete снимает отзыв с ленты и вычитает его звёзды из счётчика. Замок на разбор
+// остаётся: удалённый модератором отзыв нельзя опубликовать заново.
+// Отзыва нет — domain.ErrReviewNotFound.
+func (r *Reviews) Delete(ctx context.Context, id string, createdAt int64) error {
+	key := map[string]types.AttributeValue{
+		"pk": &types.AttributeValueMemberS{Value: reviewFeedPK},
+		"sk": &types.AttributeValueMemberS{Value: SortKey(createdAt, id)},
+	}
+	out, err := r.db.GetItem(ctx, &dynamodb.GetItemInput{
+		TableName:            aws.String(r.table),
+		Key:                  key,
+		ProjectionExpression: aws.String("stars"),
+	})
+	if err != nil {
+		return fmt.Errorf("get review: %w", err)
+	}
+	if len(out.Item) == 0 {
+		return domain.ErrReviewNotFound
+	}
+	var stored struct {
+		Stars int `dynamodbav:"stars"`
+	}
+	if err := attributevalue.UnmarshalMap(out.Item, &stored); err != nil {
+		return fmt.Errorf("unmarshal review: %w", err)
+	}
+
+	_, err = r.db.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{
+		TransactItems: []types.TransactWriteItem{
+			{Delete: &types.Delete{
+				TableName:           aws.String(r.table),
+				Key:                 key,
+				ConditionExpression: aws.String("attribute_exists(pk)"),
+			}},
+			{Update: &types.Update{
+				TableName: aws.String(r.table),
+				Key: map[string]types.AttributeValue{
+					"pk": &types.AttributeValueMemberS{Value: reviewStatsPK},
+					"sk": &types.AttributeValueMemberS{Value: reviewStatsSK},
+				},
+				UpdateExpression:          aws.String("ADD #n :minus"),
+				ExpressionAttributeNames:  map[string]string{"#n": starsAttr(stored.Stars)},
+				ExpressionAttributeValues: map[string]types.AttributeValue{":minus": &types.AttributeValueMemberN{Value: "-1"}},
+			}},
+		},
+	})
+	// Два модератора нажали одновременно — второй просто не нашёл отзыв.
+	var canceled *types.TransactionCanceledException
+	if errors.As(err, &canceled) && len(canceled.CancellationReasons) > 0 &&
+		aws.ToString(canceled.CancellationReasons[0].Code) == "ConditionalCheckFailed" {
+		return domain.ErrReviewNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("delete review: %w", err)
+	}
+	return nil
+}

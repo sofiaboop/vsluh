@@ -77,6 +77,9 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 	case req.HTTPMethod == http.MethodGet && path == "/v1/reviews/mine":
 		return handler.MyReview(ctx, req)
 
+	case req.HTTPMethod == http.MethodDelete && strings.HasPrefix(path, "/v1/reviews/"):
+		return handler.DeleteReview(ctx, req, strings.TrimPrefix(path, "/v1/reviews/"))
+
 	case req.HTTPMethod == http.MethodGet && path == "/v1/checks":
 		return handler.ListChecks(ctx, req)
 

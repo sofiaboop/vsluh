@@ -64,3 +64,40 @@ func TestMyReviewValidatesCheckID(t *testing.T) {
 		t.Fatalf("status = %d", resp.StatusCode)
 	}
 }
+
+func TestDeleteReviewRejections(t *testing.T) {
+	configureReviews(t)
+	analyticsKey = "secret"
+	t.Cleanup(func() { analyticsKey = "" })
+
+	cases := []struct {
+		name  string
+		id    string
+		query map[string]string
+		want  int
+	}{
+		{"no key", "r1", map[string]string{"created_at": "1"}, http.StatusUnauthorized},
+		{"wrong key", "r1", map[string]string{"key": "nope", "created_at": "1"}, http.StatusUnauthorized},
+		{"bad id", "r/1", map[string]string{"key": "secret", "created_at": "1"}, http.StatusBadRequest},
+		{"no created_at", "r1", map[string]string{"key": "secret"}, http.StatusBadRequest},
+		{"negative created_at", "r1", map[string]string{"key": "secret", "created_at": "-5"}, http.StatusBadRequest},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, _ := DeleteReview(context.Background(), events.APIGatewayProxyRequest{QueryStringParameters: tc.query}, tc.id)
+			if resp.StatusCode != tc.want {
+				t.Fatalf("status = %d, want %d (%s)", resp.StatusCode, tc.want, resp.Body)
+			}
+		})
+	}
+}
+
+func TestDeleteReviewNeedsKeyConfigured(t *testing.T) {
+	configureReviews(t)
+	resp, _ := DeleteReview(context.Background(), events.APIGatewayProxyRequest{
+		QueryStringParameters: map[string]string{"key": "", "created_at": "1"},
+	}, "r1")
+	if resp.StatusCode != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+}

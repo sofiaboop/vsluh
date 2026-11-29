@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ApiError } from '~/shared/api/apiInstance'
 import { fetchSummary, type AnalyticsSummary, type RecentEvent } from '~/shared/api/analytics'
+import { deleteReview, fetchReviews, type Review } from '~/shared/api/reviews'
 
 /**
  * Живая аналитика для заказчика: сводка по событиям из нашей базы,
@@ -133,10 +134,56 @@ function eventId(e: RecentEvent): string {
   return `${e.ts}-${e.name}-${e.who}`
 }
 
+// Модерация отзывов: лента та же, что на /reviews, удаление — по ключу дашборда.
+const reviewList = ref<Review[]>([])
+const reviewCount = ref(0)
+const reviewCursor = ref('')
+const reviewPaged = ref(false)
+const reviewConfirm = ref('')
+const reviewBusy = ref('')
+const reviewError = ref('')
+
+async function loadReviews(more = false) {
+  try {
+    const page = await fetchReviews(more ? reviewCursor.value : '')
+    reviewList.value = more ? [...reviewList.value, ...page.reviews] : page.reviews
+    reviewCursor.value = page.nextCursor
+    reviewCount.value = page.stats.count
+    reviewPaged.value = more
+  } catch {
+    // лента отзывов не критична для сводки — обновится на следующем опросе
+  }
+}
+
+async function removeReview(review: Review) {
+  if (reviewConfirm.value !== review.id) {
+    reviewConfirm.value = review.id
+    return
+  }
+  reviewBusy.value = review.id
+  reviewError.value = ''
+  try {
+    await deleteReview({ id: review.id, createdAt: review.createdAt, key: key.value })
+    reviewList.value = reviewList.value.filter((r) => r.id !== review.id)
+    reviewCount.value = Math.max(0, reviewCount.value - 1)
+  } catch (failure) {
+    if (failure instanceof ApiError && failure.status === 404) {
+      reviewList.value = reviewList.value.filter((r) => r.id !== review.id)
+    } else {
+      reviewError.value = 'Не удалось удалить — попробуй ещё раз'
+    }
+  } finally {
+    reviewBusy.value = ''
+    reviewConfirm.value = ''
+  }
+}
+
 async function load() {
   clearTimeout(timer)
   if (!key.value) return
   loading.value = true
+  // Догруженные страницы опрос не перетирает.
+  if (!reviewPaged.value) void loadReviews()
   try {
     const next = await fetchSummary({ key: key.value, ...range() })
     const ids = next.recent.map(eventId)
@@ -279,23 +326,33 @@ const methods = computed(() => ranked(summary.value?.paymentMethods ?? {}, METHO
 const languages = computed(() => ranked(summary.value?.languages ?? {}))
 const countries = computed(() => ranked(summary.value?.countries ?? {}))
 const sources = computed(() => ranked(summary.value?.sources ?? {}, SOURCE_LABELS))
-const events = computed(() =>
-  ranked(summary.value?.byName ?? {}, EVENT_LABELS).slice(0, 10),
-)
+const events = computed(() => ranked(summary.value?.byName ?? {}, EVENT_LABELS).slice(0, 10))
 
 const days = computed(() => {
   const list = summary.value?.byDay ?? []
   const peak = Math.max(1, ...list.map((d) => d.visitors))
-  return list.map((d) => ({ ...d, height: (d.visitors / peak) * 100, label: d.day.slice(5).split('-').reverse().join('.') }))
+  return list.map((d) => ({
+    ...d,
+    height: (d.visitors / peak) * 100,
+    label: d.day.slice(5).split('-').reverse().join('.'),
+  }))
 })
 
 const time = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-const dateTime = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+const dateTime = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
 function describe(e: RecentEvent): string {
   return Object.entries(e.props ?? {})
     .filter(([k]) => k !== 'path')
-    .map(([k, v]) => `${PROP_LABELS[k] ?? k}: ${k === 'method' || k === 'payment_method' ? (METHOD_LABELS[String(v)] ?? v) : v}`)
+    .map(
+      ([k, v]) =>
+        `${PROP_LABELS[k] ?? k}: ${k === 'method' || k === 'payment_method' ? (METHOD_LABELS[String(v)] ?? v) : v}`,
+    )
     .join(' · ')
 }
 
@@ -375,7 +432,12 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
             <h2>Посетители по дням</h2>
           </header>
           <div class="stats-days">
-            <div v-for="d in days" :key="d.day" class="stats-day" :title="`${d.visitors} посетителей · ${d.events} событий`">
+            <div
+              v-for="d in days"
+              :key="d.day"
+              class="stats-day"
+              :title="`${d.visitors} посетителей · ${d.events} событий`"
+            >
               <b>{{ d.visitors }}</b>
               <i :style="{ height: `${d.height}%` }" />
               <span>{{ d.label }}</span>
@@ -394,13 +456,19 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
       </section>
 
       <section class="stats-grid stats-grid--four">
-        <article v-for="block in [
-          { title: 'Откуда пришли', rows: sources, empty: 'Нет данных' },
-          { title: 'Способы оплаты', rows: methods, empty: 'Ещё никто не выбирал' },
-          { title: 'Языки', rows: languages, empty: 'Нет данных' },
-          { title: 'Страны', rows: countries, empty: 'Нет данных' },
-        ]" :key="block.title" class="stats-card">
-          <header class="stats-card-head"><h2>{{ block.title }}</h2></header>
+        <article
+          v-for="block in [
+            { title: 'Откуда пришли', rows: sources, empty: 'Нет данных' },
+            { title: 'Способы оплаты', rows: methods, empty: 'Ещё никто не выбирал' },
+            { title: 'Языки', rows: languages, empty: 'Нет данных' },
+            { title: 'Страны', rows: countries, empty: 'Нет данных' },
+          ]"
+          :key="block.title"
+          class="stats-card"
+        >
+          <header class="stats-card-head">
+            <h2>{{ block.title }}</h2>
+          </header>
           <p v-if="!block.rows.length" class="stats-empty">{{ block.empty }}</p>
           <ul v-else class="stats-list stats-list--share">
             <li v-for="row in block.rows" :key="row.id">
@@ -430,7 +498,9 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
                 <strong>{{ EVENT_LABELS[e.name] ?? e.name }}</strong>
                 <small v-if="describe(e)">{{ describe(e) }}</small>
               </div>
-              <span class="stats-feed-who">{{ e.who }}<template v-if="e.country"> · {{ e.country }}</template></span>
+              <span class="stats-feed-who"
+                >{{ e.who }}<template v-if="e.country"> · {{ e.country }}</template></span
+              >
             </li>
           </TransitionGroup>
         </article>
@@ -456,6 +526,50 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
               </small>
             </li>
           </ul>
+        </article>
+      </section>
+
+      <section class="stats-grid stats-grid--single">
+        <article class="stats-card">
+          <header class="stats-card-head">
+            <h2>Отзывы · модерация</h2>
+            <span>{{ fmt(reviewCount) }}</span>
+          </header>
+          <p v-if="!reviewList.length" class="stats-empty">Отзывов нет</p>
+          <ul v-else class="stats-support stats-reviews">
+            <li v-for="r in reviewList" :key="r.id">
+              <header>
+                <strong
+                  >{{ r.name || 'Без имени' }} · {{ '★'.repeat(r.stars)
+                  }}{{ '☆'.repeat(5 - r.stars) }}</strong
+                >
+                <time
+                  >{{ dateTime.format(new Date(r.createdAt))
+                  }}<template v-if="r.locale"> · {{ r.locale }}</template></time
+                >
+              </header>
+              <p v-if="r.text">{{ r.text }}</p>
+              <button
+                type="button"
+                class="stats-review-delete"
+                :class="{ 'stats-review-delete--confirm': reviewConfirm === r.id }"
+                :disabled="reviewBusy === r.id"
+                @click="removeReview(r)"
+                @blur="reviewConfirm === r.id && (reviewConfirm = '')"
+              >
+                {{ reviewBusy === r.id ? 'Удаляем…' : reviewConfirm === r.id ? 'Точно удалить?' : 'Удалить' }}
+              </button>
+            </li>
+          </ul>
+          <p v-if="reviewError" class="stats-empty stats-review-error">{{ reviewError }}</p>
+          <button
+            v-if="reviewCursor"
+            type="button"
+            class="stats-forget stats-reviews-more"
+            @click="loadReviews(true)"
+          >
+            Показать ещё
+          </button>
         </article>
       </section>
     </template>

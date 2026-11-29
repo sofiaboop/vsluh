@@ -2,10 +2,13 @@ package handler
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
+	"regexp"
+	"strconv"
 	"time"
 
 	"common/domain"
@@ -140,4 +143,33 @@ func MyReview(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 		return respondError(http.StatusInternalServerError, "internal server error")
 	}
 	return respondJSON(http.StatusOK, map[string]any{"reviewed": exists})
+}
+
+// reviewIDPattern — id отзыва из newCheckID и запас под будущие форматы.
+var reviewIDPattern = regexp.MustCompile(`^[A-Za-z0-9-]{1,64}$`)
+
+// DeleteReview — модерация из дашборда: DELETE /v1/reviews/{id}?key=…&created_at=…
+// Вход по ключу аналитики, как у сводки. created_at (мс) из ленты — часть ключа записи.
+func DeleteReview(ctx context.Context, req events.APIGatewayProxyRequest, id string) (events.APIGatewayProxyResponse, error) {
+	if analyticsKey == "" || !reviewsReady() {
+		return respondError(http.StatusServiceUnavailable, "reviews are not configured")
+	}
+	if subtle.ConstantTimeCompare([]byte(req.QueryStringParameters["key"]), []byte(analyticsKey)) != 1 {
+		return respondError(http.StatusUnauthorized, "invalid key")
+	}
+	if !reviewIDPattern.MatchString(id) {
+		return respondError(http.StatusBadRequest, "invalid review id")
+	}
+	createdAt, err := strconv.ParseInt(req.QueryStringParameters["created_at"], 10, 64)
+	if err != nil || createdAt <= 0 {
+		return respondError(http.StatusBadRequest, "invalid created_at")
+	}
+
+	if err := reviews.Delete(ctx, id, createdAt); errors.Is(err, domain.ErrReviewNotFound) {
+		return respondError(http.StatusNotFound, err.Error())
+	} else if err != nil {
+		log.Printf("delete review: %v", err)
+		return respondError(http.StatusInternalServerError, "internal server error")
+	}
+	return respondJSON(http.StatusOK, map[string]any{"deleted": id})
 }

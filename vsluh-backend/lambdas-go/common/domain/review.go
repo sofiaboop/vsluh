@@ -25,6 +25,7 @@ var (
 	ErrReviewCheckInvalid  = errors.New("invalid check_id")
 	ErrReviewAlreadyExists = errors.New("review already exists")
 	ErrReviewCheckNotFound = errors.New("check not found")
+	ErrReviewNotFound      = errors.New("review not found")
 )
 
 // ReviewInput — тело POST /v1/reviews. Stars — указатель: ноль звёзд

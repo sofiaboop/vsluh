@@ -37,6 +37,7 @@ func TestNewRoutesAreWired(t *testing.T) {
 		{http.MethodGet, "/v1/reviews"},
 		{http.MethodPost, "/v1/reviews"},
 		{http.MethodGet, "/v1/reviews/mine"},
+		{http.MethodDelete, "/v1/reviews/r1"},
 	}
 	for _, r := range routes {
 		resp, err := Route(context.Background(), events.APIGatewayProxyRequest{HTTPMethod: r.method, Path: r.path})

@@ -4,15 +4,13 @@ import { isRecordingSupported } from '~/shared/lib/audioRecorder'
 
 /**
  * Красный баннер под шапкой: висит всё время, пока микрофон закрыт, не найден
- * или браузер не умеет записывать. Без микрофона разбор речи не работает,
- * поэтому доступ проверяем сразу при входе, а не в момент начала ответа.
+ * или браузер не умеет записывать. Ответ записывается всегда, поэтому доступ
+ * проверяем сразу при открытии сайта, а не в момент начала ответа.
  */
 const { t } = useI18n()
 const route = useRoute()
 const { state, problem, prepare, release, clearDenied } = useRecorder()
 const stage = useState<string>('practice-stage')
-const features = useFeatures()
-const { isAuthenticated } = useAuth()
 
 const permissionDenied = ref(false)
 const recordingSupported = ref(true)
@@ -23,10 +21,9 @@ function syncPermission() {
   if (permission?.state === 'granted') clearDenied()
 }
 
-// Микрофон нужен только для разбора; на дашборде и в отзывах его не спрашиваем.
-const probeWanted = computed(
-  () => features.value.analysis && isAuthenticated.value && !/\/(stats|reviews)(\/|$)/.test(route.path),
-)
+// Запись ответа идёт всегда, даже без разбора, поэтому микрофон проверяем у всех.
+// Исключение — служебный дашборд.
+const probeWanted = computed(() => !/\/stats(\/|$)/.test(route.path))
 let probed = false
 
 /** Открывает микрофон на мгновение: так видно и системный запрет, и отсутствие устройства. */

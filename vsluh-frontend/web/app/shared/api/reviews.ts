@@ -88,3 +88,9 @@ export async function fetchReviewed(checkId: string): Promise<boolean> {
   const p = await apiFetch<{ reviewed: boolean }>(`/v1/reviews/mine?check_id=${encodeURIComponent(checkId)}`)
   return p.reviewed
 }
+
+/** Модерация из дашборда: снимает отзыв с ленты по ключу аналитики. */
+export async function deleteReview(input: { id: string; createdAt: number; key: string }): Promise<void> {
+  const query = new URLSearchParams({ key: input.key, created_at: String(input.createdAt) })
+  await apiFetch(`/v1/reviews/${encodeURIComponent(input.id)}?${query}`, { method: 'DELETE' })
+}
