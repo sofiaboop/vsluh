@@ -144,6 +144,7 @@ var funnels = map[string][]string{
 	"practice":     {"page_view", "topics_continue", "wheel_start", "speak_start", "speak_finish", "check_done"},
 	"auth":         {"auth_open", "register_done", "login_done"},
 	"reviews":      {"analysis_ready", "review_open", "review_star", "review_submit"},
+	"exercises":    {"analysis_tasks_shown", "tasks_open", "exercise_attempt_start", "exercise_attempt_done", "task_close"},
 }
 
 const (

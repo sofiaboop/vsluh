@@ -16,6 +16,11 @@ const localePath = useLocalePath()
     <footer class="footer">
       <span class="footer-group">
         <span>{{ t('footer') }}</span>
+        <NuxtLink class="footer-link" :to="localePath('/exercises')">{{
+          t('footerLinks.exercises')
+        }}</NuxtLink>
+        <NuxtLink class="footer-link" :to="localePath('/topics')">{{ t('footerLinks.topics') }}</NuxtLink>
+        <NuxtLink class="footer-link" :to="localePath('/rating')">{{ t('footerLinks.rating') }}</NuxtLink>
         <NuxtLink class="footer-link" :to="localePath('/reviews')">{{ t('reviews.footerLink') }}</NuxtLink>
       </span>
     </footer>

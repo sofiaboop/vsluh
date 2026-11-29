@@ -1,4 +1,12 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineNuxtConfig } from 'nuxt/config'
+
+// Библиотека упражнений — общий файл с бэкендом: правила назначения живут в одном месте.
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
+const exerciseLibrary = fileURLToPath(
+  new URL('../../vsluh-backend/lambdas-go/common/exercises/library.json', import.meta.url),
+)
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://vsluh.club'
 
@@ -15,7 +23,26 @@ const LOCALES = [
   { code: 'ar', language: 'ar-SA', name: 'العربية', dir: 'rtl' as const, file: 'ar.json' },
 ]
 const DEFAULT_LOCALE = 'ru'
-const PAGES = ['/', '/history', '/profile', '/subscription', '/stats', '/reviews']
+const library = JSON.parse(readFileSync(exerciseLibrary, 'utf8')) as { exercises: { id: string }[] }
+const TOPICS = ['personal', 'people', 'work', 'life', 'opinions', 'stories', 'fantasy', 'unexpected']
+// Публичные страницы библиотеки и тем: каждую пререндерим на всех языках.
+const CONTENT_PAGES = [
+  '/exercises',
+  ...library.exercises.map((e) => `/exercises/${e.id}`),
+  '/topics',
+  ...TOPICS.map((id) => `/topics/${id}`),
+]
+const PAGES = [
+  '/',
+  '/history',
+  '/profile',
+  '/subscription',
+  '/stats',
+  '/reviews',
+  '/rating',
+  '/tasks',
+  ...CONTENT_PAGES,
+]
 const localizedRoutes = LOCALES.flatMap(({ code }) =>
   PAGES.map((page) => {
     if (code === DEFAULT_LOCALE) return page
@@ -45,6 +72,9 @@ export default defineNuxtConfig({
 
   devServer: { host: '127.0.0.1', port: 3000 },
 
+  alias: { '#exercise-library': exerciseLibrary },
+  vite: { server: { fs: { allow: [repoRoot] } } },
+
   i18n: {
     baseUrl: siteUrl,
     defaultLocale: DEFAULT_LOCALE,
@@ -69,9 +99,11 @@ export default defineNuxtConfig({
     preload: true,
   },
 
-  css: ['~/assets/css/tailwind.css', '~/assets/css/account.css'],
+  css: ['~/assets/css/tailwind.css', '~/assets/css/account.css', '~/assets/css/learning.css'],
 
   runtimeConfig: {
+    // Индексируемые страницы для карты сайта; личные экраны закрыты noindex и сюда не входят.
+    sitemapPages: ['/', '/reviews', '/rating', ...CONTENT_PAGES],
     public: {
       siteUrl,
       apiUrl: process.env.NUXT_PUBLIC_API_URL || '',

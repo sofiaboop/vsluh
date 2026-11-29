@@ -1,8 +1,8 @@
 // В карте сайта только индексируемые страницы: личные экраны закрыты noindex.
 const LOCALES = ['ru', 'en', 'es', 'pt', 'fr', 'de', 'it', 'pl', 'tr', 'ar']
-const PAGES = ['/', '/reviews']
 
 export default defineEventHandler((event) => {
+  const PAGES = useRuntimeConfig(event).sitemapPages as string[]
   const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || 'https://vsluh.club').replace(/\/$/, '')
   // Адреса байт в байт совпадают с canonical страниц: русский без префикса, без слэша на конце.
   const href = (code: string, page: string) =>

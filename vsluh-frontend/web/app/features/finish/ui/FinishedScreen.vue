@@ -4,6 +4,7 @@ import { createCheck, fetchAdvice, type Check, type LiveTranscript } from '~/sha
 import { track } from '~/shared/lib/analytics'
 import { BASIC_PLAN } from '~/shared/constants/plans'
 import { toBase64, type Recording } from '~/shared/lib/audioRecorder'
+import type { TaskPlan } from '~/shared/api/tasks'
 
 const { t } = useI18n()
 const { locale } = useI18n()
@@ -18,6 +19,7 @@ const features = useFeatures()
 type AnalysisState = 'idle' | 'pending' | 'ready' | 'empty' | 'silent' | 'error'
 const state = ref<AnalysisState>('idle')
 const check = ref<Check | null>(null)
+const taskPlan = ref<TaskPlan | null>(null)
 const audioUrl = ref('')
 const audioFormat = ref('webm')
 // Запись держим у себя: рекордер отдаёт дорожку один раз, а повтор после сбоя
@@ -69,6 +71,7 @@ async function runAnalysis() {
       live,
     })
     check.value = result.check
+    taskPlan.value = result.tasks
     setBalance(result.balance)
     state.value = 'ready'
     track('analysis_ready', {
@@ -191,6 +194,8 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       <ul v-if="!check.advice && check.tips.length" class="analysis-tips">
         <li v-for="tip in check.tips" :key="tip">{{ t(`report.tips.${tip}`) }}</li>
       </ul>
+
+      <AnalysisTasks v-if="taskPlan" :plan="taskPlan" />
 
       <NuxtLink class="analysis-history-link" :to="localePath('/history')">{{
         t('report.historyLink')

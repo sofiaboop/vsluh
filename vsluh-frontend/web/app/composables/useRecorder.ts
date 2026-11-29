@@ -127,7 +127,8 @@ export function useRecorder() {
     }
   }
 
-  function start(options: { language?: string } = {}) {
+  /** segments: false — без живого распознавания: волна есть, куски никуда не уходят. */
+  function start(options: { language?: string; segments?: boolean } = {}) {
     if (!stream || state.value === 'denied' || state.value === 'unsupported') return
     try {
       recording = null
@@ -147,8 +148,9 @@ export function useRecorder() {
         broken: false,
         tail: null,
       }
-      live = run
-      tap = startLiveTap(stream, (segment) => sendSegment(run, segment))
+      const segments = options.segments ?? true
+      live = segments ? run : null
+      tap = startLiveTap(stream, segments ? (segment) => sendSegment(run, segment) : undefined)
     } catch {
       // Без живого отвода запись всё равно идёт: волны не будет, разбор просто чуть дольше.
       tap = null

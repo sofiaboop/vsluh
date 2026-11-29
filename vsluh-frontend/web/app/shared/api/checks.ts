@@ -1,4 +1,5 @@
 import { apiFetch } from '~/shared/api/apiInstance'
+import { toTaskPlan, type TaskPlan, type TaskPlanPayload } from '~/shared/api/tasks'
 
 export interface FillerWord {
   word: string
@@ -55,9 +56,16 @@ export interface Stats {
   streakDays: number
   topFillers: FillerWord[]
   daily: DailyPoint[]
+  /** Попытки за последний месяц: время (unix-секунды) и число ошибок. */
+  points: CheckPoint[]
 }
 
-interface MetricsPayload {
+export interface CheckPoint {
+  at: number
+  errors: number
+}
+
+export interface MetricsPayload {
   duration_sec: number
   speech_sec: number
   silence_sec: number
@@ -95,6 +103,7 @@ interface StatsPayload {
   streak_days: number
   top_fillers: FillerWord[] | null
   daily: DailyPoint[] | null
+  points?: CheckPoint[] | null
 }
 
 function toCheck(payload: CheckPayload): Check {
@@ -109,19 +118,23 @@ function toCheck(payload: CheckPayload): Check {
     advicePending: payload.advice_pending ?? false,
     tips: payload.tips ?? [],
     audioUrl: payload.audio_url ?? '',
-    metrics: {
-      durationSec: payload.metrics.duration_sec,
-      speechSec: payload.metrics.speech_sec,
-      silenceSec: payload.metrics.silence_sec ?? 0,
-      wordCount: payload.metrics.word_count,
-      uniqueWords: payload.metrics.unique_words,
-      wordsPerMin: payload.metrics.words_per_min,
-      fillerCount: payload.metrics.filler_count,
-      fillerWords: payload.metrics.filler_words ?? [],
-      repeatCount: payload.metrics.repeat_count,
-      longPauses: payload.metrics.long_pauses,
-      longestPause: payload.metrics.longest_pause,
-    },
+    metrics: toMetrics(payload.metrics),
+  }
+}
+
+export function toMetrics(m: MetricsPayload): CheckMetrics {
+  return {
+    durationSec: m.duration_sec,
+    speechSec: m.speech_sec,
+    silenceSec: m.silence_sec ?? 0,
+    wordCount: m.word_count,
+    uniqueWords: m.unique_words,
+    wordsPerMin: m.words_per_min,
+    fillerCount: m.filler_count,
+    fillerWords: m.filler_words ?? [],
+    repeatCount: m.repeat_count,
+    longPauses: m.long_pauses,
+    longestPause: m.longest_pause,
   }
 }
 
@@ -135,28 +148,35 @@ export async function createCheck(input: {
   durationSec: number
   language: string
   live?: LiveTranscript | null
-}): Promise<{ check: Check; balance: Balance }> {
-  const payload = await apiFetch<{ check: CheckPayload } & BalancePayload>('/v1/checks', {
-    method: 'POST',
-    body: JSON.stringify({
-      audio_base64: input.audioBase64,
-      format: input.format,
-      topic_id: input.topicId,
-      topic_label: input.topicLabel,
-      mode: input.mode,
-      duration_sec: input.durationSec,
-      language: input.language,
-      ...(input.live
-        ? {
-            segments_session_id: input.live.sessionId,
-            segments_count: input.live.count,
-            final_segment_base64: input.live.finalBase64,
-            final_segment_offset_sec: input.live.finalOffsetSec,
-          }
-        : {}),
-    }),
-  })
-  return { check: toCheck(payload.check), balance: toBalance(payload) }
+}): Promise<{ check: Check; balance: Balance; tasks: TaskPlan | null }> {
+  const payload = await apiFetch<{ check: CheckPayload; tasks?: TaskPlanPayload | null } & BalancePayload>(
+    '/v1/checks',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        audio_base64: input.audioBase64,
+        format: input.format,
+        topic_id: input.topicId,
+        topic_label: input.topicLabel,
+        mode: input.mode,
+        duration_sec: input.durationSec,
+        language: input.language,
+        ...(input.live
+          ? {
+              segments_session_id: input.live.sessionId,
+              segments_count: input.live.count,
+              final_segment_base64: input.live.finalBase64,
+              final_segment_offset_sec: input.live.finalOffsetSec,
+            }
+          : {}),
+      }),
+    },
+  )
+  return {
+    check: toCheck(payload.check),
+    balance: toBalance(payload),
+    tasks: payload.tasks ? toTaskPlan(payload.tasks) : null,
+  }
 }
 
 export interface Balance {
@@ -217,9 +237,7 @@ export async function fetchAdvice(id: string, language: string): Promise<string>
 
 export async function fetchChecks(cursor = ''): Promise<{ checks: Check[]; nextCursor: string }> {
   const query = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
-  const payload = await apiFetch<{ checks: CheckPayload[]; next_cursor: string }>(
-    `/v1/checks${query}`,
-  )
+  const payload = await apiFetch<{ checks: CheckPayload[]; next_cursor: string }>(`/v1/checks${query}`)
   return { checks: payload.checks.map(toCheck), nextCursor: payload.next_cursor ?? '' }
 }
 
@@ -240,5 +258,6 @@ export async function fetchStats(): Promise<Stats> {
     streakDays: payload.stats.streak_days,
     topFillers: payload.stats.top_fillers ?? [],
     daily: payload.stats.daily ?? [],
+    points: payload.stats.points ?? [],
   }
 }

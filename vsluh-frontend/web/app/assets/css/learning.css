@@ -1,0 +1,1755 @@
+/* Прогресс, задания, рейтинг, упражнения и темы. Размеры и цвета сняты с макета VER3. */
+
+/* ---------- переключатель периодов ---------- */
+
+.segmented {
+  background: #f3f6faad;
+  border: 1px solid #0a102012;
+  border-radius: 999px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  display: inline-flex;
+}
+
+.segmented-item {
+  color: #7b8aa0;
+  cursor: pointer;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    box-shadow 0.16s;
+}
+
+.segmented-item:hover {
+  color: #344157;
+}
+
+.segmented-item--active,
+.segmented-item--active:hover {
+  color: #347fc8;
+  background: #ffffffe6;
+  box-shadow: 0 4px 13px #1f365314;
+}
+
+.segmented--small {
+  gap: 3px;
+  height: 38px;
+  padding: 3px;
+}
+
+.segmented--small .segmented-item {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 9px;
+}
+
+.segmented--small .segmented-item--active {
+  box-shadow: 0 4px 12px #1f365314;
+}
+
+/* ---------- общие карточки разделов ---------- */
+
+.progress-card {
+  background: #ffffff75;
+  border: 1px solid #ffffffdb;
+  border-radius: 24px;
+  margin-top: 12px;
+  padding: 23px 24px 20px;
+  box-shadow: 0 18px 48px #1f365312;
+}
+
+.progress-card-head {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  display: flex;
+}
+
+.progress-card-title {
+  color: #253247;
+  letter-spacing: -0.02em;
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.progress-card-tools {
+  align-items: center;
+  gap: 18px;
+  display: flex;
+}
+
+.progress-card-count {
+  color: #8a99ab;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.progress-average {
+  text-align: right;
+  flex-direction: column;
+  margin: 0;
+  display: flex;
+}
+
+.progress-average strong {
+  color: #253247;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.progress-average span {
+  color: #7b8aa0;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13.5px;
+}
+
+.progress-chart-empty {
+  color: #718096;
+  margin: 18px 0 4px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.progress-chart-empty a,
+.progress-focus-item a,
+.tasks-library-link {
+  color: #347fc8;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.progress-chart-empty a:hover,
+.progress-focus-item a:hover,
+.tasks-library-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- прогресс: три карточки сверху ---------- */
+
+.progress-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 25px;
+  display: grid;
+}
+
+.progress-stat {
+  background: #ffffff75;
+  border: 1px solid #ffffffdb;
+  border-radius: 24px;
+  flex-direction: column;
+  min-height: 125px;
+  padding: 20px;
+  display: flex;
+  position: relative;
+  box-shadow: 0 18px 48px #1f365312;
+}
+
+.progress-stat--streak {
+  background: radial-gradient(circle at 88% 15%, #7dbbff33, #0000 30%), #a7d6ff26;
+  border-color: #5ea9ff4d;
+  box-shadow: 0 18px 48px #347fc81c;
+}
+
+.progress-stat > span {
+  color: #6d7d91;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16.5px;
+}
+
+.progress-stat > strong {
+  color: #253247;
+  letter-spacing: -0.035em;
+  margin-top: auto;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.progress-stat--streak > strong {
+  color: #347fc8;
+}
+
+.progress-stat > small {
+  color: #94a1b2;
+  margin-top: 3px;
+  font-size: 9px;
+  line-height: 13.5px;
+}
+
+.progress-stat-icon {
+  fill: #5ea9ff;
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+/* ---------- прогресс: график ошибок ---------- */
+
+.progress-chart {
+  background: repeating-linear-gradient(#0000 0, #0000 calc(25% - 1px), #0a102009 25%);
+  gap: 12px;
+  height: 180px;
+  margin-top: 18px;
+  padding: 5px 8px 0;
+  display: flex;
+}
+
+.progress-chart-col {
+  flex-direction: column;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  display: flex;
+}
+
+.progress-chart-col > strong {
+  color: #61758c;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.progress-chart-col > span:last-child {
+  color: #8a99ab;
+  white-space: nowrap;
+  font-size: 9px;
+  line-height: 13.5px;
+}
+
+.progress-chart-track {
+  background: #a7d6ff2e;
+  border-radius: 999px;
+  flex: 1;
+  align-items: flex-end;
+  width: 6px;
+  display: flex;
+}
+
+.progress-chart-bar {
+  background: linear-gradient(#93caff, #5ea9ff);
+  border-radius: 999px;
+  width: 6px;
+  min-height: 6px;
+  position: relative;
+  box-shadow: 0 4px 10px #347fc81f;
+}
+
+.progress-chart-bar:before {
+  content: '';
+  background: #fff;
+  border: 2px solid #5ea9ff;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translate(-50%);
+  box-sizing: border-box;
+}
+
+/* В месяце подписи длиннее и столбиков меньше — места хватает. В дне попыток может быть много. */
+.progress-chart--day .progress-chart-col > span:last-child {
+  font-size: 8px;
+}
+
+.progress-card-foot {
+  border-top: 1px solid #0a10200d;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  display: flex;
+}
+
+.progress-card-foot > span {
+  color: #8391a3;
+  font-size: 10px;
+}
+
+.progress-card-foot > strong {
+  color: #438ed8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.progress-card-foot > strong.is-worse {
+  color: #d26a4f;
+}
+
+/* ---------- прогресс: на чём сфокусироваться ---------- */
+
+.progress-focus {
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  display: flex;
+}
+
+.progress-focus-item {
+  background: #f3f6fa94;
+  border: 1px solid #0a10200e;
+  border-radius: 16px;
+}
+
+.progress-focus-item summary {
+  cursor: pointer;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 20px;
+  list-style: none;
+  display: flex;
+  position: relative;
+}
+
+.progress-focus-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.progress-focus-item summary:after {
+  content: '';
+  border-bottom: 1.5px solid #8ea0b4;
+  border-right: 1.5px solid #8ea0b4;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  transition: transform 0.16s;
+  transform: rotate(45deg);
+}
+
+.progress-focus-item[open] summary:after {
+  transform: rotate(-135deg);
+}
+
+.progress-focus-item summary > span {
+  color: #8fb7db;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.progress-focus-item summary > strong {
+  color: #3d4c61;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.progress-focus-item p {
+  color: #66788e;
+  margin: 0;
+  padding: 0 55px 14px;
+  font-size: 11px;
+  line-height: 18.15px;
+}
+
+.progress-focus-item p b {
+  color: #3d4c61;
+  font-weight: 600;
+}
+
+/* ---------- прогресс: последние ответы ---------- */
+
+.progress-answers {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-answers li + li {
+  border-top: 1px solid #0a10200d;
+}
+
+.progress-answer {
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  grid-template-columns: 135px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 4px;
+  font-family: inherit;
+  display: grid;
+}
+
+.progress-answer:hover .progress-answer-title {
+  color: #347fc8;
+}
+
+.progress-answer:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.progress-answer-category {
+  color: #7f8fa2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.progress-answer-title {
+  color: #344157;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: color 0.16s;
+  display: flex;
+}
+
+.progress-answer-title small {
+  color: #98a5b5;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.progress-answer-score {
+  color: #347fc8;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.progress-answer i {
+  color: #8ea0b4;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.progress-more {
+  color: #347fc8;
+  cursor: pointer;
+  background: #a7d6ff38;
+  border: 1px solid #5ea9ff59;
+  border-radius: 999px;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 20px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.progress-more:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* ---------- рейтинг ---------- */
+
+.rating-card {
+  margin-top: 25px;
+  padding: 24px;
+}
+
+.rating-head {
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+  display: flex;
+}
+
+.rating-place-row {
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+  display: flex;
+}
+
+.rating-place-row > strong {
+  color: #347fc8;
+  letter-spacing: -0.055em;
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.rating-place-row > small {
+  color: #8a99ab;
+  font-size: 10px;
+}
+
+.rating-join {
+  color: #347fc8;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rating-join:hover {
+  text-decoration: underline;
+}
+
+.rating-row {
+  border-bottom: 1px solid #0a10200d;
+  grid-template-columns: 72px minmax(0, 1fr) 80px;
+  align-items: center;
+  min-height: 64px;
+  display: grid;
+}
+
+.rating-row > strong {
+  color: #61758c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rating-row > span:last-child {
+  text-align: right;
+  color: #526b86;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rating-row--head {
+  min-height: 32px;
+}
+
+.rating-row--head > span {
+  color: #94a1b2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.rating-row--head > span:last-child {
+  color: #94a1b2;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.rating-member {
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  display: flex;
+}
+
+.rating-member > strong {
+  color: #344157;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rating-avatar {
+  color: #5681ad;
+  text-transform: uppercase;
+  background: #a7d6ff33;
+  border-radius: 50%;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 9px;
+  font-weight: 700;
+  display: grid;
+}
+
+.rating-row--own {
+  background: #a7d6ff26;
+  border: 1px solid #5ea9ff3d;
+  border-radius: 16px;
+  margin: 4px -12px;
+  padding: 6px 12px;
+}
+
+.rating-row--own > strong,
+.rating-row--own > span:last-child,
+.rating-row--own .rating-member > strong {
+  color: #347fc8;
+}
+
+.rating-row--own .rating-avatar {
+  color: #fff;
+  background: #5ea9ff;
+}
+
+.rating-gap {
+  color: #94a1b2;
+  text-align: center;
+  letter-spacing: 0.3em;
+  border-bottom: 1px solid #0a10200d;
+  padding: 10px 0;
+  font-size: 12px;
+}
+
+.rating-empty {
+  color: #718096;
+  text-align: center;
+  margin: 0;
+  padding: 28px 0;
+  font-size: 12px;
+}
+
+.rating-table[aria-busy='true'] {
+  opacity: 0.6;
+  transition: opacity 0.16s;
+}
+
+/* ---------- задания ---------- */
+
+.tasks-toolbar {
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 25px;
+  display: flex;
+}
+
+.tasks-content .progress-card {
+  margin-top: 25px;
+}
+
+.tasks-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 14px;
+  display: grid;
+}
+
+.tasks-guest,
+.tasks-empty {
+  margin-top: 25px;
+}
+
+.tasks-guest p,
+.tasks-empty p {
+  color: #526b86;
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.task-card {
+  background: #ffffff75;
+  border: 1px solid #ffffffdb;
+  border-radius: 24px;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  display: flex;
+  box-shadow: 0 18px 48px #1f365312;
+}
+
+.task-card--overdue {
+  border-color: #f0a35a66;
+}
+
+.task-card--closed {
+  opacity: 0.82;
+}
+
+.task-card-head {
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  display: flex;
+}
+
+.task-badge {
+  color: #347fc8;
+  white-space: nowrap;
+  background: #a7d6ff38;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.task-badge--alert {
+  color: #b35d1c;
+  background: #ffc58a40;
+}
+
+.task-badge--done {
+  color: #2f8a5b;
+  background: #8fe0b040;
+}
+
+.task-card--closed .task-badge:not(.task-badge--done) {
+  color: #7b8aa0;
+  background: #94a3b824;
+}
+
+.task-problem h3 {
+  color: #253247;
+  letter-spacing: -0.02em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: flex;
+}
+
+.task-escalated {
+  color: #b35d1c;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #ffc58a40;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.task-metric {
+  color: #66788e;
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.task-metric b {
+  color: #344157;
+  font-weight: 600;
+}
+
+.task-change,
+.trend-change,
+.analysis-tasks-progress strong,
+.exercise-compare small.is-better,
+.exercise-compare small.is-worse {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.task-change {
+  margin-left: 6px;
+}
+
+.is-better {
+  color: #2f8a5b;
+}
+
+.is-worse {
+  color: #d26a4f;
+}
+
+.is-met {
+  color: #347fc8;
+}
+
+.task-exercise {
+  background: #f3f6fa94;
+  border: 1px solid #0a10200e;
+  border-radius: 16px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  display: flex;
+}
+
+.task-exercise-label {
+  color: #8fb7db;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.task-exercise-title {
+  color: #344157;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.task-exercise-title:hover {
+  color: #347fc8;
+}
+
+.task-exercise-summary {
+  color: #66788e;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.task-steps summary {
+  color: #347fc8;
+  cursor: pointer;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.task-sets {
+  color: #66788e;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+}
+
+.task-sets-bar {
+  gap: 4px;
+  display: flex;
+}
+
+.task-sets-bar i {
+  background: #a7d6ff40;
+  border-radius: 999px;
+  flex: 1;
+  height: 6px;
+}
+
+.task-sets-bar i.is-done {
+  background: linear-gradient(90deg, #93caff, #5ea9ff);
+}
+
+.task-ask {
+  color: #b35d1c;
+  background: #ffc58a26;
+  border-radius: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.task-ask--done {
+  color: #2f8a5b;
+  background: #8fe0b026;
+}
+
+.task-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  display: flex;
+}
+
+.task-actions .account-primary,
+.task-actions .account-secondary {
+  height: 42px;
+  padding: 0 22px;
+}
+
+.task-skip {
+  color: #8a99ab;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  margin-left: auto;
+  padding: 0;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.task-skip:hover {
+  color: #d26a4f;
+}
+
+/* ---------- тренды ошибок ---------- */
+
+.trend-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trend-row {
+  grid-template-columns: minmax(0, 1fr) 120px 80px 110px;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  display: grid;
+}
+
+.trend-row + .trend-row {
+  border-top: 1px solid #0a10200d;
+}
+
+.trend-name,
+.trend-value {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  display: flex;
+}
+
+.trend-name strong {
+  color: #344157;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.trend-name small,
+.trend-value small {
+  color: #98a5b5;
+  font-size: 9px;
+}
+
+.trend-value {
+  text-align: right;
+}
+
+.trend-value strong {
+  color: #253247;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.trend-spark {
+  width: 120px;
+  height: 32px;
+  overflow: visible;
+}
+
+.trend-spark polyline {
+  fill: none;
+  stroke: #5ea9ff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend-spark circle {
+  fill: #347fc8;
+}
+
+.trend-goal {
+  stroke: #2f8a5b;
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+  opacity: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend-change {
+  color: #8a99ab;
+  text-align: right;
+  font-size: 10px;
+}
+
+.trend-change.is-better {
+  color: #2f8a5b;
+}
+
+.trend-change.is-worse {
+  color: #d26a4f;
+}
+
+.trend-change.is-met {
+  color: #347fc8;
+}
+
+/* ---------- блок заданий в разборе ---------- */
+
+.analysis-tasks {
+  border-top: 1px solid #0a10200d;
+  text-align: left;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 16px;
+  display: flex;
+}
+
+.analysis-tasks-progress {
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+.analysis-tasks-progress li {
+  color: #526b86;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  display: grid;
+}
+
+.analysis-tasks-values b {
+  color: #253247;
+}
+
+.analysis-tasks-new {
+  background: #a7d6ff26;
+  border: 1px solid #5ea9ff3d;
+  border-radius: 16px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  display: flex;
+}
+
+.analysis-tasks-new small {
+  color: #5681ad;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.analysis-tasks-new strong {
+  color: #253247;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.analysis-tasks-new p {
+  color: #66788e;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+/* ---------- онлайн-упражнение ---------- */
+
+.exercise-overlay {
+  z-index: 100;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  background: #0a102029;
+  place-items: center;
+  padding: 20px;
+  animation: 0.18s both support-fade;
+  display: grid;
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+}
+
+.exercise-dialog {
+  text-align: left;
+  background: #f3f6faf5;
+  border: 1px solid #ffffffd9;
+  border-radius: 30px;
+  flex-direction: column;
+  width: min(100%, 480px);
+  padding: 32px 32px 28px;
+  animation: 0.26s cubic-bezier(0.22, 1, 0.36, 1) both support-enter;
+  display: flex;
+  position: relative;
+  box-shadow: 0 28px 75px #1f36532e;
+}
+
+.exercise-dialog-title {
+  color: #0a1020;
+  letter-spacing: -0.04em;
+  margin: 8px 40px 12px 0;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.exercise-dialog-prompt {
+  color: #344157;
+  background: #ffffffb3;
+  border: 1px solid #0a10200e;
+  border-radius: 16px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.exercise-dialog-prompt--center {
+  text-align: center;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.exercise-dialog-note {
+  color: #8391a3;
+  margin: 0 0 16px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.exercise-dialog-action {
+  width: 100%;
+}
+
+.exercise-dialog-buttons {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  display: grid;
+}
+
+.exercise-dialog-error {
+  color: #9f2f2a;
+  background: #ff6b6b1f;
+  border: 1px solid #e5544c40;
+  border-radius: 16px;
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.exercise-steps {
+  color: #526b86;
+  counter-reset: step;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  list-style: none;
+  display: flex;
+}
+
+.exercise-steps li {
+  counter-increment: step;
+  gap: 12px;
+  display: flex;
+}
+
+.exercise-steps li:before {
+  content: counter(step, decimal-leading-zero);
+  color: #8fb7db;
+  flex: none;
+  width: 18px;
+  padding-top: 1px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.exercise-steps--compact {
+  gap: 5px;
+  margin: 0 0 12px;
+  font-size: 11px;
+}
+
+.exercise-timer {
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  margin: 6px auto 16px;
+  display: grid;
+  position: relative;
+}
+
+.exercise-timer-ring {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.exercise-timer-ring circle {
+  fill: none;
+  stroke: #a7d6ff40;
+  stroke-width: 3;
+}
+
+.exercise-timer-ring .exercise-timer-progress {
+  stroke: #5ea9ff;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.exercise-timer-clock {
+  z-index: 1;
+  color: #253247;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  font-size: 34px;
+  font-weight: 500;
+}
+
+.exercise-timer--sending .exercise-timer-ring {
+  animation: 1.2s linear infinite exercise-spin;
+}
+
+@keyframes exercise-spin {
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+.exercise-result {
+  text-align: center;
+  background: #ffffffb3;
+  border: 1px solid #0a10200e;
+  border-radius: 20px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 18px;
+  display: flex;
+}
+
+.exercise-result--passed {
+  background: #8fe0b026;
+  border-color: #2f8a5b33;
+}
+
+.exercise-result-score {
+  color: #347fc8;
+  letter-spacing: -0.05em;
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.exercise-result--passed .exercise-result-score,
+.exercise-result--passed .exercise-result-verdict {
+  color: #2f8a5b;
+}
+
+.exercise-result-verdict {
+  color: #526b86;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.exercise-compare {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+  display: grid;
+}
+
+.exercise-compare > div {
+  background: #ffffff8c;
+  border: 1px solid #0a10200e;
+  border-radius: 14px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  display: flex;
+}
+
+.exercise-compare dt {
+  color: #7b8aa0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.exercise-compare dd {
+  color: #253247;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.exercise-compare small {
+  color: #98a5b5;
+  font-size: 9px;
+}
+
+/* ---------- библиотека упражнений ---------- */
+
+.exercise-group {
+  margin-top: 12px;
+  padding: 23px 24px 24px;
+}
+
+.account-lead + .exercise-group {
+  margin-top: 25px;
+}
+
+.exercise-group-text {
+  color: #66788e;
+  max-width: 640px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.exercise-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.exercise-card {
+  color: inherit;
+  background: #f3f6fa94;
+  border: 1px solid #0a10200e;
+  border-radius: 16px;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 14px 16px;
+  text-decoration: none;
+  transition:
+    border-color 0.16s,
+    background 0.16s,
+    transform 0.16s;
+  display: flex;
+  box-sizing: border-box;
+}
+
+.exercise-card:hover {
+  background: #ffffffb3;
+  border-color: #5ea9ff59;
+  transform: translateY(-1px);
+}
+
+.exercise-card > strong {
+  color: #344157;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.exercise-card > span {
+  color: #66788e;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.exercise-tags {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+}
+
+.exercise-tags i {
+  color: #7b8aa0;
+  white-space: nowrap;
+  background: #94a3b81f;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.exercise-tags i.is-online {
+  color: #347fc8;
+  background: #a7d6ff38;
+}
+
+/* ---------- страница упражнения ---------- */
+
+.breadcrumbs {
+  color: #98a5b5;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13.5px;
+  display: flex;
+}
+
+.breadcrumbs a {
+  color: #7b8aa0;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: #347fc8;
+}
+
+.exercise-detail {
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 32%, 334px);
+  align-items: start;
+  gap: 12px;
+  margin-top: 25px;
+  display: grid;
+}
+
+.exercise-howto,
+.exercise-facts {
+  padding: 23px 24px 24px;
+}
+
+.exercise-howto .exercise-steps {
+  font-size: 13px;
+}
+
+.exercise-prompt {
+  color: #344157;
+  background: #a7d6ff26;
+  border: 1px solid #5ea9ff3d;
+  border-radius: 16px;
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.exercise-facts dl {
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  display: flex;
+}
+
+.exercise-facts dt {
+  color: #7b8aa0;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.exercise-facts dd {
+  color: #344157;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.exercise-buttons {
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+  display: flex;
+}
+
+.exercise-buttons .tasks-library-link {
+  text-align: center;
+}
+
+.exercise-buttons .review-error {
+  margin: 0;
+}
+
+/* ---------- темы ---------- */
+
+.topic-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 25px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+}
+
+.topic-card {
+  color: inherit;
+  flex-direction: column;
+  height: 100%;
+  padding: 23px 24px 22px;
+  text-decoration: none;
+  transition:
+    border-color 0.16s,
+    transform 0.16s;
+  display: flex;
+  box-sizing: border-box;
+}
+
+.topic-card:hover {
+  border-color: #5ea9ff59;
+  transform: translateY(-1px);
+}
+
+.topic-samples {
+  color: #66788e;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 16px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  list-style: none;
+  display: flex;
+}
+
+.topic-samples li:before {
+  content: '— ';
+  color: #8fb7db;
+}
+
+.topic-card .tasks-library-link {
+  margin-top: auto;
+}
+
+.topic-detail {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 25px;
+  display: grid;
+}
+
+.topic-list {
+  padding: 23px 24px 24px;
+}
+
+.topic-list ol {
+  color: #344157;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0 0 0 22px;
+  font-size: 12px;
+  line-height: 1.55;
+  display: flex;
+}
+
+.topic-list ol li::marker {
+  color: #8fb7db;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.topic-cta {
+  justify-content: center;
+  margin-top: 22px;
+  display: flex;
+}
+
+.topic-cta .account-primary {
+  padding: 0 34px;
+}
+
+.topic-others {
+  text-align: center;
+  margin-top: 28px;
+}
+
+.topic-others > div {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  display: flex;
+}
+
+.topic-others a {
+  color: #347fc8;
+  background: #ffffff75;
+  border: 1px solid #ffffffdb;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topic-others a:hover {
+  border-color: #5ea9ff59;
+}
+
+/* ---------- адаптив ---------- */
+
+@media (width <= 900px) {
+  .exercise-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tasks-grid,
+  .exercise-detail,
+  .topic-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 680px) {
+  .progress-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .progress-stat {
+    min-height: 96px;
+    padding: 16px 18px;
+  }
+
+  .progress-card,
+  .rating-card,
+  .exercise-group,
+  .topic-card,
+  .topic-list,
+  .exercise-howto,
+  .exercise-facts,
+  .task-card {
+    border-radius: 20px;
+    padding: 18px;
+  }
+
+  .progress-card-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .progress-card-tools {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .progress-average {
+    text-align: left;
+  }
+
+  .progress-chart {
+    gap: 6px;
+    height: 160px;
+    padding: 5px 0 0;
+  }
+
+  .progress-chart-col > strong {
+    font-size: 9px;
+  }
+
+  .progress-chart-col > span:last-child,
+  .progress-chart--day .progress-chart-col > span:last-child {
+    font-size: 8px;
+  }
+
+  .progress-focus-item p {
+    padding: 0 18px 14px;
+  }
+
+  .progress-answer {
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    gap: 4px 12px;
+  }
+
+  .progress-answer-category {
+    grid-column: 1 / -1;
+  }
+
+  .rating-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rating-filters {
+    width: 100%;
+  }
+
+  .rating-filters .segmented-item {
+    flex: 1;
+  }
+
+  .rating-row {
+    grid-template-columns: 44px minmax(0, 1fr) 64px;
+  }
+
+  .rating-row--own {
+    margin: 4px -8px;
+    padding: 6px 8px;
+  }
+
+  .tasks-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .trend-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 10px 0;
+  }
+
+  .trend-spark {
+    grid-row: 2;
+    width: 100%;
+  }
+
+  .trend-value {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .trend-change {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .exercise-cards,
+  .topic-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exercise-dialog {
+    border-radius: 24px;
+    padding: 26px 20px 20px;
+  }
+
+  .exercise-dialog-title {
+    font-size: 22px;
+  }
+
+  .exercise-timer {
+    width: 144px;
+    height: 144px;
+  }
+}
+
+@media (width <= 430px) {
+  .progress-chart--day .progress-chart-col > span:last-child {
+    display: none;
+  }
+
+  .task-actions .account-primary,
+  .task-actions .account-secondary {
+    flex: 1;
+    padding: 0 14px;
+  }
+
+  .task-skip {
+    text-align: center;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .segmented-item {
+    padding: 0 10px;
+  }
+}

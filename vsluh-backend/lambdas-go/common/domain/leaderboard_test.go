@@ -32,7 +32,7 @@ func TestBuildBoardTodayIgnoresStaleCounters(t *testing.T) {
 		{Email: "b", AttemptsTotal: 1, AttemptsDay: "2026-11-29", AttemptsToday: 1},
 	}
 	board := BuildBoard(users, BoardToday, "2026-11-29", "")
-	if board.Top[0].Attempts != 1 || board.Top[1].Attempts != 0 || board.Me != nil {
+	if board.Total != 1 || board.Top[0].Attempts != 1 || board.Me != nil {
 		t.Fatalf("вчерашние попытки попали в сегодня: %+v", board)
 	}
 }
@@ -41,5 +41,25 @@ func TestBuildBoardLeaderHasNoNeighbours(t *testing.T) {
 	board := BuildBoard([]BoardUser{{Email: "me", AttemptsTotal: 3}, {Email: "x"}}, BoardAll, "", "me")
 	if board.Me.Place != 1 || len(board.Around) != 0 {
 		t.Fatalf("лидеру соседи не нужны: %+v", board)
+	}
+}
+
+func TestBuildBoardSkipsIdleButKeepsViewer(t *testing.T) {
+	users := []BoardUser{{Email: "a", AttemptsTotal: 2}, {Email: "idle"}, {Email: "me", CreatedAt: 9}}
+	board := BuildBoard(users, BoardAll, "", "me")
+	if board.Total != 2 || board.Me == nil || board.Me.Place != 2 || board.Me.Attempts != 0 {
+		t.Fatalf("без попыток в рейтинге только зритель: %+v", board)
+	}
+}
+
+func TestShortNameHidesEmails(t *testing.T) {
+	if got := ShortName("t2@t.t"); got != "" {
+		t.Fatalf("ShortName(email) = %q, want empty", got)
+	}
+	if got := Initials("anna@mail.ru"); got != "" {
+		t.Fatalf("Initials(email) = %q, want empty", got)
+	}
+	if got := ShortName("Мария Котова"); got != "Мария К." {
+		t.Fatalf("ShortName = %q", got)
 	}
 }

@@ -62,6 +62,29 @@ const EVENT_LABELS: Record<string, string> = {
   subscription_manage_click: 'Нажал «Управление подпиской»',
   help_open: 'Открыл поддержку',
   help_send: 'Написал в поддержку',
+  analysis_tasks_shown: 'Увидел задания в разборе',
+  analysis_tasks_open: 'Перешёл к заданиям из разбора',
+  tasks_open: 'Открыл задания',
+  tasks_tab: 'Переключил вкладку заданий',
+  task_set: 'Отметил подход',
+  task_close: 'Закрыл задание',
+  task_create: 'Добавил упражнение в задания',
+  exercises_open: 'Открыл библиотеку упражнений',
+  exercise_open: 'Открыл упражнение',
+  exercise_try: 'Нажал «Попробовать сейчас»',
+  exercise_auth_prompt: 'Упражнение: попросили войти',
+  exercise_attempt_start: 'Начал онлайн-подход',
+  exercise_attempt_done: 'Сдал онлайн-подход',
+  exercise_attempt_failed: 'Онлайн-подход не удался',
+  exercise_attempt_retry: 'Повторил онлайн-подход',
+  rating_open: 'Открыл рейтинг',
+  rating_period: 'Переключил период рейтинга',
+  rating_join: 'Нажал «Войти» в рейтинге',
+  topics_open: 'Открыл банк тем',
+  topic_open: 'Открыл категорию тем',
+  progress_open: 'Открыл прогресс',
+  progress_period: 'Переключил период графика',
+  progress_answer_open: 'Открыл разбор из прогресса',
 }
 
 const FUNNELS: { id: string; title: string }[] = [
@@ -69,6 +92,7 @@ const FUNNELS: { id: string; title: string }[] = [
   { id: 'practice', title: 'Практика' },
   { id: 'auth', title: 'Вход и регистрация' },
   { id: 'reviews', title: 'Отзывы' },
+  { id: 'exercises', title: 'Задания и упражнения' },
 ]
 
 const METHOD_LABELS: Record<string, string> = {

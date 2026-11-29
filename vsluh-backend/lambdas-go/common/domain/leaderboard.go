@@ -58,8 +58,15 @@ func (u BoardUser) Attempts(period, today string) int {
 
 // BuildBoard ранжирует участников. При равенстве выше тот, кто раньше пришёл:
 // порядок стабилен и не прыгает между запросами. me — почта зрителя или пусто.
+// В рейтинге только те, у кого за период есть попытки; зритель без попыток
+// стоит последним, чтобы видел, откуда начинает.
 func BuildBoard(users []BoardUser, period, today, me string) Board {
-	ranked := append([]BoardUser(nil), users...)
+	ranked := make([]BoardUser, 0, len(users))
+	for _, u := range users {
+		if u.Attempts(period, today) > 0 || (me != "" && u.Email == me) {
+			ranked = append(ranked, u)
+		}
+	}
 	sort.SliceStable(ranked, func(i, j int) bool {
 		a, b := ranked[i].Attempts(period, today), ranked[j].Attempts(period, today)
 		if a != b {
@@ -108,9 +115,9 @@ func BuildBoard(users []BoardUser, period, today, me string) Board {
 }
 
 // ShortName — «Мария К.»: имя и первая буква фамилии. Полное имя в публичный
-// рейтинг не выводим.
+// рейтинг не выводим, а имя, похожее на почту, — тем более: участник станет анонимным.
 func ShortName(name string) string {
-	parts := strings.Fields(name)
+	parts := strings.Fields(publicName(name))
 	if len(parts) == 0 {
 		return ""
 	}
@@ -124,7 +131,7 @@ func ShortName(name string) string {
 // Initials — две буквы для аватара: «МК».
 func Initials(name string) string {
 	var out []rune
-	for _, p := range strings.Fields(name) {
+	for _, p := range strings.Fields(publicName(name)) {
 		r, _ := utf8.DecodeRuneInString(p)
 		if unicode.IsLetter(r) || unicode.IsDigit(r) {
 			out = append(out, unicode.ToUpper(r))
@@ -134,4 +141,12 @@ func Initials(name string) string {
 		}
 	}
 	return string(out)
+}
+
+// publicName отбрасывает имя, в которое вписали почту.
+func publicName(name string) string {
+	if strings.Contains(name, "@") {
+		return ""
+	}
+	return name
 }

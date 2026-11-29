@@ -61,18 +61,16 @@ useEventListener(import.meta.client ? window : null, 'keydown', (e: KeyboardEven
             >
               {{ t('nav.practice') }}
             </NuxtLink>
-            <NuxtLink
-              :to="localePath('/history')"
-              class="app-nav-item"
-              active-class="app-nav-item--active"
-            >
+            <NuxtLink :to="localePath('/history')" class="app-nav-item" active-class="app-nav-item--active">
               {{ t('nav.progress') }}
             </NuxtLink>
-            <NuxtLink
-              :to="localePath('/profile')"
-              class="app-nav-item"
-              active-class="app-nav-item--active"
-            >
+            <NuxtLink :to="localePath('/tasks')" class="app-nav-item" active-class="app-nav-item--active">
+              {{ t('nav.tasks') }}
+            </NuxtLink>
+            <NuxtLink :to="localePath('/rating')" class="app-nav-item" active-class="app-nav-item--active">
+              {{ t('nav.rating') }}
+            </NuxtLink>
+            <NuxtLink :to="localePath('/profile')" class="app-nav-item" active-class="app-nav-item--active">
               {{ t('nav.profile') }}
             </NuxtLink>
           </nav>
@@ -85,22 +83,13 @@ useEventListener(import.meta.client ? window : null, 'keydown', (e: KeyboardEven
           >
             {{ t('auth.register') }}
           </button>
-          <button
-            class="auth-nav-button auth-nav-button--login"
-            type="button"
-            @click="openAuth('login')"
-          >
+          <button class="auth-nav-button auth-nav-button--login" type="button" @click="openAuth('login')">
             {{ t('auth.login') }}
           </button>
         </div>
       </template>
 
-      <button
-        v-if="features.support"
-        class="support-button"
-        type="button"
-        @click="supportOpen = true"
-      >
+      <button v-if="features.support" class="support-button" type="button" @click="supportOpen = true">
         {{ t('nav.support') }}
       </button>
     </div>
