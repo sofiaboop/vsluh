@@ -2231,3 +2231,47 @@
     padding: 16px;
   }
 }
+
+/* Вопрос, на который отвечали: экран «Готово», карточка истории и окно разбора */
+.check-question {
+  text-align: start;
+  flex-direction: column;
+  gap: 4px;
+  display: flex;
+}
+
+.check-question-kicker {
+  color: #7b8aa0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.check-question-text {
+  color: #253247;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.analysis-question {
+  margin-top: 16px;
+}
+
+.history-item-question .check-question-text {
+  font-size: 14px;
+}
+
+.report-question {
+  margin-top: 6px;
+}
+
+.report-question .check-question-text {
+  color: #1d2a3d;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}

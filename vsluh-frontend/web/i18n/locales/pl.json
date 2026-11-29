@@ -157,7 +157,7 @@
     "loading": "Ładowanie…",
     "more": "Pokaż więcej",
     "back": "Wróć do praktyki",
-    "noTopic": "No topic",
+    "noTopic": "Bez tematu",
     "fillersShort": "fillers: {count}",
     "stats": {
       "overview": "Prób łącznie",
@@ -174,6 +174,8 @@
     }
   },
   "analysis": {
+    "questionLabel": "Pytanie",
+    "themeLabel": "Temat",
     "toggle": "Analiza odpowiedzi",
     "help": "Co znaczy analiza odpowiedzi",
     "tooltipTitle": "Do analizy potrzebny jest mikrofon",

@@ -221,9 +221,12 @@ function barHeight(value: number) {
               <span class="history-item-date">{{
                 formatDate(card.check.createdAt)
               }}</span>
-              <span class="history-item-topic">
-                {{ card.check.topicLabel || t("history.noTopic") }}
-              </span>
+              <CheckQuestion
+                class="history-item-question"
+                :mode="card.check.mode"
+                :topic-id="card.check.topicId"
+                :label="card.check.topicLabel"
+              />
               <span class="history-item-meta">
                 {{
                   t("report.wpmValue", {

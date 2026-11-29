@@ -28,9 +28,7 @@ let liveUsed = false
 const advicePending = ref(false)
 
 const needsAnalysis = computed(() => features.value.analysis && analysisEnabled.value)
-const micBlocked = computed(
-  () => recorderState.value === 'denied' || recorderState.value === 'unsupported',
-)
+const micBlocked = computed(() => recorderState.value === 'denied' || recorderState.value === 'unsupported')
 
 async function runAnalysis() {
   if (state.value === 'pending') return
@@ -136,6 +134,13 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
         <strong>{{ t('analysis.title') }}</strong>
       </div>
 
+      <CheckQuestion
+        class="analysis-question"
+        :mode="check.mode"
+        :topic-id="check.topicId"
+        :label="check.topicLabel"
+      />
+
       <audio v-if="audioUrl" class="analysis-audio" :src="audioUrl" controls preload="metadata" />
       <a v-if="audioUrl" class="analysis-download" :href="audioUrl" :download="downloadName">{{
         t('report.download')
@@ -192,13 +197,12 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
         <li v-for="tip in check.tips" :key="tip">{{ t(`report.tips.${tip}`) }}</li>
       </ul>
 
-      <NuxtLink class="analysis-history-link" :to="localePath('/history')">{{ t('report.historyLink') }}</NuxtLink>
+      <NuxtLink class="analysis-history-link" :to="localePath('/history')">{{
+        t('report.historyLink')
+      }}</NuxtLink>
     </div>
 
-    <div
-      v-else-if="needsAnalysis && !isAuthenticated && !sessionRestoring"
-      class="analysis-auth-callout"
-    >
+    <div v-else-if="needsAnalysis && !isAuthenticated && !sessionRestoring" class="analysis-auth-callout">
       <p>{{ t('analysis.authCallout') }}</p>
       <button type="button" @click="openAuth('login')">{{ t('analysis.authCta') }}</button>
     </div>

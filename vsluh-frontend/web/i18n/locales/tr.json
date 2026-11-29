@@ -157,7 +157,7 @@
     "loading": "Yükleniyor…",
     "more": "Daha fazla göster",
     "back": "Pratiğe dön",
-    "noTopic": "No topic",
+    "noTopic": "Konu yok",
     "fillersShort": "fillers: {count}",
     "stats": {
       "overview": "Toplam deneme",
@@ -174,6 +174,8 @@
     }
   },
   "analysis": {
+    "questionLabel": "Soru",
+    "themeLabel": "Konu",
     "toggle": "Cevap analizi",
     "help": "Cevap analizi ne demek",
     "tooltipTitle": "Analiz için mikrofon gerekiyor",

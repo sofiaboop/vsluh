@@ -38,40 +38,29 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
       @mousedown.self="emit('close')"
     >
       <div class="buy-dialog report-dialog">
-        <button
-          :aria-label="t('auth.close')"
-          class="support-close"
-          type="button"
-          @click="emit('close')"
-        />
+        <button :aria-label="t('auth.close')" class="support-close" type="button" @click="emit('close')" />
 
         <span class="history-item-date">{{ createdAt }}</span>
-        <h2>{{ check.topicLabel || t('history.noTopic') }}</h2>
+        <CheckQuestion
+          heading
+          class="report-question"
+          :mode="check.mode"
+          :topic-id="check.topicId"
+          :label="check.topicLabel"
+        />
 
         <div class="verdict" :class="`verdict--${verdict.level}`">
           <div class="verdict-head">
             <strong>{{ t(`history.verdict.${verdict.level}`) }}</strong>
-            <span class="verdict-score">{{
-              t('history.verdict.score', { score: verdict.score })
-            }}</span>
+            <span class="verdict-score">{{ t('history.verdict.score', { score: verdict.score }) }}</span>
           </div>
           <p>{{ t(`history.verdict.focus.${verdict.focus}`) }}</p>
         </div>
 
-        <audio
-          v-if="check.audioUrl"
-          class="analysis-audio"
-          :src="check.audioUrl"
-          controls
-          preload="none"
-        />
-        <a
-          v-if="check.audioUrl"
-          class="analysis-download"
-          :download="downloadName"
-          :href="check.audioUrl"
-          >{{ t('report.download') }}</a
-        >
+        <audio v-if="check.audioUrl" class="analysis-audio" :src="check.audioUrl" controls preload="none" />
+        <a v-if="check.audioUrl" class="analysis-download" :download="downloadName" :href="check.audioUrl">{{
+          t('report.download')
+        }}</a>
 
         <p v-if="check.transcript" class="analysis-transcript">
           {{ check.transcript }}
@@ -80,9 +69,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
         <div class="analysis-summary-grid">
           <div class="analysis-summary-metric">
             <span>{{ t('analysis.pace') }}</span>
-            <strong>{{
-              t('report.wpmValue', { value: check.metrics.wordsPerMin })
-            }}</strong>
+            <strong>{{ t('report.wpmValue', { value: check.metrics.wordsPerMin }) }}</strong>
           </div>
           <div class="analysis-summary-metric">
             <span>{{ t('report.words') }}</span>
@@ -107,21 +94,12 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
           </div>
 
           <div class="analysis-summary-group">
-            <span class="analysis-summary-label">{{
-              t('analysis.fillerWords')
-            }}</span>
-            <div
-              v-if="!check.metrics.fillerWords.length"
-              class="analysis-summary-row"
-            >
+            <span class="analysis-summary-label">{{ t('analysis.fillerWords') }}</span>
+            <div v-if="!check.metrics.fillerWords.length" class="analysis-summary-row">
               <span>{{ t('report.noFillers') }}</span>
               <strong>0</strong>
             </div>
-            <div
-              v-for="item in check.metrics.fillerWords"
-              :key="item.word"
-              class="analysis-summary-row"
-            >
+            <div v-for="item in check.metrics.fillerWords" :key="item.word" class="analysis-summary-row">
               <span>{{ item.word }}</span>
               <strong>{{ item.count }}</strong>
             </div>
