@@ -37,6 +37,21 @@ interface LiveRun {
 }
 let live: LiveRun | null = null
 
+function streamUsable(media: MediaStream): boolean {
+  const tracks = media.getAudioTracks()
+  return (
+    tracks.length > 0 && tracks.every((track) => track.readyState === 'live' && !track.muted && track.enabled)
+  )
+}
+
+function watchMute(media: MediaStream) {
+  for (const audio of media.getAudioTracks()) {
+    audio.addEventListener('mute', () => {
+      if (session) track('mic_muted')
+    })
+  }
+}
+
 function newSessionId(): string {
   if ('randomUUID' in crypto) return crypto.randomUUID()
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
@@ -82,13 +97,21 @@ export function useRecorder() {
       track('mic_unsupported')
       return false
     }
-    if (stream && stream.getAudioTracks().some((track) => track.readyState === 'live')) {
+    if (stream && streamUsable(stream)) {
       state.value = 'ready'
       return true
+    }
+    if (stream) {
+      // Safari глушит дорожку, пока вкладка в фоне или микрофон занят другим окном:
+      // readyState остаётся «live», но в запись идёт тишина. Такую дорожку открываем заново.
+      track('mic_reopen', { muted: stream.getAudioTracks().some((track) => track.muted) })
+      stream.getTracks().forEach((track) => track.stop())
+      stream = null
     }
 
     try {
       stream = await openMicrophone()
+      watchMute(stream)
       state.value = 'ready'
       problem.value = null
       return true

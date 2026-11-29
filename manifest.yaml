@@ -80,6 +80,19 @@ Resources:
         AllowHeaders: "'Content-Type,Authorization,X-Telegram-Init-Data'"
         AllowOrigin: "'*'"
         MaxAge: "'7200'"
+      # Ответы самого шлюза (413 на большое тело, 429, таймаут) без CORS браузер
+      # видит как обрыв сети и не может показать человеку, что случилось.
+      GatewayResponses:
+        DEFAULT_4XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: "'*'"
+              Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Telegram-Init-Data'"
+        DEFAULT_5XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: "'*'"
+              Access-Control-Allow-Headers: "'Content-Type,Authorization,X-Telegram-Init-Data'"
       MethodSettings:
         - ResourcePath: '/*'
           HttpMethod: '*'

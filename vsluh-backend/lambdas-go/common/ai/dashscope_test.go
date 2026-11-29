@@ -90,6 +90,31 @@ func TestTranscribeMapsSilenceToErrNoSpeech(t *testing.T) {
 	}
 }
 
+func TestTranscribeMapsEmptyBadRequestToErrNoSpeech(t *testing.T) {
+	// Так модель отвечает на тишину и шум: проверено на живых ответах.
+	bodies := []string{
+		`{}`,
+		`{"sentence":{"sentence_id":0,"begin_time":0,"end_time":null,"text":"","words":[]},"text":"","request_id":"a290f80c","output":{"sentence":{"text":"","words":[]},"text":""}}`,
+	}
+	for _, body := range bodies {
+		c := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusBadRequest)
+			_, _ = w.Write([]byte(body))
+		})
+		if _, err := c.Transcribe(context.Background(), []byte("audio"), "wav", "ru"); err != ErrNoSpeech {
+			t.Fatalf("%s: ошибка = %v, ожидалась ErrNoSpeech", body, err)
+		}
+	}
+
+	c := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte(`{"code":"InvalidParameter","message":"The audio format is not supported"}`))
+	})
+	if _, err := c.Transcribe(context.Background(), []byte("audio"), "wav", "ru"); err == ErrNoSpeech || err == nil {
+		t.Fatalf("ошибка формата не должна считаться тишиной: %v", err)
+	}
+}
+
 func TestSentenceCaseOnlyFixesAllLowercaseText(t *testing.T) {
 	cases := map[string]string{
 		"я думаю, что так. ну, вот! а дальше? «да».": "Я думаю, что так. Ну, вот! А дальше? «Да».",

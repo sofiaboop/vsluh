@@ -164,7 +164,9 @@ func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events
 			})
 		}
 		log.Printf("build check: %v", err)
-		return respondJSON(http.StatusBadGateway, map[string]any{
+		// Не 502: такой ответ Cloudflare подменяет своей страницей без CORS,
+		// и браузер видит обрыв сети вместо ошибки разбора.
+		return respondJSON(http.StatusServiceUnavailable, map[string]any{
 			"error":         "analysis failed",
 			"credits":       left.Credits,
 			"daily_left":    left.DailyLeft,
@@ -422,7 +424,7 @@ func UploadSegment(ctx context.Context, req events.APIGatewayProxyRequest) (even
 	// Тишина в куске — обычное дело: человек задумался. Кусок сохраняем пустым.
 	if err != nil && !errors.Is(err, ai.ErrNoSpeech) {
 		log.Printf("transcribe segment: %v", err)
-		return respondError(http.StatusBadGateway, "transcription failed")
+		return respondError(http.StatusServiceUnavailable, "transcription failed")
 	}
 
 	seg := segmentFromTranscript(tr)

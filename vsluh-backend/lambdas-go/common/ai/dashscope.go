@@ -28,7 +28,7 @@ type StatusError struct {
 }
 
 func (e *StatusError) Error() string {
-	return fmt.Sprintf("model studio %d: %s", e.Code, e.Body)
+	return fmt.Sprintf("model studio %d: %s", e.Code, truncate(e.Body, 300))
 }
 
 // IsTransient сообщает, есть ли смысл повторить вызов: перегрузка, 5xx
@@ -160,8 +160,7 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte, format, language 
 
 	var out asrResponse
 	if err := c.post(ctx, "/api/v1/services/aigc/multimodal-generation/generation", payload, &out); err != nil {
-		// Тишина и шум — обычный исход, а не поломка: отвечаем отдельной ошибкой.
-		if strings.Contains(err.Error(), "ASR_RESPONSE_HAVE_NO_WORDS") {
+		if isNoSpeech(err) {
 			return Transcript{}, ErrNoSpeech
 		}
 		return Transcript{}, err
@@ -197,6 +196,36 @@ func (c *Client) Transcribe(ctx context.Context, audio []byte, format, language 
 	}
 	tr.Text = sentenceCase(tr.Text)
 	return tr, nil
+}
+
+// isNoSpeech отличает тишину и шум от поломки. Тишина — обычный исход, но модель
+// отвечает на неё по-разному: кодом ASR_RESPONSE_HAVE_NO_WORDS, пустым «{}»
+// или 400 с пустой расшифровкой — проверено на живых ответах.
+func isNoSpeech(err error) bool {
+	var status *StatusError
+	if !errors.As(err, &status) || status.Code != http.StatusBadRequest {
+		return false
+	}
+	if strings.Contains(status.Body, "ASR_RESPONSE_HAVE_NO_WORDS") {
+		return true
+	}
+	body := strings.TrimSpace(status.Body)
+	if body == "" || body == "{}" {
+		return true
+	}
+	// Пустая расшифровка: модель дорожку прочитала, но слов не нашла.
+	// Ошибки формата и параметров приходят без sentence и сюда не попадают.
+	if !strings.Contains(body, `"sentence"`) {
+		return false
+	}
+	var out asrResponse
+	var bare asrOutput
+	if json.Unmarshal([]byte(body), &out) != nil || json.Unmarshal([]byte(body), &bare) != nil {
+		return false
+	}
+	res := out.result()
+	return res.Text == "" && res.Sentence.Text == "" && len(res.Sentence.Words) == 0 &&
+		bare.Text == "" && bare.Sentence.Text == "" && len(bare.Sentence.Words) == 0
 }
 
 // sentenceCase поднимает начала предложений, если модель отдала текст целиком
@@ -290,7 +319,7 @@ func (c *Client) post(ctx context.Context, path string, payload any, out any) er
 		return fmt.Errorf("read response: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return &StatusError{Code: resp.StatusCode, Body: truncate(string(raw), 300)}
+		return &StatusError{Code: resp.StatusCode, Body: string(raw)}
 	}
 	if err := json.Unmarshal(raw, out); err != nil {
 		return fmt.Errorf("decode response: %w", err)

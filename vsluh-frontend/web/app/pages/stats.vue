@@ -37,6 +37,8 @@ const EVENT_LABELS: Record<string, string> = {
   segment_failed: 'Кусок записи не ушёл',
   mic_denied: 'Закрыл микрофон',
   mic_unsupported: 'Браузер без записи',
+  mic_muted: 'Браузер заглушил микрофон',
+  mic_reopen: 'Микрофон открыт заново',
   mic_banner_show: 'Увидел баннер микрофона',
   mic_banner_retry: 'Нажал «Разрешить» (старый баннер)',
   review_open: 'Увидел форму отзыва',
