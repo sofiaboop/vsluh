@@ -37,7 +37,14 @@ const EVENT_LABELS: Record<string, string> = {
   mic_denied: 'Закрыл микрофон',
   mic_unsupported: 'Браузер без записи',
   mic_banner_show: 'Увидел баннер микрофона',
-  mic_banner_retry: 'Нажал «Разрешить»',
+  mic_banner_retry: 'Нажал «Разрешить» (старый баннер)',
+  review_open: 'Увидел форму отзыва',
+  review_star: 'Поставил звёзды',
+  review_submit: 'Отправил отзыв',
+  review_failed: 'Отзыв не ушёл',
+  review_created: 'Отзыв опубликован',
+  reviews_open: 'Открыл страницу отзывов',
+  reviews_more: 'Листает отзывы',
   profile_open: 'Открыл профиль',
   profile_edit_open: 'Открыл правку данных',
   profile_edit_save: 'Сохранил данные',
@@ -58,6 +65,7 @@ const FUNNELS: { id: string; title: string }[] = [
   { id: 'subscription', title: 'Подписка' },
   { id: 'practice', title: 'Практика' },
   { id: 'auth', title: 'Вход и регистрация' },
+  { id: 'reviews', title: 'Отзывы' },
 ]
 
 const METHOD_LABELS: Record<string, string> = {

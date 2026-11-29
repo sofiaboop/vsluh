@@ -331,8 +331,42 @@
   "mic": {
     "denied": "Sem acesso ao microfone — permita nas configurações do navegador, senão a gravação não funciona",
     "unsupported": "Este navegador não grava áudio. Abra o site no Safari ou Chrome",
-    "retry": "Permitir",
     "deniedShort": "Sem acesso ao microfone — permita nas configurações",
-    "unsupportedShort": "Este navegador não grava — abra o Safari ou o Chrome"
+    "unsupportedShort": "Este navegador não grava — abra o Safari ou o Chrome",
+    "missing": "Nenhum microfone encontrado — conecte um ou escolha nas configurações do dispositivo, senão a gravação não vai funcionar",
+    "missingShort": "Nenhum microfone encontrado — conecte um"
+  },
+  "review": {
+    "title": "O que achou da análise?",
+    "lead": "Dê uma nota de 0 a 5 e, se quiser, escreva algumas palavras — assim sabemos o que melhorar.",
+    "starsLabel": "Nota da análise",
+    "starN": "{n} de 5",
+    "starsHint": "Escolha uma nota. Toque de novo na estrela para dar 0",
+    "starsValue": "Nota: {n} de {max}",
+    "textLabel": "Avaliação (opcional)",
+    "textPlaceholder": "Do que você gostou e o que faltou?",
+    "submit": "Enviar avaliação",
+    "sending": "Enviando…",
+    "thanksTitle": "Obrigado pela avaliação!",
+    "thanksText": "Ela já está na página de avaliações para os outros verem.",
+    "allLink": "Todas as avaliações",
+    "errorInvalid": "Confira a nota e o tamanho do texto — a avaliação não passou na validação.",
+    "errorNetwork": "Não foi possível enviar. Verifique a conexão e tente de novo."
+  },
+  "reviews": {
+    "metaTitle": "Avaliações do VSLUH — treino de fala espontânea",
+    "metaDescription": "Avaliações sinceras de quem treina fala espontânea com o VSLUH: notas da análise, impressões e dicas.",
+    "kicker": "Avaliações",
+    "title": "O que dizem do VSLUH",
+    "lead": "Notas e impressões de quem já pratica e recebeu a análise da resposta.",
+    "loading": "Carregando avaliações…",
+    "error": "Não foi possível carregar as avaliações.",
+    "emptyTitle": "Ainda não há avaliações",
+    "emptyText": "Pratique com análise e seja o primeiro a deixar uma avaliação.",
+    "cta": "Experimentar",
+    "count": "{n} avaliação | {n} avaliações",
+    "anonymous": "Participante",
+    "more": "Mostrar mais",
+    "footerLink": "Avaliações"
   }
 }

@@ -15,7 +15,7 @@ const LOCALES = [
   { code: 'ar', language: 'ar-SA', name: 'العربية', dir: 'rtl' as const, file: 'ar.json' },
 ]
 const DEFAULT_LOCALE = 'ru'
-const PAGES = ['/', '/history', '/profile', '/subscription', '/stats']
+const PAGES = ['/', '/history', '/profile', '/subscription', '/stats', '/reviews']
 const localizedRoutes = LOCALES.flatMap(({ code }) =>
   PAGES.map((page) => {
     if (code === DEFAULT_LOCALE) return page

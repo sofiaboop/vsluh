@@ -231,6 +231,8 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
       <button type="button" @click="runAnalysis">{{ t('credits.retry') }}</button>
     </div>
 
+    <ReviewForm v-if="needsAnalysis && state === 'ready' && check" :key="check.id" :check-id="check.id" />
+
     <div class="finished-actions">
       <button type="button" class="action-button action-button--primary" @click="again">
         {{ t('finished.again') }}

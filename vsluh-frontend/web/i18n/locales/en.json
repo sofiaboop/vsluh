@@ -331,8 +331,42 @@
   "mic": {
     "denied": "No microphone access — allow it in your browser settings, otherwise recording will not work",
     "unsupported": "This browser cannot record audio. Open the site in Safari or Chrome",
-    "retry": "Allow",
     "deniedShort": "No microphone access — allow it in settings",
-    "unsupportedShort": "This browser can't record — open Safari or Chrome"
+    "unsupportedShort": "This browser can't record — open Safari or Chrome",
+    "missing": "No microphone found — connect one or pick it in your device settings, otherwise recording will not work",
+    "missingShort": "No microphone found — connect one"
+  },
+  "review": {
+    "title": "How was the feedback?",
+    "lead": "Rate it from 0 to 5 and, if you like, add a few words — it helps us know what to improve.",
+    "starsLabel": "Feedback rating",
+    "starN": "{n} of 5",
+    "starsHint": "Pick a rating. Tap the star again to set 0",
+    "starsValue": "Rating: {n} of {max}",
+    "textLabel": "Review (optional)",
+    "textPlaceholder": "What did you like, what was missing?",
+    "submit": "Send review",
+    "sending": "Sending…",
+    "thanksTitle": "Thanks for the review!",
+    "thanksText": "It is already on the reviews page for others to see.",
+    "allLink": "All reviews",
+    "errorInvalid": "Check the rating and text length — the review did not pass validation.",
+    "errorNetwork": "Could not send. Check your connection and try again."
+  },
+  "reviews": {
+    "metaTitle": "VSLUH reviews — spontaneous speaking trainer",
+    "metaDescription": "Honest reviews from people practising spontaneous speaking with VSLUH: feedback ratings, impressions and tips.",
+    "kicker": "Reviews",
+    "title": "What people say about VSLUH",
+    "lead": "Ratings and impressions from people who already practise and got feedback on their answers.",
+    "loading": "Loading reviews…",
+    "error": "Could not load reviews.",
+    "emptyTitle": "No reviews yet",
+    "emptyText": "Practise with feedback and be the first to leave a review.",
+    "cta": "Try it",
+    "count": "{n} review | {n} reviews",
+    "anonymous": "Member",
+    "more": "Show more",
+    "footerLink": "Reviews"
   }
 }

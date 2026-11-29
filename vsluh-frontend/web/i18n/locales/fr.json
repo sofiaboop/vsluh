@@ -331,8 +331,42 @@
   "mic": {
     "denied": "Pas d’accès au micro — autorisez-le dans les réglages du navigateur, sinon l’enregistrement ne fonctionnera pas",
     "unsupported": "Ce navigateur ne peut pas enregistrer le son. Ouvrez le site dans Safari ou Chrome",
-    "retry": "Autoriser",
     "deniedShort": "Pas d'accès au micro — autorise-le dans les réglages",
-    "unsupportedShort": "Ce navigateur ne peut pas enregistrer — ouvre Safari ou Chrome"
+    "unsupportedShort": "Ce navigateur ne peut pas enregistrer — ouvre Safari ou Chrome",
+    "missing": "Aucun micro détecté — branche-en un ou choisis-le dans les réglages de l’appareil, sinon l’enregistrement ne marchera pas",
+    "missingShort": "Aucun micro détecté — branche-en un"
+  },
+  "review": {
+    "title": "Comment as-tu trouvé l’analyse ?",
+    "lead": "Note-la de 0 à 5 et, si tu veux, écris quelques mots : ça nous aide à savoir quoi améliorer.",
+    "starsLabel": "Note de l’analyse",
+    "starN": "{n} sur 5",
+    "starsHint": "Choisis une note. Touche à nouveau l’étoile pour mettre 0",
+    "starsValue": "Note : {n} sur {max}",
+    "textLabel": "Avis (facultatif)",
+    "textPlaceholder": "Qu’est-ce qui t’a plu, qu’est-ce qui manquait ?",
+    "submit": "Envoyer l’avis",
+    "sending": "Envoi…",
+    "thanksTitle": "Merci pour ton avis !",
+    "thanksText": "Il est déjà sur la page des avis, visible par tous.",
+    "allLink": "Tous les avis",
+    "errorInvalid": "Vérifie la note et la longueur du texte : l’avis n’a pas passé la validation.",
+    "errorNetwork": "Envoi impossible. Vérifie ta connexion et réessaie."
+  },
+  "reviews": {
+    "metaTitle": "Avis sur VSLUH — entraînement à la parole spontanée",
+    "metaDescription": "Avis sincères de celles et ceux qui entraînent leur parole spontanée avec VSLUH : notes, impressions et conseils.",
+    "kicker": "Avis",
+    "title": "Ce qu’on dit de VSLUH",
+    "lead": "Notes et impressions de personnes qui s’entraînent déjà et ont reçu l’analyse de leur réponse.",
+    "loading": "Chargement des avis…",
+    "error": "Impossible de charger les avis.",
+    "emptyTitle": "Pas encore d’avis",
+    "emptyText": "Fais une pratique avec analyse et sois le premier à laisser un avis.",
+    "cta": "Essayer",
+    "count": "{n} avis | {n} avis",
+    "anonymous": "Participant",
+    "more": "Afficher plus",
+    "footerLink": "Avis"
   }
 }

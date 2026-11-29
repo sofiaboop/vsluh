@@ -13,6 +13,9 @@ import { track } from '~/shared/lib/analytics'
 /** idle — микрофон не открывали, denied — доступ не дали, error — не смогли записать. */
 export type RecorderState = 'idle' | 'ready' | 'recording' | 'denied' | 'unsupported' | 'error'
 
+/** Почему микрофон не открылся: доступ закрыт или устройства нет вовсе. */
+export type MicProblem = 'denied' | 'missing'
+
 // Поток и запись живут вне компонента: экран ответа размонтируется раньше,
 // чем запись успевает закрыться и уехать на разбор.
 let stream: MediaStream | null = null
@@ -70,6 +73,7 @@ export function micLevel(): number {
 
 export function useRecorder() {
   const state = useState<RecorderState>('recorder-state', () => 'idle')
+  const problem = useState<MicProblem | null>('recorder-problem', () => null)
 
   /** Спрашивает доступ к микрофону заранее — до начала отсчёта времени ответа. */
   async function prepare(): Promise<boolean> {
@@ -86,11 +90,14 @@ export function useRecorder() {
     try {
       stream = await openMicrophone()
       state.value = 'ready'
+      problem.value = null
       return true
-    } catch {
+    } catch (error) {
       // Отказ в доступе — обычный сценарий: практика продолжается без разбора.
+      const name = error instanceof DOMException ? error.name : ''
+      problem.value = name === 'NotFoundError' || name === 'OverconstrainedError' ? 'missing' : 'denied'
       state.value = 'denied'
-      track('mic_denied')
+      track('mic_denied', { reason: problem.value, error: name })
       return false
     }
   }
@@ -189,5 +196,11 @@ export function useRecorder() {
     if (state.value !== 'denied' && state.value !== 'unsupported') state.value = 'idle'
   }
 
-  return { state, prepare, start, stop, take, takeLive, release }
+  /** Доступ дали в настройках браузера — снимаем отказ, следующий ответ снова спросит микрофон. */
+  function clearDenied() {
+    problem.value = null
+    if (state.value === 'denied') state.value = 'idle'
+  }
+
+  return { state, problem, prepare, start, stop, take, takeLive, release, clearDenied }
 }

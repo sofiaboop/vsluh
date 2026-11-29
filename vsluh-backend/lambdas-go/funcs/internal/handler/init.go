@@ -26,6 +26,7 @@ var (
 	checks      *repo.Checks
 	segments    *repo.Segments
 	analytics   *repo.Events
+	reviews     *repo.Reviews
 	audioStore  *storage.Audio
 	models      *ai.Client
 	jwtSecret   []byte
@@ -35,6 +36,8 @@ var (
 	// segmentsTable и eventsTable — живая расшифровка кусков и продуктовая аналитика.
 	segmentsTable string
 	eventsTable   string
+	// reviewsTable — публичные отзывы после разбора.
+	reviewsTable string
 	// analyticsKey открывает сводку аналитики. Пусто — сводка отвечает 503.
 	analyticsKey string
 )
@@ -49,6 +52,7 @@ func Init(ctx context.Context) error {
 	audioBucket = os.Getenv("AUDIO_BUCKET_NAME")
 	segmentsTable = os.Getenv("DYNAMODB_SEGMENTS_TABLE_NAME")
 	eventsTable = os.Getenv("DYNAMODB_EVENTS_TABLE_NAME")
+	reviewsTable = os.Getenv("DYNAMODB_REVIEWS_TABLE_NAME")
 	analyticsKey = os.Getenv("ANALYTICS_KEY")
 
 	cfg, err := config.LoadDefaultConfig(ctx)
@@ -60,6 +64,7 @@ func Init(ctx context.Context) error {
 	checks = repo.NewChecks(db, checksTable)
 	segments = repo.NewSegments(db, segmentsTable)
 	analytics = repo.NewEvents(db, eventsTable)
+	reviews = repo.NewReviews(db, reviewsTable)
 	audioStore = storage.NewAudio(s3.NewFromConfig(cfg), audioBucket)
 
 	models = ai.New(ai.Config{
@@ -82,6 +87,9 @@ func Init(ctx context.Context) error {
 	}
 	if eventsTable == "" {
 		log.Print("аналитика отключена: нужен DYNAMODB_EVENTS_TABLE_NAME")
+	}
+	if reviewsTable == "" {
+		log.Print("отзывы отключены: нужен DYNAMODB_REVIEWS_TABLE_NAME")
 	}
 	if !models.LLMReady() {
 		log.Print("совет текстовой модели отключён: не задан DASHSCOPE_LLM_MODEL")
@@ -108,4 +116,10 @@ func segmentsReady() bool {
 // eventsReady сообщает, есть ли куда писать аналитику.
 func eventsReady() bool {
 	return eventsTable != ""
+}
+
+// reviewsReady сообщает, можно ли принимать и показывать отзывы. Отзыв
+// привязан к разбору, поэтому без таблицы проверок он тоже не работает.
+func reviewsReady() bool {
+	return reviewsTable != "" && checksTable != ""
 }

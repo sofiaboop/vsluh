@@ -331,8 +331,42 @@
   "mic": {
     "denied": "Nessun accesso al microfono — consentilo nelle impostazioni del browser, altrimenti la registrazione non funzionerà",
     "unsupported": "Questo browser non può registrare audio. Apri il sito in Safari o Chrome",
-    "retry": "Consenti",
     "deniedShort": "Nessun accesso al microfono — consentilo nelle impostazioni",
-    "unsupportedShort": "Questo browser non registra — apri Safari o Chrome"
+    "unsupportedShort": "Questo browser non registra — apri Safari o Chrome",
+    "missing": "Nessun microfono trovato: collegane uno o sceglilo nelle impostazioni del dispositivo, altrimenti la registrazione non funzionerà",
+    "missingShort": "Nessun microfono trovato: collegane uno"
+  },
+  "review": {
+    "title": "Com’è stata l’analisi?",
+    "lead": "Dai un voto da 0 a 5 e, se vuoi, scrivi due parole: ci aiuta a capire cosa migliorare.",
+    "starsLabel": "Voto dell’analisi",
+    "starN": "{n} su 5",
+    "starsHint": "Scegli un voto. Tocca di nuovo la stella per dare 0",
+    "starsValue": "Voto: {n} su {max}",
+    "textLabel": "Recensione (facoltativa)",
+    "textPlaceholder": "Cosa ti è piaciuto e cosa mancava?",
+    "submit": "Invia recensione",
+    "sending": "Invio…",
+    "thanksTitle": "Grazie per la recensione!",
+    "thanksText": "È già nella pagina delle recensioni, visibile a tutti.",
+    "allLink": "Tutte le recensioni",
+    "errorInvalid": "Controlla il voto e la lunghezza del testo: la recensione non ha superato la verifica.",
+    "errorNetwork": "Invio non riuscito. Controlla la connessione e riprova."
+  },
+  "reviews": {
+    "metaTitle": "Recensioni di VSLUH — allenamento al parlato spontaneo",
+    "metaDescription": "Recensioni sincere di chi allena il parlato spontaneo con VSLUH: voti all’analisi, impressioni e consigli.",
+    "kicker": "Recensioni",
+    "title": "Cosa si dice di VSLUH",
+    "lead": "Voti e impressioni di chi si allena già e ha ricevuto l’analisi della risposta.",
+    "loading": "Caricamento recensioni…",
+    "error": "Impossibile caricare le recensioni.",
+    "emptyTitle": "Ancora nessuna recensione",
+    "emptyText": "Fai una pratica con analisi e lascia la prima recensione.",
+    "cta": "Prova",
+    "count": "{n} recensione | {n} recensioni",
+    "anonymous": "Partecipante",
+    "more": "Mostra altre",
+    "footerLink": "Recensioni"
   }
 }

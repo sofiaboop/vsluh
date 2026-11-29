@@ -68,6 +68,15 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 	case req.HTTPMethod == http.MethodPost && path == "/v1/support":
 		return handler.PostSupport(ctx, req)
 
+	case req.HTTPMethod == http.MethodGet && path == "/v1/reviews":
+		return handler.ListReviews(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && path == "/v1/reviews":
+		return handler.PostReview(ctx, req)
+
+	case req.HTTPMethod == http.MethodGet && path == "/v1/reviews/mine":
+		return handler.MyReview(ctx, req)
+
 	case req.HTTPMethod == http.MethodGet && path == "/v1/checks":
 		return handler.ListChecks(ctx, req)
 

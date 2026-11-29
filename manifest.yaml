@@ -203,6 +203,29 @@ Resources:
         - Key: Environment
           Value: !Ref Environment
 
+  # Публичные отзывы после разбора: лента, замок «один отзыв на разбор» и счётчик.
+  ReviewsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-${Environment}-reviews'
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !Ref DeletionProtectionEnabled
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      Tags:
+        - Key: Product
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+
   # Записи ответов храним бессрочно: история практики — смысл личного кабинета.
   AudioBucket:
     Type: AWS::S3::Bucket
@@ -283,6 +306,7 @@ Resources:
           DYNAMODB_CHECKS_TABLE_NAME: !Ref ChecksTable
           DYNAMODB_SEGMENTS_TABLE_NAME: !Ref SegmentsTable
           DYNAMODB_EVENTS_TABLE_NAME: !Ref EventsTable
+          DYNAMODB_REVIEWS_TABLE_NAME: !Ref ReviewsTable
           ANALYTICS_KEY: !Ref AnalyticsKey
           AUDIO_BUCKET_NAME: !Ref AudioBucket
           TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
@@ -304,6 +328,8 @@ Resources:
             TableName: !Ref SegmentsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref EventsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ReviewsTable
         - S3CrudPolicy:
             BucketName: !Ref AudioBucket
       Events:
@@ -330,5 +356,7 @@ Outputs:
     Value: !Ref SegmentsTable
   EventsTableName:
     Value: !Ref EventsTable
+  ReviewsTableName:
+    Value: !Ref ReviewsTable
   AudioBucketName:
     Value: !Ref AudioBucket

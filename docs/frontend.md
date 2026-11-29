@@ -76,8 +76,19 @@
 Если кусок не ушёл, разбор просто распознаёт целую запись — как раньше.
 Совет модели просится отдельным `POST /v1/checks/{id}/advice` уже после показа разбора.
 
-Микрофон закрыт или браузер не умеет записывать — под шапкой висит красный
-`MicBanner` с кнопкой «Разрешить»; он следит за `navigator.permissions`.
+Микрофон проверяется заранее: как только вход выполнен и разбор включён, `MicBanner`
+один раз просит доступ (`prepare()` и сразу `release()`), не дожидаясь записи.
+Закрыт доступ, нет устройства или браузер не умеет записывать — под шапкой висит
+красная плашка без кнопок (повторно спросить из страницы браузер не даёт, только
+из настроек сайта). Плашка следит за `navigator.permissions` и сама уходит,
+когда доступ открыли.
+
+## Отзывы
+
+После разбора `ReviewForm` просит 0–5 звёзд и текст по желанию (до 1000 символов).
+Уже оставленный отзыв запоминается в localStorage `vsluh_reviewed` и сверяется с
+`GET /v1/reviews/mine`. Все отзывы — на пререндеренной `/reviews`, ссылка в подвале.
+Воронка в сводке: `analysis_ready` → `review_open` → `review_star` → `review_submit`.
 
 ## Аналитика
 
@@ -93,6 +104,7 @@
 | subscription | `profile_open` → `subscription_click` → `plan_select` → `payment_method_select` → `subscription_continue` → `subscription_activated` |
 | practice     | `page_view` → `topics_continue` → `wheel_start` → `speak_start` → `speak_finish` → `check_done` |
 | auth         | `auth_open` → `register_done` → `login_done`                                                  |
+| reviews      | `analysis_ready` → `review_open` → `review_star` → `review_submit`                            |
 
 Дашборд — `https://dev.vsluh.club/stats` и `https://vsluh.club/stats`. Ключ —
 GitHub Secret `USER_BACKEND_{DEV,PROD}_ANALYTICS_KEY`; ссылку `…/stats?key=<ключ>`

@@ -1,14 +1,10 @@
 <script setup lang="ts">
-const { t, locale, locales } = useI18n()
+const { t, locale } = useI18n()
 const head = useLocaleHead()
 const { siteUrl } = useRuntimeConfig().public
 
-const canonical = computed(
-  () => head.value.link?.find((link) => link.rel === 'canonical')?.href ?? siteUrl,
-)
-const language = computed(
-  () => locales.value.find((item) => item.code === locale.value)?.language ?? locale.value,
-)
+// Приложение одно на язык — его адрес это главная языка, а не текущая страница.
+const home = computed(() => `${siteUrl}${locale.value === 'ru' ? '' : `/${locale.value}`}`)
 
 // Разметка собрана только из видимого на главной текста и на языке страницы.
 const jsonLd = computed(() =>
@@ -16,17 +12,26 @@ const jsonLd = computed(() =>
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: t('nav.brand'),
-    url: canonical.value,
+    url: home.value,
     description: t('meta.description'),
-    inLanguage: language.value,
+    inLanguage: locale.value,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Web',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
   }),
 )
 
+// Язык страницы и hreflang — код без региона, как в адресе и в карте сайта (`es`, а не `es-ES`).
+// Регион остаётся только в og:locale (`es_ES`): там он обязателен.
+const htmlAttrs = computed(() => ({ ...head.value.htmlAttrs, lang: locale.value }))
+const links = computed(() =>
+  (head.value.link ?? []).filter(
+    (link) => !('hreflang' in link) || link.hreflang === 'x-default' || !link.hreflang.includes('-'),
+  ),
+)
+
 useHead(() => ({
-  htmlAttrs: head.value.htmlAttrs,
+  htmlAttrs: htmlAttrs.value,
   title: t('meta.title'),
   meta: [
     { name: 'description', content: t('meta.description') },
@@ -42,7 +47,7 @@ useHead(() => ({
     { name: 'twitter:image', content: `${siteUrl}/og.png` },
     ...(head.value.meta ?? []),
   ],
-  link: head.value.link,
+  link: links.value,
   script: [{ type: 'application/ld+json', innerHTML: jsonLd.value }],
 }))
 </script>

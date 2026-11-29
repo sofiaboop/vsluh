@@ -143,6 +143,7 @@ var funnels = map[string][]string{
 	"subscription": {"profile_open", "subscription_click", "plan_select", "payment_method_select", "subscription_continue", "subscription_activated"},
 	"practice":     {"page_view", "topics_continue", "wheel_start", "speak_start", "speak_finish", "check_done"},
 	"auth":         {"auth_open", "register_done", "login_done"},
+	"reviews":      {"analysis_ready", "review_open", "review_star", "review_submit"},
 }
 
 const (

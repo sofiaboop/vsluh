@@ -331,8 +331,42 @@
   "mic": {
     "denied": "Mikrofon erişimi yok — tarayıcı ayarlarından izin ver, yoksa kayıt çalışmaz",
     "unsupported": "Bu tarayıcı ses kaydedemiyor. Siteyi Safari veya Chrome’da aç",
-    "retry": "İzin ver",
     "deniedShort": "Mikrofon erişimi yok — ayarlardan izin ver",
-    "unsupportedShort": "Bu tarayıcı kayıt yapamıyor — Safari veya Chrome'u aç"
+    "unsupportedShort": "Bu tarayıcı kayıt yapamıyor — Safari veya Chrome'u aç",
+    "missing": "Mikrofon bulunamadı — bir mikrofon bağla ya da cihaz ayarlarından seç, yoksa kayıt çalışmaz",
+    "missingShort": "Mikrofon bulunamadı — bir tane bağla"
+  },
+  "review": {
+    "title": "Analiz nasıldı?",
+    "lead": "0 ile 5 arasında puan ver, istersen birkaç kelime yaz — neyi geliştireceğimizi böyle anlarız.",
+    "starsLabel": "Analiz puanı",
+    "starN": "5 üzerinden {n}",
+    "starsHint": "Bir puan seç. 0 vermek için yıldıza tekrar dokun",
+    "starsValue": "Puan: {max} üzerinden {n}",
+    "textLabel": "Yorum (isteğe bağlı)",
+    "textPlaceholder": "Neyi beğendin, ne eksikti?",
+    "submit": "Yorumu gönder",
+    "sending": "Gönderiliyor…",
+    "thanksTitle": "Yorumun için teşekkürler!",
+    "thanksText": "Yorumun yorumlar sayfasında, herkes görebilir.",
+    "allLink": "Tüm yorumlar",
+    "errorInvalid": "Puanı ve metin uzunluğunu kontrol et — yorum doğrulamadan geçmedi.",
+    "errorNetwork": "Gönderilemedi. Bağlantını kontrol edip tekrar dene."
+  },
+  "reviews": {
+    "metaTitle": "VSLUH yorumları — doğaçlama konuşma antrenörü",
+    "metaDescription": "VSLUH ile doğaçlama konuşma çalışanların dürüst yorumları: analiz puanları, izlenimler ve öneriler.",
+    "kicker": "Yorumlar",
+    "title": "VSLUH hakkında ne diyorlar",
+    "lead": "Zaten pratik yapan ve cevabının analizini alanların puanları ve izlenimleri.",
+    "loading": "Yorumlar yükleniyor…",
+    "error": "Yorumlar yüklenemedi.",
+    "emptyTitle": "Henüz yorum yok",
+    "emptyText": "Analizli bir pratik yap ve ilk yorumu sen bırak.",
+    "cta": "Dene",
+    "count": "{n} yorum | {n} yorum",
+    "anonymous": "Katılımcı",
+    "more": "Daha fazla göster",
+    "footerLink": "Yorumlar"
   }
 }

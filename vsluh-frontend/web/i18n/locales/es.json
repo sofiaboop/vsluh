@@ -331,8 +331,42 @@
   "mic": {
     "denied": "Sin acceso al micrófono — permítelo en los ajustes del navegador o la grabación no funcionará",
     "unsupported": "Este navegador no puede grabar audio. Abre el sitio en Safari o Chrome",
-    "retry": "Permitir",
     "deniedShort": "Sin acceso al micrófono — permítelo en los ajustes",
-    "unsupportedShort": "Este navegador no graba — abre Safari o Chrome"
+    "unsupportedShort": "Este navegador no graba — abre Safari o Chrome",
+    "missing": "No se encontró ningún micrófono: conecta uno o elígelo en los ajustes del dispositivo, si no, la grabación no funcionará",
+    "missingShort": "No se encontró micrófono: conecta uno"
+  },
+  "review": {
+    "title": "¿Qué te pareció el análisis?",
+    "lead": "Puntúalo de 0 a 5 y, si quieres, escribe unas palabras: así sabremos qué mejorar.",
+    "starsLabel": "Valoración del análisis",
+    "starN": "{n} de 5",
+    "starsHint": "Elige una valoración. Pulsa de nuevo la estrella para poner 0",
+    "starsValue": "Valoración: {n} de {max}",
+    "textLabel": "Reseña (opcional)",
+    "textPlaceholder": "¿Qué te gustó y qué echaste en falta?",
+    "submit": "Enviar reseña",
+    "sending": "Enviando…",
+    "thanksTitle": "¡Gracias por tu reseña!",
+    "thanksText": "Ya está en la página de reseñas para que otros la vean.",
+    "allLink": "Todas las reseñas",
+    "errorInvalid": "Revisa la valoración y la longitud del texto: la reseña no pasó la validación.",
+    "errorNetwork": "No se pudo enviar. Revisa la conexión e inténtalo de nuevo."
+  },
+  "reviews": {
+    "metaTitle": "Reseñas de VSLUH — entrenador de habla espontánea",
+    "metaDescription": "Reseñas sinceras de quienes entrenan el habla espontánea con VSLUH: valoraciones, impresiones y consejos.",
+    "kicker": "Reseñas",
+    "title": "Lo que dicen de VSLUH",
+    "lead": "Valoraciones e impresiones de quienes ya practican y recibieron el análisis de su respuesta.",
+    "loading": "Cargando reseñas…",
+    "error": "No se pudieron cargar las reseñas.",
+    "emptyTitle": "Aún no hay reseñas",
+    "emptyText": "Practica con análisis y sé el primero en dejar una reseña.",
+    "cta": "Probar",
+    "count": "{n} reseña | {n} reseñas",
+    "anonymous": "Participante",
+    "more": "Ver más",
+    "footerLink": "Reseñas"
   }
 }
