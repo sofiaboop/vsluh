@@ -95,7 +95,9 @@ export function useRecorder() {
     } catch (error) {
       // Отказ в доступе — обычный сценарий: практика продолжается без разбора.
       const name = error instanceof DOMException ? error.name : ''
-      problem.value = name === 'NotFoundError' || name === 'OverconstrainedError' ? 'missing' : 'denied'
+      // «Разреши» показываем только на настоящий отказ; занятое, отключённое
+      // или неподходящее устройство (NotFound, NotReadable, Abort…) — это «нет микрофона».
+      problem.value = name === 'NotAllowedError' || name === 'SecurityError' || !name ? 'denied' : 'missing'
       state.value = 'denied'
       track('mic_denied', { reason: problem.value, error: name })
       return false

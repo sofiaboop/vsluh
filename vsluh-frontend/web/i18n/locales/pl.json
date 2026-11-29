@@ -364,7 +364,7 @@
     "emptyTitle": "Nie ma jeszcze opinii",
     "emptyText": "Zrób ćwiczenie z analizą i zostaw pierwszą opinię.",
     "cta": "Wypróbuj",
-    "count": "brak opinii | {n} opinia | {n} opinie | {n} opinii",
+    "count": "{n} opinia | {n} opinie | {n} opinii",
     "anonymous": "Uczestnik",
     "more": "Pokaż więcej",
     "footerLink": "Opinie"
