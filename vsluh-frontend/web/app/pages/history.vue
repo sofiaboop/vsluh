@@ -223,7 +223,6 @@ function barHeight(value: number) {
               }}</span>
               <CheckQuestion
                 class="history-item-question"
-                :mode="card.check.mode"
                 :topic-id="card.check.topicId"
                 :label="card.check.topicLabel"
               />

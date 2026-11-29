@@ -174,8 +174,7 @@
     }
   },
   "analysis": {
-    "questionLabel": "Question",
-    "themeLabel": "Theme",
+    "topicLabel": "Topic",
     "toggle": "Answer analysis",
     "help": "What answer analysis means",
     "tooltipTitle": "Analysis needs your microphone",

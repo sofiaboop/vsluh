@@ -41,13 +41,7 @@ useEventListener(window, 'keydown', (e: KeyboardEvent) => {
         <button :aria-label="t('auth.close')" class="support-close" type="button" @click="emit('close')" />
 
         <span class="history-item-date">{{ createdAt }}</span>
-        <CheckQuestion
-          heading
-          class="report-question"
-          :mode="check.mode"
-          :topic-id="check.topicId"
-          :label="check.topicLabel"
-        />
+        <CheckQuestion heading class="report-question" :topic-id="check.topicId" :label="check.topicLabel" />
 
         <div class="verdict" :class="`verdict--${verdict.level}`">
           <div class="verdict-head">

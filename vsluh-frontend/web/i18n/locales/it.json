@@ -174,8 +174,7 @@
     }
   },
   "analysis": {
-    "questionLabel": "Domanda",
-    "themeLabel": "Tema",
+    "topicLabel": "Tema",
     "toggle": "Analisi della risposta",
     "help": "Cosa significa l'analisi della risposta",
     "tooltipTitle": "Per l'analisi serve il microfono",

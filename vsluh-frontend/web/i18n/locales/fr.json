@@ -174,8 +174,7 @@
     }
   },
   "analysis": {
-    "questionLabel": "Question",
-    "themeLabel": "Thème",
+    "topicLabel": "Sujet",
     "toggle": "Analyse de la réponse",
     "help": "Ce que signifie l'analyse de la réponse",
     "tooltipTitle": "Pour l'analyse, il faut le micro",

@@ -174,8 +174,7 @@
     }
   },
   "analysis": {
-    "questionLabel": "Soru",
-    "themeLabel": "Konu",
+    "topicLabel": "Konu",
     "toggle": "Cevap analizi",
     "help": "Cevap analizi ne demek",
     "tooltipTitle": "Analiz için mikrofon gerekiyor",

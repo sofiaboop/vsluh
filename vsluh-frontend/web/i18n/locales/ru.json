@@ -174,8 +174,7 @@
     }
   },
   "analysis": {
-    "questionLabel": "Вопрос",
-    "themeLabel": "Тема",
+    "topicLabel": "Тема",
     "toggle": "Анализ ответа",
     "help": "Что значит анализ ответа",
     "tooltipTitle": "Для анализа понадобится микрофон",

@@ -134,12 +134,7 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
         <strong>{{ t('analysis.title') }}</strong>
       </div>
 
-      <CheckQuestion
-        class="analysis-question"
-        :mode="check.mode"
-        :topic-id="check.topicId"
-        :label="check.topicLabel"
-      />
+      <CheckQuestion class="analysis-question" :topic-id="check.topicId" :label="check.topicLabel" />
 
       <audio v-if="audioUrl" class="analysis-audio" :src="audioUrl" controls preload="metadata" />
       <a v-if="audioUrl" class="analysis-download" :href="audioUrl" :download="downloadName">{{
