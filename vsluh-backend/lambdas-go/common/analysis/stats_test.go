@@ -140,3 +140,16 @@ func TestStreakSurvivesDayWithoutPractice(t *testing.T) {
 		t.Fatalf("серия = %d, ожидалось 2", got)
 	}
 }
+
+func TestAggregatePointsKeepOnlyLastMonthInOrder(t *testing.T) {
+	old := check("2026-09-01", 10, 100)
+	a := check("2026-10-21", 10, 100)
+	a.Metrics.FillerCount, a.Metrics.RepeatCount, a.Metrics.LongPauses = 2, 1, 1
+	b := check("2026-10-20", 10, 100)
+
+	stats := Aggregate([]domain.Check{a, b, old}, time.Date(2026, 10, 21, 12, 0, 0, 0, time.UTC))
+
+	if len(stats.Points) != 2 || stats.Points[0].At != b.CreatedAt || stats.Points[1].Errors != 4 {
+		t.Fatalf("точки графика собраны неверно: %#v", stats.Points)
+	}
+}

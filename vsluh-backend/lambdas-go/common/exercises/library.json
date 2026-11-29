@@ -1,0 +1,35 @@
+{
+  "problems": [
+    { "id": "fillers", "better": "lower", "detect": 4, "target": 2, "min_words": 30, "min_count": 3 },
+    { "id": "repeats", "better": "lower", "detect": 3, "target": 1.5, "min_words": 30, "min_count": 3 },
+    { "id": "pauses", "better": "lower", "detect": 3, "target": 1.5, "min_words": 30, "min_count": 3 },
+    { "id": "pace_fast", "better": "lower", "detect": 170, "target": 155, "min_words": 30, "min_count": 0 },
+    { "id": "pace_slow", "better": "higher", "detect": 95, "target": 110, "min_words": 30, "min_count": 0 },
+    { "id": "short", "better": "higher", "detect": 35, "target": 45, "min_words": 0, "min_count": 0 }
+  ],
+  "exercises": [
+    { "id": "pause-instead", "problem": "fillers", "level": 0, "online": true, "period_days": 5, "sets_total": 3, "attempt_sec": 30 },
+    { "id": "banned-word", "problem": "fillers", "level": 1, "online": true, "period_days": 7, "sets_total": 3, "attempt_sec": 60 },
+    { "id": "filler-count", "problem": "fillers", "level": 2, "online": false, "period_days": 14, "sets_total": 6, "attempt_sec": 0 },
+
+    { "id": "synonyms", "problem": "repeats", "level": 0, "online": true, "period_days": 5, "sets_total": 3, "attempt_sec": 45 },
+    { "id": "synonym-chain", "problem": "repeats", "level": 1, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 },
+
+    { "id": "answer-frame", "problem": "pauses", "level": 0, "online": true, "period_days": 5, "sets_total": 3, "attempt_sec": 45 },
+    { "id": "associations", "problem": "pauses", "level": 1, "online": true, "period_days": 7, "sets_total": 3, "attempt_sec": 30 },
+    { "id": "object-story", "problem": "pauses", "level": 2, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 },
+
+    { "id": "dictation", "problem": "pace_fast", "level": 0, "online": true, "period_days": 5, "sets_total": 3, "attempt_sec": 45 },
+    { "id": "water-mouth", "problem": "pace_fast", "level": 1, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 },
+    { "id": "slow-twisters", "problem": "pace_fast", "level": 2, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 },
+
+    { "id": "fast-retell", "problem": "pace_slow", "level": 0, "online": true, "period_days": 5, "sets_total": 3, "attempt_sec": 30 },
+    { "id": "timed-reading", "problem": "pace_slow", "level": 1, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 },
+
+    { "id": "minute-nonstop", "problem": "short", "level": 0, "online": true, "period_days": 5, "sets_total": 3, "attempt_sec": 60 },
+    { "id": "prep-formula", "problem": "short", "level": 1, "online": true, "period_days": 7, "sets_total": 3, "attempt_sec": 60 },
+
+    { "id": "articulation", "problem": "", "level": 0, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 },
+    { "id": "breathing", "problem": "", "level": 0, "online": false, "period_days": 7, "sets_total": 5, "attempt_sec": 0 }
+  ]
+}

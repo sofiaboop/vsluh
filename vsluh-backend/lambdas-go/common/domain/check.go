@@ -65,6 +65,14 @@ type Stats struct {
 	StreakDays         int          `json:"streak_days"`
 	TopFillers         []FillerWord `json:"top_fillers"`
 	Daily              []DailyPoint `json:"daily"`
+	// Points — отдельные попытки за последний месяц для графика ошибок.
+	Points []CheckPoint `json:"points"`
+}
+
+// CheckPoint — одна попытка на графике: время (unix-секунды) и число ошибок.
+type CheckPoint struct {
+	At     int64 `json:"at"`
+	Errors int   `json:"errors"`
 }
 
 // DailyPoint — одна точка графика динамики. Дата в UTC, формат YYYY-MM-DD.

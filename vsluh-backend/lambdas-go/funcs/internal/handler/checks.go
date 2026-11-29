@@ -186,6 +186,9 @@ func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events
 		"live":     body.SegmentsSessionID != "",
 	})
 
+	countAttempt(ctx, claims.Email, now)
+	plan := assignTasks(ctx, check)
+
 	check.AudioURL = audioLink(ctx, check.AudioKey)
 	markAdvice(&check)
 	left := balanceOf(spent.User, now)
@@ -194,6 +197,7 @@ func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events
 		"credits":       left.Credits,
 		"daily_left":    left.DailyLeft,
 		"analyses_left": left.AnalysesLeft,
+		"tasks":         plan,
 	})
 }
 

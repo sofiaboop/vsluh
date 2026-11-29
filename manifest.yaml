@@ -302,6 +302,29 @@ Resources:
             Path: /echo
             Method: GET
 
+  # Центр заданий: упражнения, назначенные по разборам. Ключ — почта и id задания.
+  TasksTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-${Environment}-tasks'
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: !Ref DeletionProtectionEnabled
+      AttributeDefinitions:
+        - AttributeName: user_email
+          AttributeType: S
+        - AttributeName: task_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_email
+          KeyType: HASH
+        - AttributeName: task_id
+          KeyType: RANGE
+      Tags:
+        - Key: Product
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+
   FuncsFunction:
     Type: AWS::Serverless::Function
     Metadata:
@@ -320,6 +343,7 @@ Resources:
           DYNAMODB_SEGMENTS_TABLE_NAME: !Ref SegmentsTable
           DYNAMODB_EVENTS_TABLE_NAME: !Ref EventsTable
           DYNAMODB_REVIEWS_TABLE_NAME: !Ref ReviewsTable
+          DYNAMODB_TASKS_TABLE_NAME: !Ref TasksTable
           ANALYTICS_KEY: !Ref AnalyticsKey
           AUDIO_BUCKET_NAME: !Ref AudioBucket
           TELEGRAM_BOT_TOKEN: !Ref TelegramBotToken
@@ -343,6 +367,8 @@ Resources:
             TableName: !Ref EventsTable
         - DynamoDBCrudPolicy:
             TableName: !Ref ReviewsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TasksTable
         - S3CrudPolicy:
             BucketName: !Ref AudioBucket
       Events:
@@ -371,5 +397,7 @@ Outputs:
     Value: !Ref EventsTable
   ReviewsTableName:
     Value: !Ref ReviewsTable
+  TasksTableName:
+    Value: !Ref TasksTable
   AudioBucketName:
     Value: !Ref AudioBucket

@@ -27,6 +27,7 @@ var (
 	segments    *repo.Segments
 	analytics   *repo.Events
 	reviews     *repo.Reviews
+	tasks       *repo.Tasks
 	audioStore  *storage.Audio
 	models      *ai.Client
 	jwtSecret   []byte
@@ -38,6 +39,8 @@ var (
 	eventsTable   string
 	// reviewsTable — публичные отзывы после разбора.
 	reviewsTable string
+	// tasksTable — центр заданий: упражнения, назначенные по разборам.
+	tasksTable string
 	// analyticsKey открывает сводку аналитики. Пусто — сводка отвечает 503.
 	analyticsKey string
 )
@@ -53,6 +56,7 @@ func Init(ctx context.Context) error {
 	segmentsTable = os.Getenv("DYNAMODB_SEGMENTS_TABLE_NAME")
 	eventsTable = os.Getenv("DYNAMODB_EVENTS_TABLE_NAME")
 	reviewsTable = os.Getenv("DYNAMODB_REVIEWS_TABLE_NAME")
+	tasksTable = os.Getenv("DYNAMODB_TASKS_TABLE_NAME")
 	analyticsKey = os.Getenv("ANALYTICS_KEY")
 
 	cfg, err := config.LoadDefaultConfig(ctx)
@@ -65,6 +69,7 @@ func Init(ctx context.Context) error {
 	segments = repo.NewSegments(db, segmentsTable)
 	analytics = repo.NewEvents(db, eventsTable)
 	reviews = repo.NewReviews(db, reviewsTable)
+	tasks = repo.NewTasks(db, tasksTable)
 	audioStore = storage.NewAudio(s3.NewFromConfig(cfg), audioBucket)
 
 	models = ai.New(ai.Config{
@@ -90,6 +95,9 @@ func Init(ctx context.Context) error {
 	}
 	if reviewsTable == "" {
 		log.Print("отзывы отключены: нужен DYNAMODB_REVIEWS_TABLE_NAME")
+	}
+	if tasksTable == "" {
+		log.Print("задания отключены: нужен DYNAMODB_TASKS_TABLE_NAME")
 	}
 	if !models.LLMReady() {
 		log.Print("совет текстовой модели отключён: не задан DASHSCOPE_LLM_MODEL")
@@ -122,4 +130,10 @@ func eventsReady() bool {
 // привязан к разбору, поэтому без таблицы проверок он тоже не работает.
 func reviewsReady() bool {
 	return reviewsTable != "" && checksTable != ""
+}
+
+// tasksReady сообщает, работает ли центр заданий. Задания назначаются
+// по разборам, поэтому без таблицы проверок они тоже не работают.
+func tasksReady() bool {
+	return tasksTable != "" && checksTable != ""
 }

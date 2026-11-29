@@ -13,6 +13,10 @@ const topFillersLimit = 5
 // dailyWindow — глубина графика динамики в днях.
 const dailyWindow = 30
 
+// pointsWindow — за сколько дней отдаём отдельные попытки. График «Месяц»
+// группирует их на фронте по местным суткам, поэтому нужен запас на пояс.
+const pointsWindow = 32 * 24 * time.Hour
+
 // Aggregate собирает статистику кабинета по истории проверок.
 // now передаётся явно: серия дней зависит от сегодняшней даты, а её надо тестировать.
 func Aggregate(checks []domain.Check, now time.Time) domain.Stats {
@@ -20,6 +24,7 @@ func Aggregate(checks []domain.Check, now time.Time) domain.Stats {
 		TotalChecks: len(checks),
 		TopFillers:  []domain.FillerWord{},
 		Daily:       []domain.DailyPoint{},
+		Points:      []domain.CheckPoint{},
 	}
 	if len(checks) == 0 {
 		return stats
@@ -29,8 +34,12 @@ func Aggregate(checks []domain.Check, now time.Time) domain.Stats {
 	byDay := map[string]*domain.DailyPoint{}
 	days := map[string]bool{}
 	paceSum, paceCount := 0, 0
+	since := now.Add(-pointsWindow).Unix()
 
 	for _, c := range checks {
+		if c.CreatedAt >= since {
+			stats.Points = append(stats.Points, domain.CheckPoint{At: c.CreatedAt, Errors: Errors(c.Metrics)})
+		}
 		stats.TotalSpeechSec += c.Metrics.SpeechSec
 		stats.TotalWords += c.Metrics.WordCount
 		stats.TotalFillers += c.Metrics.FillerCount
@@ -89,8 +98,15 @@ func Aggregate(checks []domain.Check, now time.Time) domain.Stats {
 		stats.Daily = stats.Daily[len(stats.Daily)-dailyWindow:]
 	}
 
+	sort.Slice(stats.Points, func(i, j int) bool { return stats.Points[i].At < stats.Points[j].At })
 	stats.StreakDays = streak(days, now)
 	return stats
+}
+
+// Errors — сколько ошибок в ответе: слова-паразиты, повторы и длинные паузы,
+// те же отметки, что видны на записи.
+func Errors(m domain.Metrics) int {
+	return m.FillerCount + m.RepeatCount + m.LongPauses
 }
 
 // streak считает, сколько дней подряд человек практиковался.

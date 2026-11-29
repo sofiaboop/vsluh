@@ -247,3 +247,89 @@ func (r *Users) update(ctx context.Context, email, expr, cond string, values map
 	}
 	return user, true, nil
 }
+
+// CountAttempt прибавляет попытку в счётчики рейтинга. Суточный счётчик
+// начинается заново в новые сутки (UTC) — так же, как лимит разборов.
+func (r *Users) CountAttempt(ctx context.Context, email string, now time.Time) error {
+	today := domain.QuotaDay(now)
+	values := map[string]types.AttributeValue{
+		":today": &types.AttributeValueMemberS{Value: today},
+		":one":   &types.AttributeValueMemberN{Value: "1"},
+	}
+	_, ok, err := r.update(ctx, email,
+		"ADD attempts_total :one, attempts_today :one",
+		"attribute_exists(email) AND attempts_day = :today", values)
+	if err != nil {
+		return fmt.Errorf("count attempt: %w", err)
+	}
+	if ok {
+		return nil
+	}
+	_, _, err = r.update(ctx, email,
+		"SET attempts_day = :today, attempts_today = :one ADD attempts_total :one",
+		"attribute_exists(email) AND (attribute_not_exists(attempts_day) OR attempts_day <> :today)", values)
+	if err != nil {
+		return fmt.Errorf("reset attempts: %w", err)
+	}
+	return nil
+}
+
+// SpendExercise списывает бесплатную онлайн-попытку упражнения из суточного
+// лимита. false — лимит на сегодня исчерпан.
+func (r *Users) SpendExercise(ctx context.Context, email string, limit int, now time.Time) (bool, error) {
+	values := map[string]types.AttributeValue{
+		":today": &types.AttributeValueMemberS{Value: domain.QuotaDay(now)},
+		":one":   &types.AttributeValueMemberN{Value: "1"},
+		":limit": &types.AttributeValueMemberN{Value: strconv.Itoa(limit)},
+	}
+	_, ok, err := r.update(ctx, email,
+		"SET exercise_used = exercise_used + :one",
+		"attribute_exists(email) AND exercise_day = :today AND exercise_used < :limit", values)
+	if err != nil || ok {
+		return ok, err
+	}
+	delete(values, ":limit")
+	_, ok, err = r.update(ctx, email,
+		"SET exercise_day = :today, exercise_used = :one",
+		"attribute_exists(email) AND (attribute_not_exists(exercise_day) OR exercise_day <> :today)", values)
+	return ok, err
+}
+
+// RefundExercise возвращает попытку, если её не удалось разобрать.
+func (r *Users) RefundExercise(ctx context.Context, email string, now time.Time) error {
+	_, _, err := r.update(ctx, email,
+		"SET exercise_used = exercise_used - :one",
+		"attribute_exists(email) AND exercise_day = :today AND exercise_used > :zero",
+		map[string]types.AttributeValue{
+			":today": &types.AttributeValueMemberS{Value: domain.QuotaDay(now)},
+			":one":   &types.AttributeValueMemberN{Value: "1"},
+			":zero":  &types.AttributeValueMemberN{Value: "0"},
+		})
+	return err
+}
+
+// Board читает всех участников для рейтинга: только нужные поля, без хешей
+// паролей и подписок. Пользователей немного — полный скан дешевле индекса.
+func (r *Users) Board(ctx context.Context) ([]domain.BoardUser, error) {
+	input := &dynamodb.ScanInput{
+		TableName:                aws.String(r.table),
+		ProjectionExpression:     aws.String("email, #name, created_at, attempts_total, attempts_day, attempts_today"),
+		ExpressionAttributeNames: map[string]string{"#name": "name"},
+	}
+	var out []domain.BoardUser
+	for {
+		page, err := r.db.Scan(ctx, input)
+		if err != nil {
+			return nil, fmt.Errorf("scan users: %w", err)
+		}
+		var items []domain.BoardUser
+		if err := attributevalue.UnmarshalListOfMaps(page.Items, &items); err != nil {
+			return nil, fmt.Errorf("unmarshal board: %w", err)
+		}
+		out = append(out, items...)
+		if len(page.LastEvaluatedKey) == 0 {
+			return out, nil
+		}
+		input.ExclusiveStartKey = page.LastEvaluatedKey
+	}
+}

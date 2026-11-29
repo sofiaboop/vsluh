@@ -48,6 +48,14 @@ type User struct {
 	// QuotaDay и QuotaUsed — суточный лимит: за какие сутки (UTC) и сколько списано.
 	QuotaDay  string `json:"-" dynamodbav:"quota_day,omitempty"`
 	QuotaUsed int    `json:"-" dynamodbav:"quota_used,omitempty"`
+	// Счётчики рейтинга: попытки за всё время и за сутки AttemptsDay (UTC).
+	// Попытка — разбор ответа или сданное онлайн-упражнение.
+	AttemptsTotal int    `json:"-" dynamodbav:"attempts_total,omitempty"`
+	AttemptsDay   string `json:"-" dynamodbav:"attempts_day,omitempty"`
+	AttemptsToday int    `json:"-" dynamodbav:"attempts_today,omitempty"`
+	// ExerciseDay и ExerciseUsed — суточный лимит бесплатных онлайн-упражнений.
+	ExerciseDay  string `json:"-" dynamodbav:"exercise_day,omitempty"`
+	ExerciseUsed int    `json:"-" dynamodbav:"exercise_used,omitempty"`
 }
 
 // NormalizeEmail приводит адрес к ключу таблицы: регистр и пробелы не различаем.

@@ -89,6 +89,24 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 	case req.HTTPMethod == http.MethodGet && path == "/v1/stats":
 		return handler.GetStats(ctx, req)
 
+	case req.HTTPMethod == http.MethodGet && path == "/v1/tasks":
+		return handler.ListTasks(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && path == "/v1/tasks":
+		return handler.CreateTask(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && subresource(path, "/v1/tasks/", "/set") != "":
+		return handler.TaskSet(ctx, req, subresource(path, "/v1/tasks/", "/set"))
+
+	case req.HTTPMethod == http.MethodPost && subresource(path, "/v1/tasks/", "/close") != "":
+		return handler.CloseTask(ctx, req, subresource(path, "/v1/tasks/", "/close"))
+
+	case req.HTTPMethod == http.MethodPost && subresource(path, "/v1/exercises/", "/attempts") != "":
+		return handler.ExerciseAttempt(ctx, req, subresource(path, "/v1/exercises/", "/attempts"))
+
+	case req.HTTPMethod == http.MethodGet && path == "/v1/leaderboard":
+		return handler.Leaderboard(ctx, req)
+
 	case req.HTTPMethod == http.MethodPost && path == "/v1/sessions":
 		return handler.CreateSession(ctx, req)
 
@@ -103,11 +121,16 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 
 // adviceCheckID достаёт id из пути /v1/checks/{id}/advice; пусто — путь не тот.
 func adviceCheckID(path string) string {
-	rest, ok := strings.CutPrefix(path, "/v1/checks/")
+	return subresource(path, "/v1/checks/", "/advice")
+}
+
+// subresource достаёт id из пути вида prefix{id}suffix; пусто — путь не тот.
+func subresource(path, prefix, suffix string) string {
+	rest, ok := strings.CutPrefix(path, prefix)
 	if !ok {
 		return ""
 	}
-	id, ok := strings.CutSuffix(rest, "/advice")
+	id, ok := strings.CutSuffix(rest, suffix)
 	if !ok || id == "" || strings.Contains(id, "/") {
 		return ""
 	}
