@@ -265,7 +265,10 @@
       "nameRequired": "Indiquez votre prénom",
       "nameInvalid": "Le prénom est trop long",
       "save": "Échec de l’enregistrement. Réessayez"
-    }
+    },
+    "exercisesNote": "Exercices en ligne — {limit} séries gratuites par jour, encore {left} aujourd’hui",
+    "board": "Classement",
+    "boardShow": "M’afficher dans le classement"
   },
   "plans": {
     "metaTitle": "Abonnement — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Réessayer",
       "micError": "Pas d’accès au micro. Autorise-le dans les réglages du navigateur et réessaie.",
       "noSpeech": "On n’a pas entendu de parole : il faut au moins 15 mots. Parle plus fort et un peu plus longtemps.",
-      "limit": "Plus de séries en ligne pour aujourd’hui — 20 par jour. Reviens demain.",
-      "failed": "Impossible d’évaluer l’enregistrement. Réessaie."
+      "limit": "Plus de séries en ligne pour aujourd’hui — {n} par jour. Reviens demain.",
+      "failed": "Impossible d’évaluer l’enregistrement. Réessaie.",
+      "left": "Encore {left} sur {limit} aujourd’hui."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Impossible de charger le classement. Essaie de rafraîchir la page.",
     "empty": "Personne ne s’est encore entraîné aujourd’hui. Sois le premier !",
     "you": "{name} — c’est toi",
-    "anonymous": "Participant"
+    "anonymous": "Participant",
+    "hidden": "Tu es masqué du classement — modifier dans le profil"
   },
   "topics": {
     "metaTitle": "Thèmes et questions pour s’entraîner à l’oral {'|'} VSLUH",

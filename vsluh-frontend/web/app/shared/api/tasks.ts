@@ -207,12 +207,19 @@ export async function submitAttempt(input: {
   language: string
   durationSec: number
   taskId?: string
-}): Promise<{ result: AttemptResult; metrics: CheckMetrics; transcript: string; task: Task | null }> {
+}): Promise<{
+  result: AttemptResult
+  metrics: CheckMetrics
+  transcript: string
+  task: Task | null
+  exercisesLeft: number | null
+}> {
   const p = await apiFetch<{
     result: Omit<AttemptResult, 'hasBaseline' | 'changePct'> & { has_baseline: boolean; change_pct: number }
     metrics: MetricsPayload
     transcript: string
     task: TaskPayload | null
+    exercises_left?: number
   }>(`/v1/exercises/${encodeURIComponent(input.exerciseId)}/attempts`, {
     method: 'POST',
     body: JSON.stringify({
@@ -236,6 +243,7 @@ export async function submitAttempt(input: {
     metrics: toMetrics(p.metrics),
     transcript: p.transcript,
     task: p.task ? toTask(p.task) : null,
+    exercisesLeft: p.exercises_left ?? null,
   }
 }
 
@@ -253,9 +261,11 @@ export interface Board {
   top: BoardRow[]
   around: BoardRow[]
   me: BoardRow | null
+  /** Зритель скрыл себя из рейтинга в профиле. */
+  hidden: boolean
 }
 
 export async function fetchLeaderboard(period: 'all' | 'today'): Promise<Board> {
   const p = await apiFetch<{ board: Board }>(`/v1/leaderboard?period=${period}`)
-  return { ...p.board, top: p.board.top ?? [], around: p.board.around ?? [] }
+  return { ...p.board, top: p.board.top ?? [], around: p.board.around ?? [], hidden: p.board.hidden ?? false }
 }

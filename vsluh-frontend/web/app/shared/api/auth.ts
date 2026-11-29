@@ -24,6 +24,11 @@ export interface AuthUser {
   /** Всего доступно прямо сейчас: остаток нормы плюс бонусные. */
   analysesLeft: number
   plan: ActivePlan | null
+  /** Онлайн-подходы упражнений: дневная норма и остаток на сегодня. */
+  exerciseLimit: number
+  exercisesLeft: number
+  /** Участник скрыл себя из публичного рейтинга. */
+  boardHidden: boolean
 }
 
 export interface AuthSession {
@@ -48,6 +53,9 @@ export interface UserPayload {
   daily_left?: number
   analyses_left?: number
   plan?: PlanPayload | null
+  exercise_limit?: number
+  exercises_left?: number
+  board_hidden?: boolean
 }
 
 interface SessionPayload {
@@ -74,6 +82,9 @@ export function toUser(payload: UserPayload): AuthUser {
           paymentMethod: payload.plan.payment_method,
         }
       : null,
+    exerciseLimit: payload.exercise_limit ?? 10,
+    exercisesLeft: payload.exercises_left ?? payload.exercise_limit ?? 10,
+    boardHidden: payload.board_hidden ?? false,
   }
 }
 
@@ -124,10 +135,10 @@ export async function sendSupport(input: {
   await apiFetch<void>('/v1/support', { method: 'POST', body: JSON.stringify(input) })
 }
 
-export async function updateProfile(input: { name: string }): Promise<AuthUser> {
+export async function updateProfile(input: { name?: string; boardHidden?: boolean }): Promise<AuthUser> {
   const payload = await apiFetch<{ user: UserPayload }>('/v1/auth/me', {
     method: 'PUT',
-    body: JSON.stringify({ name: input.name }),
+    body: JSON.stringify({ name: input.name, board_hidden: input.boardHidden }),
   })
   return toUser(payload.user)
 }

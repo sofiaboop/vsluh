@@ -265,7 +265,10 @@
       "nameRequired": "Adını yaz",
       "nameInvalid": "Ad çok uzun",
       "save": "Kaydedilemedi. Tekrar dene"
-    }
+    },
+    "exercisesNote": "Çevrimiçi egzersizler — günde {limit} set ücretsiz, bugün {left} kaldı",
+    "board": "Sıralama",
+    "boardShow": "Beni sıralamada göster"
   },
   "plans": {
     "metaTitle": "Abonelik — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Tekrar dene",
       "micError": "Mikrofona erişim yok. Tarayıcı ayarlarından izin verip tekrar dene.",
       "noSpeech": "Konuşma duyamadık: en az 15 kelime gerekli. Daha yüksek sesle ve biraz daha uzun konuş.",
-      "limit": "Bugünlük çevrimiçi setler bitti — günde 20. Yarın tekrar gel.",
-      "failed": "Kayıt puanlanamadı. Tekrar dene."
+      "limit": "Bugünlük çevrimiçi setler bitti — günde {n}. Yarın tekrar gel.",
+      "failed": "Kayıt puanlanamadı. Tekrar dene.",
+      "left": "Bugün {limit} setten {left} kaldı."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Sıralama yüklenemedi. Sayfayı yenilemeyi dene.",
     "empty": "Bugün henüz kimse pratik yapmadı. İlk sen ol!",
     "you": "{name} — bu sensin",
-    "anonymous": "Katılımcı"
+    "anonymous": "Katılımcı",
+    "hidden": "Sıralamada gizlisin — profilden değiştir"
   },
   "topics": {
     "metaTitle": "Konuşma pratiği için konular ve sorular {'|'} VSLUH",

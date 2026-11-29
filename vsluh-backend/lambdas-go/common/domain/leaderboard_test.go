@@ -63,3 +63,17 @@ func TestShortNameHidesEmails(t *testing.T) {
 		t.Fatalf("ShortName = %q", got)
 	}
 }
+
+func TestBuildBoardSkipsHiddenEvenForViewer(t *testing.T) {
+	users := []BoardUser{
+		{Email: "a", Name: "Аня", AttemptsTotal: 5},
+		{Email: "b", Name: "Боря", AttemptsTotal: 9, Hidden: true},
+	}
+	board := BuildBoard(users, BoardAll, "", "b")
+	if board.Total != 1 || board.Top[0].Name != "Аня" || board.Me != nil || !board.Hidden {
+		t.Fatalf("скрытый участник попал в рейтинг: %+v", board)
+	}
+	if BuildBoard(users, BoardAll, "", "a").Hidden {
+		t.Fatal("hidden должен относиться только к зрителю")
+	}
+}

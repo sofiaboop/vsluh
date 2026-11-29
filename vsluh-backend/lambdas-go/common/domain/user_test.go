@@ -139,3 +139,14 @@ func TestValidateProfileName(t *testing.T) {
 		t.Fatalf("61 символ: %v", err)
 	}
 }
+
+func TestExercisesLeftResetsDaily(t *testing.T) {
+	now := time.Date(2026, 11, 29, 12, 0, 0, 0, time.UTC)
+	u := User{ExerciseDay: QuotaDay(now), ExerciseUsed: 7}
+	if got := u.ExercisesLeft(now); got != ExerciseDailyLimit-7 {
+		t.Fatalf("сегодня: %d", got)
+	}
+	if got := u.ExercisesLeft(now.Add(24 * time.Hour)); got != ExerciseDailyLimit {
+		t.Fatalf("завтра: %d", got)
+	}
+}

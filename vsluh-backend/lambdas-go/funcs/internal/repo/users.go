@@ -212,6 +212,16 @@ func (r *Users) SetName(ctx context.Context, email, name string) (domain.User, b
 	return updated, ok, nil
 }
 
+// SetBoardHidden прячет участника из публичного рейтинга или возвращает обратно.
+func (r *Users) SetBoardHidden(ctx context.Context, email string, hidden bool) (domain.User, bool, error) {
+	updated, ok, err := r.update(ctx, email, "SET board_hidden = :hidden", "attribute_exists(email)",
+		map[string]types.AttributeValue{":hidden": &types.AttributeValueMemberBOOL{Value: hidden}})
+	if err != nil {
+		return domain.User{}, false, fmt.Errorf("set board hidden: %w", err)
+	}
+	return updated, ok, nil
+}
+
 // update выполняет условную запись и возвращает запись целиком после неё.
 // ok=false — условие не выполнилось, это не ошибка.
 func (r *Users) update(ctx context.Context, email, expr, cond string, values map[string]types.AttributeValue) (domain.User, bool, error) {
@@ -313,7 +323,7 @@ func (r *Users) RefundExercise(ctx context.Context, email string, now time.Time)
 func (r *Users) Board(ctx context.Context) ([]domain.BoardUser, error) {
 	input := &dynamodb.ScanInput{
 		TableName:                aws.String(r.table),
-		ProjectionExpression:     aws.String("email, #name, created_at, attempts_total, attempts_day, attempts_today"),
+		ProjectionExpression:     aws.String("email, #name, created_at, attempts_total, attempts_day, attempts_today, board_hidden"),
 		ExpressionAttributeNames: map[string]string{"#name": "name"},
 	}
 	var out []domain.BoardUser

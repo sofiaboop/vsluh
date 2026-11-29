@@ -24,6 +24,7 @@ type BoardUser struct {
 	AttemptsTotal int    `dynamodbav:"attempts_total"`
 	AttemptsDay   string `dynamodbav:"attempts_day"`
 	AttemptsToday int    `dynamodbav:"attempts_today"`
+	Hidden        bool   `dynamodbav:"board_hidden"`
 }
 
 // BoardRow — строка рейтинга наружу. Почты в ней нет: рейтинг публичный.
@@ -43,6 +44,8 @@ type Board struct {
 	// Around — соседи пользователя (±1), если он не в лидерах.
 	Around []BoardRow `json:"around"`
 	Me     *BoardRow  `json:"me"`
+	// Hidden — зритель скрыл себя из рейтинга: его места нет ни у кого, и у него тоже.
+	Hidden bool `json:"hidden"`
 }
 
 // Attempts — попытки участника за период; вчерашний суточный счётчик — ноль.
@@ -59,10 +62,15 @@ func (u BoardUser) Attempts(period, today string) int {
 // BuildBoard ранжирует участников. При равенстве выше тот, кто раньше пришёл:
 // порядок стабилен и не прыгает между запросами. me — почта зрителя или пусто.
 // В рейтинге только те, у кого за период есть попытки; зритель без попыток
-// стоит последним, чтобы видел, откуда начинает.
+// стоит последним, чтобы видел, откуда начинает. Скрытые участники не ранжируются.
 func BuildBoard(users []BoardUser, period, today, me string) Board {
 	ranked := make([]BoardUser, 0, len(users))
+	hidden := false
 	for _, u := range users {
+		if u.Hidden {
+			hidden = hidden || (me != "" && u.Email == me)
+			continue
+		}
 		if u.Attempts(period, today) > 0 || (me != "" && u.Email == me) {
 			ranked = append(ranked, u)
 		}
@@ -89,7 +97,7 @@ func BuildBoard(users []BoardUser, period, today, me string) Board {
 		}
 	}
 
-	board := Board{Period: period, Total: len(ranked), Top: []BoardRow{}, Around: []BoardRow{}}
+	board := Board{Period: period, Total: len(ranked), Top: []BoardRow{}, Around: []BoardRow{}, Hidden: hidden}
 	for i := 0; i < len(ranked) && i < BoardTop; i++ {
 		board.Top = append(board.Top, row(i))
 	}

@@ -23,10 +23,6 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 )
 
-// exerciseDailyLimit — бесплатных онлайн-попыток упражнений в сутки. Распознавание
-// стоит денег, поэтому совсем без предела нельзя, но домашку он не ограничивает.
-const exerciseDailyLimit = 20
-
 // exerciseMinWords — меньше этого попытку не засчитываем: мерить не на чем.
 const exerciseMinWords = 15
 
@@ -295,7 +291,7 @@ func ExerciseAttempt(ctx context.Context, req events.APIGatewayProxyRequest, exe
 	}
 
 	now := time.Now()
-	allowed, err := users.SpendExercise(ctx, claims.Email, exerciseDailyLimit, now)
+	allowed, err := users.SpendExercise(ctx, claims.Email, domain.ExerciseDailyLimit, now)
 	if err != nil {
 		log.Printf("spend exercise: %v", err)
 		return respondError(http.StatusInternalServerError, "internal server error")
@@ -372,10 +368,11 @@ func ExerciseAttempt(ctx context.Context, req events.APIGatewayProxyRequest, exe
 	})
 
 	return respondJSON(http.StatusOK, map[string]any{
-		"result":     result,
-		"metrics":    metrics,
-		"transcript": transcript.Text,
-		"task":       task,
+		"result":         result,
+		"metrics":        metrics,
+		"transcript":     transcript.Text,
+		"task":           task,
+		"exercises_left": user.ExercisesLeft(now),
 	})
 }
 
@@ -443,6 +440,7 @@ func withFresh(list []domain.BoardUser, user domain.User) []domain.BoardUser {
 		AttemptsTotal: user.AttemptsTotal,
 		AttemptsDay:   user.AttemptsDay,
 		AttemptsToday: user.AttemptsToday,
+		Hidden:        user.BoardHidden,
 	}
 	out := make([]domain.BoardUser, 0, len(list)+1)
 	replaced := false

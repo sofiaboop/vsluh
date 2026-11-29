@@ -138,11 +138,13 @@ func Me(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatew
 	return respondJSON(http.StatusOK, map[string]any{"user": user.Profile(time.Now())})
 }
 
+// profileUpdate — правка профиля: любое поле можно прислать отдельно.
 type profileUpdate struct {
-	Name string `json:"name"`
+	Name        *string `json:"name"`
+	BoardHidden *bool   `json:"board_hidden"`
 }
 
-// UpdateMe меняет имя владельца токена. Почта — ключ записи, её не правим.
+// UpdateMe меняет имя и видимость в рейтинге. Почта — ключ записи, её не правим.
 func UpdateMe(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 	if !authReady() {
 		return respondError(http.StatusServiceUnavailable, "auth is not configured")
@@ -157,12 +159,28 @@ func UpdateMe(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 	if err := json.Unmarshal([]byte(req.Body), &body); err != nil {
 		return respondError(http.StatusBadRequest, "invalid json body")
 	}
-	name := domain.NormalizeName(body.Name)
-	if err := domain.ValidateProfileName(name); err != nil {
-		return respondError(http.StatusUnprocessableEntity, err.Error())
+	if body.Name == nil && body.BoardHidden == nil {
+		return respondError(http.StatusUnprocessableEntity, "nothing to update")
+	}
+	name := ""
+	if body.Name != nil {
+		name = domain.NormalizeName(*body.Name)
+		if err := domain.ValidateProfileName(name); err != nil {
+			return respondError(http.StatusUnprocessableEntity, err.Error())
+		}
 	}
 
-	user, found, err := users.SetName(ctx, claims.Email, name)
+	var (
+		user  domain.User
+		found bool
+		err   error
+	)
+	if body.Name != nil {
+		user, found, err = users.SetName(ctx, claims.Email, name)
+	}
+	if err == nil && body.BoardHidden != nil && (body.Name == nil || found) {
+		user, found, err = users.SetBoardHidden(ctx, claims.Email, *body.BoardHidden)
+	}
 	if err != nil {
 		log.Printf("update profile: %v", err)
 		return respondError(http.StatusInternalServerError, "internal server error")
@@ -171,7 +189,12 @@ func UpdateMe(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 		return respondError(http.StatusUnauthorized, "invalid or expired token")
 	}
 
-	trackServer(ctx, req, "profile_update", user, nil)
+	if body.BoardHidden != nil {
+		trackServer(ctx, req, "board_visibility", user, map[string]any{"hidden": *body.BoardHidden})
+	}
+	if body.Name != nil {
+		trackServer(ctx, req, "profile_update", user, nil)
+	}
 	return respondJSON(http.StatusOK, map[string]any{"user": user.Profile(time.Now())})
 }
 

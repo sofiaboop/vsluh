@@ -265,7 +265,10 @@
       "nameRequired": "Dicci come ti chiami",
       "nameInvalid": "Il nome è troppo lungo",
       "save": "Salvataggio non riuscito. Riprova"
-    }
+    },
+    "exercisesNote": "Esercizi online — {limit} serie gratis al giorno, oggi ne restano {left}",
+    "board": "Classifica",
+    "boardShow": "Mostrami in classifica"
   },
   "plans": {
     "metaTitle": "Abbonamento — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Riprova",
       "micError": "Nessun accesso al microfono. Consentilo nelle impostazioni del browser e riprova.",
       "noSpeech": "Non abbiamo sentito la tua voce: servono almeno 15 parole. Parla più forte e un po’ più a lungo.",
-      "limit": "Le serie online di oggi sono finite: 20 al giorno. Torna domani.",
-      "failed": "Impossibile valutare la registrazione. Riprova."
+      "limit": "Le serie online di oggi sono finite: {n} al giorno. Torna domani.",
+      "failed": "Impossibile valutare la registrazione. Riprova.",
+      "left": "Oggi ne restano {left} su {limit}."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Impossibile caricare la classifica. Prova ad aggiornare la pagina.",
     "empty": "Oggi non si è ancora allenato nessuno. Sii il primo!",
     "you": "{name} — sei tu",
-    "anonymous": "Partecipante"
+    "anonymous": "Partecipante",
+    "hidden": "Sei nascosto dalla classifica — cambia nel profilo"
   },
   "topics": {
     "metaTitle": "Temi e domande per allenare il parlato {'|'} VSLUH",

@@ -96,6 +96,7 @@ func TestUpdateMeValidation(t *testing.T) {
 	for body, want := range map[string]string{
 		`{"name":"   "}`: "name is required",
 		`{"name":"` + strings.Repeat("я", 61) + `"}`: "name is too long",
+		`{}`: "nothing to update",
 	} {
 		resp, _ := UpdateMe(context.Background(), events.APIGatewayProxyRequest{Headers: headers, Body: body})
 		if resp.StatusCode != http.StatusUnprocessableEntity || !strings.Contains(resp.Body, want) {

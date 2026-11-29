@@ -265,7 +265,10 @@
       "nameRequired": "Wie heißt du?",
       "nameInvalid": "Der Name ist zu lang",
       "save": "Speichern fehlgeschlagen. Versuch es noch einmal"
-    }
+    },
+    "exercisesNote": "Online-Übungen — {limit} Durchgänge pro Tag gratis, heute noch {left}",
+    "board": "Rangliste",
+    "boardShow": "Mich in der Rangliste zeigen"
   },
   "plans": {
     "metaTitle": "Abo — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Noch einmal versuchen",
       "micError": "Kein Zugriff aufs Mikrofon. Erlaube ihn in den Browsereinstellungen und versuch es erneut.",
       "noSpeech": "Wir haben keine Sprache gehört: Es braucht mindestens 15 Wörter. Sprich lauter und etwas länger.",
-      "limit": "Für heute sind die Online-Durchgänge aufgebraucht – 20 pro Tag. Komm morgen wieder.",
-      "failed": "Die Aufnahme konnte nicht bewertet werden. Versuch es noch einmal."
+      "limit": "Für heute sind die Online-Durchgänge aufgebraucht – {n} pro Tag. Komm morgen wieder.",
+      "failed": "Die Aufnahme konnte nicht bewertet werden. Versuch es noch einmal.",
+      "left": "Heute noch {left} von {limit}."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Rangliste konnte nicht geladen werden. Lade die Seite neu.",
     "empty": "Heute hat noch niemand geübt. Sei der Erste!",
     "you": "{name} – das bist du",
-    "anonymous": "Teilnehmer"
+    "anonymous": "Teilnehmer",
+    "hidden": "Du bist in der Rangliste ausgeblendet — im Profil ändern"
   },
   "topics": {
     "metaTitle": "Themen und Fragen zum Sprechtraining {'|'} VSLUH",

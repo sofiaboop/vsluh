@@ -265,7 +265,10 @@
       "nameRequired": "Tell us your name",
       "nameInvalid": "The name is too long",
       "save": "Could not save. Please try again"
-    }
+    },
+    "exercisesNote": "Online exercises — {limit} free sets a day, {left} left today",
+    "board": "Rating",
+    "boardShow": "Show me in the rating"
   },
   "plans": {
     "metaTitle": "Subscription — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Try again",
       "micError": "No microphone access. Allow it in your browser settings and try again.",
       "noSpeech": "We couldn't hear any speech: at least 15 words are needed. Speak louder and a bit longer.",
-      "limit": "You've used all online sets for today — 20 per day. Come back tomorrow.",
-      "failed": "Couldn't score the recording. Please try again."
+      "limit": "You've used all online sets for today — {n} per day. Come back tomorrow.",
+      "failed": "Couldn't score the recording. Please try again.",
+      "left": "{left} of {limit} left today."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Couldn't load the rating. Try refreshing the page.",
     "empty": "Nobody has practised yet today. Be the first!",
     "you": "{name} — that's you",
-    "anonymous": "Member"
+    "anonymous": "Member",
+    "hidden": "You're hidden from the rating — change in profile"
   },
   "topics": {
     "metaTitle": "Topics and questions for speaking practice {'|'} VSLUH",

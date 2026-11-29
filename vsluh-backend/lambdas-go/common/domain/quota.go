@@ -134,19 +134,38 @@ type Profile struct {
 	DailyLeft    int       `json:"daily_left"`
 	AnalysesLeft int       `json:"analyses_left"`
 	Plan         *PlanView `json:"plan"`
+	// ExerciseLimit и ExercisesLeft — онлайн-подходы упражнений на сегодня.
+	ExerciseLimit int  `json:"exercise_limit"`
+	ExercisesLeft int  `json:"exercises_left"`
+	BoardHidden   bool `json:"board_hidden"`
+}
+
+// ExerciseDailyLimit — бесплатных онлайн-подходов упражнений в сутки (UTC).
+// Распознавание платное, а без лимита упражнение превращается в бесплатный разбор.
+const ExerciseDailyLimit = 10
+
+// ExercisesLeft — сколько онлайн-подходов осталось на сегодня.
+func (u User) ExercisesLeft(now time.Time) int {
+	if u.ExerciseDay != QuotaDay(now) {
+		return ExerciseDailyLimit
+	}
+	return max(ExerciseDailyLimit-u.ExerciseUsed, 0)
 }
 
 // Profile собирает ответ API для пользователя.
 func (u User) Profile(now time.Time) Profile {
 	p := Profile{
-		ID:           u.ID,
-		Email:        u.Email,
-		Name:         u.Name,
-		CreatedAt:    u.CreatedAt,
-		Credits:      u.Credits,
-		DailyLimit:   u.DailyLimit(now),
-		DailyLeft:    u.DailyLeft(now),
-		AnalysesLeft: u.AnalysesLeft(now),
+		ID:            u.ID,
+		Email:         u.Email,
+		Name:          u.Name,
+		CreatedAt:     u.CreatedAt,
+		Credits:       u.Credits,
+		DailyLimit:    u.DailyLimit(now),
+		DailyLeft:     u.DailyLeft(now),
+		AnalysesLeft:  u.AnalysesLeft(now),
+		ExerciseLimit: ExerciseDailyLimit,
+		ExercisesLeft: u.ExercisesLeft(now),
+		BoardHidden:   u.BoardHidden,
 	}
 	if plan, ok := u.ActivePlan(now); ok {
 		p.Plan = &PlanView{

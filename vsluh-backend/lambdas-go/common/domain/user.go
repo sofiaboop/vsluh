@@ -56,6 +56,8 @@ type User struct {
 	// ExerciseDay и ExerciseUsed — суточный лимит бесплатных онлайн-упражнений.
 	ExerciseDay  string `json:"-" dynamodbav:"exercise_day,omitempty"`
 	ExerciseUsed int    `json:"-" dynamodbav:"exercise_used,omitempty"`
+	// BoardHidden — участник попросил не показывать его в публичном рейтинге.
+	BoardHidden bool `json:"-" dynamodbav:"board_hidden,omitempty"`
 }
 
 // NormalizeEmail приводит адрес к ключу таблицы: регистр и пробелы не различаем.

@@ -5,8 +5,18 @@ import { track } from '~/shared/lib/analytics'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const { user, plan, analysesLeft, isAuthenticated, sessionRestoring, openAuth, openBuy, logout, setUser, refreshUser } =
-  useAuth()
+const {
+  user,
+  plan,
+  analysesLeft,
+  isAuthenticated,
+  sessionRestoring,
+  openAuth,
+  openBuy,
+  logout,
+  setUser,
+  refreshUser,
+} = useAuth()
 const features = useFeatures()
 
 useSeoMeta({ title: () => t('profile.metaTitle'), robots: 'noindex, follow' })
@@ -24,7 +34,11 @@ const bars = computed(() => {
 })
 
 const untilText = computed(() =>
-  plan.value ? new Intl.DateTimeFormat(locale.value, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(plan.value.until) : '',
+  plan.value
+    ? new Intl.DateTimeFormat(locale.value, { day: '2-digit', month: '2-digit', year: 'numeric' }).format(
+        plan.value.until,
+      )
+    : '',
 )
 
 let opened = false
@@ -63,9 +77,32 @@ async function saveEdit() {
     editing.value = false
     track('profile_edit_save')
   } catch (error) {
-    editError.value = t(error instanceof ApiError && error.status === 422 ? 'profile.errors.nameInvalid' : 'profile.errors.save')
+    editError.value = t(
+      error instanceof ApiError && error.status === 422
+        ? 'profile.errors.nameInvalid'
+        : 'profile.errors.save',
+    )
   } finally {
     saving.value = false
+  }
+}
+
+const visibilitySaving = ref(false)
+const visibilityError = ref('')
+
+/** Видимость в рейтинге: по умолчанию участник виден, скрыть можно здесь. */
+async function toggleBoard() {
+  if (!user.value || visibilitySaving.value) return
+  const hidden = !user.value.boardHidden
+  visibilitySaving.value = true
+  visibilityError.value = ''
+  try {
+    setUser(await updateProfile({ boardHidden: hidden }))
+    track('profile_board_visibility', { hidden })
+  } catch {
+    visibilityError.value = t('profile.errors.save')
+  } finally {
+    visibilitySaving.value = false
   }
 }
 
@@ -111,8 +148,16 @@ async function signOut() {
             </div>
             <p class="profile-note">
               <span aria-hidden="true" class="profile-note-icon">＋</span>
-              <span v-if="plan">{{ t('profile.notePlan', { count: plan.dailyChecks, date: untilText }) }}</span>
+              <span v-if="plan">{{
+                t('profile.notePlan', { count: plan.dailyChecks, date: untilText })
+              }}</span>
               <span v-else>{{ t('profile.noteFree', user.dailyLimit) }}</span>
+            </p>
+            <p class="profile-note">
+              <span aria-hidden="true" class="profile-note-icon">↻</span>
+              <span>{{
+                t('profile.exercisesNote', { limit: user.exerciseLimit, left: user.exercisesLeft })
+              }}</span>
             </p>
             <button v-if="plan" class="profile-manage" type="button" @click="manage">
               {{ t('profile.manage') }}
@@ -144,6 +189,22 @@ async function signOut() {
               <small>{{ t('auth.email') }}</small>
               <p>{{ user.email }}</p>
             </div>
+            <div class="profile-field profile-field--toggle">
+              <div>
+                <small id="profile-board-label">{{ t('profile.board') }}</small>
+                <p>{{ t('profile.boardShow') }}</p>
+              </div>
+              <button
+                :aria-checked="!user.boardHidden"
+                :disabled="visibilitySaving"
+                aria-labelledby="profile-board-label"
+                class="profile-switch"
+                role="switch"
+                type="button"
+                @click="toggleBoard"
+              />
+            </div>
+            <p v-if="visibilityError" class="profile-error" role="alert">{{ visibilityError }}</p>
             <div v-if="editing" class="profile-edit-actions">
               <button :disabled="saving" class="profile-edit" type="button" @click="saveEdit">
                 {{ saving ? t('auth.submitting') : t('profile.save') }}

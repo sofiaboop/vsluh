@@ -10,7 +10,7 @@ const props = defineProps<{ exerciseId: string; taskId?: string }>()
 const emit = defineEmits<{ close: []; done: [task: Task | null] }>()
 
 const { t, locale } = useI18n()
-const { isAuthenticated, openAuth } = useAuth()
+const { user, isAuthenticated, openAuth, setUser } = useAuth()
 const recorder = useRecorder()
 
 type Phase = 'intro' | 'recording' | 'sending' | 'result' | 'error'
@@ -49,6 +49,8 @@ async function begin() {
     openAuth('register')
     return
   }
+  // Норма на сегодня кончилась — не просим микрофон и не пишем зря; бэк ответит 429 так же.
+  if (user.value?.exercisesLeft === 0) return fail('exercises.runner.limit')
   errorKey.value = ''
   if (!(await recorder.prepare())) return fail('exercises.runner.micError')
   recorder.start({ language: locale.value, segments: false })
@@ -81,6 +83,9 @@ async function finish() {
     })
     result.value = response.result
     task.value = response.task
+    if (user.value && response.exercisesLeft !== null) {
+      setUser({ ...user.value, exercisesLeft: response.exercisesLeft })
+    }
     phase.value = 'result'
     track('exercise_attempt_done', {
       exercise: props.exerciseId,
@@ -98,6 +103,7 @@ async function finish() {
           ? 'exercises.runner.limit'
           : 'exercises.runner.failed',
     )
+    if (status === 429 && user.value) setUser({ ...user.value, exercisesLeft: 0 })
   }
 }
 
@@ -146,7 +152,12 @@ onBeforeUnmount(clearTimer)
           <ol class="exercise-steps exercise-steps--compact">
             <li v-for="(step, i) in exercise.steps" :key="i">{{ step }}</li>
           </ol>
-          <p class="exercise-dialog-note">{{ t('exercises.runner.note', { seconds }) }}</p>
+          <p class="exercise-dialog-note">
+            {{ t('exercises.runner.note', { seconds }) }}
+            <template v-if="user">
+              {{ t('exercises.runner.left', { left: user.exercisesLeft, limit: user.exerciseLimit }) }}
+            </template>
+          </p>
           <button class="account-primary exercise-dialog-action" type="button" @click="begin">
             {{ isAuthenticated ? t('exercises.runner.start') : t('exercises.runner.loginToStart') }}
           </button>
@@ -223,7 +234,9 @@ onBeforeUnmount(clearTimer)
         </template>
 
         <template v-else-if="phase === 'error'">
-          <p class="exercise-dialog-error" role="alert">{{ t(errorKey) }}</p>
+          <p class="exercise-dialog-error" role="alert">
+            {{ t(errorKey, { n: user?.exerciseLimit ?? 10 }) }}
+          </p>
           <div class="exercise-dialog-buttons">
             <button class="account-secondary" type="button" @click="close">
               {{ t('exercises.runner.back') }}

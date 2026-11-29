@@ -265,7 +265,10 @@
       "nameRequired": "Diga seu nome",
       "nameInvalid": "O nome é longo demais",
       "save": "Não foi possível salvar. Tente de novo"
-    }
+    },
+    "exercisesNote": "Exercícios online — {limit} séries grátis por dia, restam {left} hoje",
+    "board": "Ranking",
+    "boardShow": "Mostrar-me no ranking"
   },
   "plans": {
     "metaTitle": "Assinatura — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Tentar de novo",
       "micError": "Sem acesso ao microfone. Permita nas configurações do navegador e tente de novo.",
       "noSpeech": "Não ouvimos sua fala: são necessárias pelo menos 15 palavras. Fale mais alto e um pouco mais.",
-      "limit": "As séries online de hoje acabaram — 20 por dia. Volte amanhã.",
-      "failed": "Não foi possível avaliar a gravação. Tente de novo."
+      "limit": "As séries online de hoje acabaram — {n} por dia. Volte amanhã.",
+      "failed": "Não foi possível avaliar a gravação. Tente de novo.",
+      "left": "Restam {left} de {limit} hoje."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Não foi possível carregar o ranking. Tente recarregar a página.",
     "empty": "Ninguém praticou hoje ainda. Seja o primeiro!",
     "you": "{name} — é você",
-    "anonymous": "Participante"
+    "anonymous": "Participante",
+    "hidden": "Você está oculto do ranking — altere no perfil"
   },
   "topics": {
     "metaTitle": "Temas e perguntas para treinar a fala {'|'} VSLUH",

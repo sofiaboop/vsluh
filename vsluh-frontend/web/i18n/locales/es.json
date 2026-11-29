@@ -265,7 +265,10 @@
       "nameRequired": "Dinos tu nombre",
       "nameInvalid": "El nombre es demasiado largo",
       "save": "No se pudo guardar. Inténtalo de nuevo"
-    }
+    },
+    "exercisesNote": "Ejercicios en línea: {limit} series gratis al día, hoy quedan {left}",
+    "board": "Ranking",
+    "boardShow": "Mostrarme en el ranking"
   },
   "plans": {
     "metaTitle": "Suscripción — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Intentar de nuevo",
       "micError": "Sin acceso al micrófono. Permítelo en la configuración del navegador y vuelve a intentarlo.",
       "noSpeech": "No hemos oído tu voz: hacen falta al menos 15 palabras. Habla más alto y un poco más.",
-      "limit": "Se acabaron las series en línea de hoy: 20 al día. Vuelve mañana.",
-      "failed": "No se pudo evaluar la grabación. Inténtalo de nuevo."
+      "limit": "Se acabaron las series en línea de hoy: {n} al día. Vuelve mañana.",
+      "failed": "No se pudo evaluar la grabación. Inténtalo de nuevo.",
+      "left": "Hoy quedan {left} de {limit}."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "No se pudo cargar el ranking. Prueba a recargar la página.",
     "empty": "Hoy nadie ha practicado todavía. ¡Sé el primero!",
     "you": "{name}: eres tú",
-    "anonymous": "Participante"
+    "anonymous": "Participante",
+    "hidden": "Estás oculto del ranking: cámbialo en el perfil"
   },
   "topics": {
     "metaTitle": "Temas y preguntas para practicar el habla {'|'} VSLUH",

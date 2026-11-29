@@ -51,6 +51,8 @@ const EVENT_LABELS: Record<string, string> = {
   profile_open: 'Открыл профиль',
   profile_edit_open: 'Открыл правку данных',
   profile_edit_save: 'Сохранил данные',
+  profile_board_visibility: 'Переключил видимость в рейтинге',
+  board_visibility: 'Видимость в рейтинге сохранена',
   profile_update: 'Данные обновлены',
   subscription_click: 'Нажал «Подписка»',
   subscription_page_open: 'Открыл экран подписки',

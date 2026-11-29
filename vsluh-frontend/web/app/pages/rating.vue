@@ -3,6 +3,7 @@ import { fetchLeaderboard, type Board, type BoardRow } from '~/shared/api/tasks'
 import { track } from '~/shared/lib/analytics'
 
 const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const { isAuthenticated, sessionRestoring, openAuth } = useAuth()
 const features = useFeatures()
 
@@ -91,6 +92,9 @@ onMounted(() => track('rating_open', { authed: isAuthenticated.value }))
               <strong>{{ board ? number.format(board.total) : '—' }}</strong>
               <small v-if="features.auth && !isAuthenticated">
                 <button class="rating-join" type="button" @click="join">{{ t('rating.join') }}</button>
+              </small>
+              <small v-else-if="board?.hidden">
+                <NuxtLink class="rating-join" :to="localePath('/profile')">{{ t('rating.hidden') }}</NuxtLink>
               </small>
             </div>
           </div>

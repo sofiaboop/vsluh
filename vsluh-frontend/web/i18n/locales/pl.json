@@ -265,7 +265,10 @@
       "nameRequired": "Podaj swoje imię",
       "nameInvalid": "Imię jest za długie",
       "save": "Nie udało się zapisać. Spróbuj ponownie"
-    }
+    },
+    "exercisesNote": "Ćwiczenia online — {limit} serii dziennie za darmo, dziś zostało {left}",
+    "board": "Ranking",
+    "boardShow": "Pokazuj mnie w rankingu"
   },
   "plans": {
     "metaTitle": "Subskrypcja — VSLUH",
@@ -464,8 +467,9 @@
       "retry": "Spróbuj ponownie",
       "micError": "Brak dostępu do mikrofonu. Zezwól na niego w ustawieniach przeglądarki i spróbuj ponownie.",
       "noSpeech": "Nie usłyszeliśmy mowy: potrzeba co najmniej 15 słów. Mów głośniej i trochę dłużej.",
-      "limit": "Na dziś serie online się skończyły — 20 dziennie. Wróć jutro.",
-      "failed": "Nie udało się ocenić nagrania. Spróbuj ponownie."
+      "limit": "Na dziś serie online się skończyły — {n} dziennie. Wróć jutro.",
+      "failed": "Nie udało się ocenić nagrania. Spróbuj ponownie.",
+      "left": "Dziś zostało {left} z {limit}."
     }
   },
   "rating": {
@@ -486,7 +490,8 @@
     "failed": "Nie udało się wczytać rankingu. Spróbuj odświeżyć stronę.",
     "empty": "Dziś jeszcze nikt nie ćwiczył. Bądź pierwszy!",
     "you": "{name} — to ty",
-    "anonymous": "Uczestnik"
+    "anonymous": "Uczestnik",
+    "hidden": "Jesteś ukryty w rankingu — zmień w profilu"
   },
   "topics": {
     "metaTitle": "Tematy i pytania do ćwiczenia mowy {'|'} VSLUH",
