@@ -4,8 +4,17 @@ import { track } from '~/shared/lib/analytics'
 
 const { t } = useI18n()
 const features = useFeatures()
-const { mode, selected, moodEnabled, analysisEnabled, allSelected, canContinue, toggleTopic, toggleAll, startWheel } =
-  usePractice()
+const {
+  mode,
+  selected,
+  moodEnabled,
+  analysisEnabled,
+  allSelected,
+  canContinue,
+  toggleTopic,
+  toggleAll,
+  startWheel,
+} = usePractice()
 
 const tooltipOpen = ref(false)
 

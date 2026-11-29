@@ -193,17 +193,17 @@ onBeforeUnmount(clearTimer)
           <dl class="exercise-compare">
             <div>
               <dt>{{ t('exercises.runner.now') }}</dt>
-              <dd>{{ formatValue(exercise.problem, result.value) }}</dd>
+              <dd>{{ formatValue(exercise.problem, result.value, locale) }}</dd>
               <small>{{ unit }}</small>
             </div>
             <div>
               <dt>{{ t('exercises.runner.target') }}</dt>
-              <dd>{{ formatValue(exercise.problem, result.target) }}</dd>
+              <dd>{{ formatValue(exercise.problem, result.target, locale) }}</dd>
               <small>{{ unit }}</small>
             </div>
             <div v-if="result.hasBaseline">
               <dt>{{ t('exercises.runner.before') }}</dt>
-              <dd>{{ formatValue(exercise.problem, result.baseline) }}</dd>
+              <dd>{{ formatValue(exercise.problem, result.baseline, locale) }}</dd>
               <small :class="result.changePct >= 0 ? 'is-better' : 'is-worse'">
                 {{ formatChange(exercise.problem, result.changePct) }}
               </small>

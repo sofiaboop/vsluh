@@ -97,10 +97,9 @@ function setWinnerRef(el: Element | ComponentPublicInstance | null) {
           ]"
         >
           <span class="wheel-category">{{ t(`categories.${row.topic}`) }}</span>
-          <span
-            :ref="index === WHEEL.selectedIndex ? setWinnerRef : undefined"
-            class="wheel-topic"
-          >{{ row.question }}</span>
+          <span :ref="index === WHEEL.selectedIndex ? setWinnerRef : undefined" class="wheel-topic">{{
+            row.question
+          }}</span>
         </div>
       </div>
     </div>
@@ -123,12 +122,7 @@ function setWinnerRef(el: Element | ComponentPublicInstance | null) {
       >
         {{ t('wheel.start') }}
       </button>
-      <button
-        type="button"
-        class="action-button action-button--secondary"
-        :disabled="spinning"
-        @click="spin"
-      >
+      <button type="button" class="action-button action-button--secondary" :disabled="spinning" @click="spin">
         <span class="spin-icon" :class="{ 'spin-icon--active': spinning }">↻</span>
         {{ spinning ? t('wheel.spinning') : t('wheel.spinAgain') }}
       </button>

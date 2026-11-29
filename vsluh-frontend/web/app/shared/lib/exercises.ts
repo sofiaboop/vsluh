@@ -96,10 +96,9 @@ export function problemText(id: string, locale: string): ProblemText | null {
 }
 
 /** Значение метрики как показываем: темп — целым, остальное — с одним знаком. */
-export function formatValue(problem: string, value: number): string {
-  if (problem === 'pace_fast' || problem === 'pace_slow' || problem === 'short')
-    return String(Math.round(value))
-  return (Math.round(value * 10) / 10).toString()
+export function formatValue(problem: string, value: number, locale = 'ru'): string {
+  const whole = problem === 'pace_fast' || problem === 'pace_slow' || problem === 'short'
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: whole ? 0 : 1 }).format(value)
 }
 
 /**

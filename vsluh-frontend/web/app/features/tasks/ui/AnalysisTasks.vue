@@ -31,7 +31,8 @@ onMounted(() =>
       <li v-for="p in progress" :key="p.taskId">
         <span>{{ p.title }}</span>
         <span class="analysis-tasks-values">
-          {{ formatValue(p.problem, p.baseline) }} → <b>{{ formatValue(p.problem, p.value) }}</b>
+          {{ formatValue(p.problem, p.baseline, locale) }} →
+          <b>{{ formatValue(p.problem, p.value, locale) }}</b>
         </span>
         <strong :class="p.met ? 'is-met' : p.changePct >= 0 ? 'is-better' : 'is-worse'">
           {{ p.met ? t('tasks.met') : formatChange(p.problem, p.changePct) }}

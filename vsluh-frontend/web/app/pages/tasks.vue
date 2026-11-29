@@ -80,11 +80,9 @@ onMounted(() => track('tasks_open'))
 <template>
   <div class="screen screen--account screen--tasks">
     <section class="content account-content tasks-content">
-      <header class="account-head">
-        <span class="account-kicker">{{ t('tasks.kicker') }}</span>
-        <h1 class="account-title">{{ t('tasks.title') }}</h1>
-        <p class="account-lead">{{ t('tasks.lead') }}</p>
-      </header>
+      <p class="account-kicker">{{ t('tasks.kicker') }}</p>
+      <h1 class="account-title">{{ t('tasks.title') }}</h1>
+      <p class="account-lead">{{ t('tasks.lead') }}</p>
 
       <p v-if="features.auth && sessionRestoring" class="analysis-pending" role="status">
         {{ t('history.loading') }}

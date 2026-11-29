@@ -100,11 +100,11 @@ async function close(outcome: 'done' | 'not_done') {
         <span v-if="task.escalated" class="task-escalated">{{ t('tasks.escalated') }}</span>
       </h3>
       <p v-if="task.hasBaseline && rule" class="task-metric">
-        {{ t('tasks.baseline') }} <b>{{ formatValue(task.problem, task.baseline) }}</b>
+        {{ t('tasks.baseline') }} <b>{{ formatValue(task.problem, task.baseline, locale) }}</b>
         <template v-if="latest !== null">
-          → {{ t('tasks.latest') }} <b>{{ formatValue(task.problem, latest) }}</b>
+          → {{ t('tasks.latest') }} <b>{{ formatValue(task.problem, latest, locale) }}</b>
         </template>
-        · {{ t('tasks.target') }} {{ formatValue(task.problem, rule.target) }} {{ problem.unit }}
+        · {{ t('tasks.target') }} {{ formatValue(task.problem, rule.target, locale) }} {{ problem.unit }}
         <span v-if="change !== null" class="task-change" :class="change >= 0 ? 'is-better' : 'is-worse'">
           {{ formatChange(task.problem, change) }}
         </span>

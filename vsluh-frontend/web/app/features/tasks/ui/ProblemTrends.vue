@@ -40,13 +40,20 @@ const rows = computed(() =>
         <strong>{{ row.text?.title }}</strong>
         <small>{{ t('tasks.trendChecks', row.count) }}</small>
       </div>
-      <svg aria-hidden="true" class="trend-spark" :viewBox="`-3 0 ${W + 6} ${H}`" preserveAspectRatio="none">
+      <svg
+        v-if="row.count > 1"
+        aria-hidden="true"
+        class="trend-spark"
+        :viewBox="`-3 0 ${W + 6} ${H}`"
+        preserveAspectRatio="none"
+      >
         <line class="trend-goal" x1="0" :x2="W" :y1="row.goal" :y2="row.goal" />
         <polyline :points="row.line" />
         <circle :cx="row.dot.x" :cy="row.dot.y" r="2.6" />
       </svg>
+      <span v-else aria-hidden="true" class="trend-spark" />
       <div class="trend-value">
-        <strong>{{ formatValue(row.trend.problem, row.last) }}</strong>
+        <strong>{{ formatValue(row.trend.problem, row.last, locale) }}</strong>
         <small>{{ row.text?.unit }}</small>
       </div>
       <span

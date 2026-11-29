@@ -916,6 +916,33 @@
   }
 }
 
+/* Пять пунктов меню в одну строку с логотипом не помещаются: меню уходит второй строкой во всю ширину. */
+@media (width <= 560px) {
+  .topbar:has(.app-nav) {
+    flex-wrap: wrap;
+    gap: 10px 6px;
+  }
+
+  .topbar:has(.app-nav) .topbar-actions,
+  .topbar:has(.app-nav) .auth-nav--in {
+    display: contents;
+  }
+
+  .topbar:has(.app-nav) .brand {
+    margin-right: auto;
+  }
+
+  .topbar .app-nav {
+    flex-basis: 100%;
+  }
+
+  .topbar .app-nav-item {
+    flex: 1;
+    justify-content: center;
+    padding: 0 4px;
+  }
+}
+
 @media (width <= 500px) {
   .topbar:has(.app-nav) .lang-code,
   .topbar:has(.app-nav) .brand > span:last-child {
@@ -934,10 +961,8 @@
     padding-right: 12px;
   }
 
-  .app-nav-item {
-    padding: 0 5px;
-    font-size: 9px;
-    line-height: 13.5px;
+  .topbar .app-nav-item {
+    padding: 0 2px;
   }
 }
 
@@ -1111,9 +1136,7 @@
   color: #0a1020;
   -webkit-backdrop-filter: blur(36px);
   backdrop-filter: blur(36px);
-  background:
-    radial-gradient(circle at 85% 0%, #a7d6ff2e, #0000 45%),
-    #f3f6faf7;
+  background: radial-gradient(circle at 85% 0%, #a7d6ff2e, #0000 45%), #f3f6faf7;
   border: 1px solid #ffffffe0;
   border-radius: 26px;
   width: min(410px, 100vw - 32px);
@@ -1765,7 +1788,9 @@
   padding: 4px 12px;
   font-size: 11px;
   font-weight: 600;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .stats-review-delete:hover,
