@@ -163,8 +163,13 @@ var funnels = map[string][]funnelStep{
 		{ID: "auth_submit", Any: []string{"register_submit", "login_submit"}},
 		{ID: "auth_success", Any: []string{"register_done", "login_done"}},
 	},
-	"reviews":   steps("analysis_ready", "review_open", "review_star", "review_submit"),
-	"exercises": steps("analysis_tasks_shown", "tasks_open", "exercise_attempt_start", "exercise_attempt_done", "task_close"),
+	"reviews": steps("analysis_ready", "review_open", "review_star", "review_submit"),
+	// К упражнениям приходят и из разбора, и из меню — вход любой из этих дверей.
+	"exercises": {
+		{ID: "exercises_seen", Any: []string{"analysis_tasks_shown", "tasks_open", "exercises_open", "exercise_open"}},
+		{ID: "exercise_attempt_start", Any: []string{"exercise_attempt_start"}},
+		{ID: "exercise_attempt_done", Any: []string{"exercise_attempt_done"}},
+	},
 }
 
 const (

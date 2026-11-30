@@ -134,12 +134,13 @@
 
 Воронки сводки:
 
-| Воронка      | Шаги                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| subscription | `profile_open` → `subscription_click` → `plan_select` → `payment_method_select` → `subscription_continue` → `subscription_activated` |
-| practice     | `page_view` → `topics_continue` → `wheel_start` → `speak_start` → `speak_finish` → `check_done`                                      |
-| auth         | `auth_open` → `auth_submit` (регистрация или вход) → `auth_success` (`register_done` или `login_done`)                               |
-| reviews      | `analysis_ready` → `review_open` → `review_star` → `review_submit`                                                                   |
+| Воронка      | Шаги                                                                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| subscription | `profile_open` → `subscription_click` → `plan_select` → `payment_method_select` → `subscription_continue` → `subscription_activated`               |
+| practice     | `page_view` → `topics_continue` → `wheel_start` → `speak_start` → `speak_finish` → `check_done`                                                    |
+| auth         | `auth_open` → `auth_submit` (регистрация или вход) → `auth_success` (`register_done` или `login_done`)                                             |
+| reviews      | `analysis_ready` → `review_open` → `review_star` → `review_submit`                                                                                 |
+| exercises    | `exercises_seen` (`analysis_tasks_shown`, `tasks_open`, `exercises_open` или `exercise_open`) → `exercise_attempt_start` → `exercise_attempt_done` |
 
 Шаг считает людей, прошедших и все шаги выше. Человек — аккаунт, а гостевые события
 браузера, в котором потом вошли, приписываются этому аккаунту. У каждой цифры и карточки
