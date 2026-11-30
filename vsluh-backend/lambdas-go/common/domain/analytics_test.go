@@ -96,10 +96,11 @@ func TestSummarize(t *testing.T) {
 		t.Fatalf("by_name/by_day: %+v %+v", s.ByName, s.ByDay)
 	}
 	practice := s.Funnels["practice"]
-	if practice[0].Step != "page_view" || practice[0].Visitors != 2 || practice[5].Step != "check_done" || practice[5].Visitors != 1 {
+	// a@b.co получил разбор, но страниц за период не открывал: строгая воронка его не берёт.
+	if practice[0].Step != "page_view" || practice[0].Visitors != 2 || practice[5].Step != "check_done" || practice[5].Visitors != 0 {
 		t.Fatalf("воронка practice: %+v", practice)
 	}
-	if len(s.Funnels["subscription"]) != 6 || len(s.Funnels["auth"]) != 3 {
+	if len(s.Funnels["subscription"]) != 6 || len(s.Funnels["auth"]) != 3 || s.Funnels["auth"][2].Step != "auth_success" {
 		t.Fatalf("шаги воронок: %+v", s.Funnels)
 	}
 	if s.PaymentMethods["card_ru"] != 1 || s.PaymentMethods["telegram_stars"] != 0 {
@@ -116,6 +117,40 @@ func TestSummarize(t *testing.T) {
 	}
 	if s.Recent[6].Props == nil {
 		t.Fatal("props в ленте не должны быть null")
+	}
+}
+
+func TestSummarizeStitchesGuestToAccount(t *testing.T) {
+	ev := func(ts int64, name, anon, email string) Event {
+		return Event{Day: "2026-11-30", TS: ts, SortKey: EventSortKey(ts, "00000000"), Name: name, AnonID: anon, UserEmail: email}
+	}
+	items := []Event{
+		// Гость открыл вход и зарегистрировался: регистрация пишется сервером без anon_id.
+		ev(1, "auth_open", "anon-guest01", ""),
+		ev(2, "register_submit", "anon-guest01", ""),
+		ev(3, "register_done", "", "new@b.co"),
+		ev(4, "page_view", "anon-guest01", "new@b.co"),
+		// Второй вошёл паролем.
+		ev(5, "auth_open", "anon-guest02", ""),
+		ev(6, "login_submit", "anon-guest02", ""),
+		ev(7, "login_done", "", "old@b.co"),
+		ev(8, "page_view", "anon-guest02", "old@b.co"),
+		// Третий открыл и ушёл.
+		ev(9, "auth_open", "anon-guest03", ""),
+		// Вход по сохранённой сессии — не попытка входа.
+		ev(10, "page_view", "anon-guest04", "auto@b.co"),
+	}
+	sum := Summarize(items, []string{"2026-11-30"}, time.Unix(0, 0))
+	// 4 браузера, 3 аккаунта; гости 01 и 02 — те же люди, что new@ и old@.
+	if sum.Visitors != 4 || sum.Users != 3 || sum.People != 4 || sum.PeopleByName["page_view"] != 3 || sum.ByName["page_view"] != 3 {
+		t.Fatalf("люди: %+v", sum)
+	}
+	auth := sum.Funnels["auth"]
+	want := []FunnelStep{{"auth_open", 3}, {"auth_submit", 2}, {"auth_success", 2}}
+	for i, step := range want {
+		if auth[i] != step {
+			t.Fatalf("воронка входа: %+v", auth)
+		}
 	}
 }
 

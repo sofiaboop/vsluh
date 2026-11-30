@@ -137,14 +137,34 @@ func AnalyticsDays(from, to time.Time) ([]string, error) {
 	return days, nil
 }
 
-// Воронки сводки. Шаг считает уникальных участников, вызвавших событие
-// за период, без учёта порядка шагов: так проще и для ранней стадии достаточно.
-var funnels = map[string][]string{
-	"subscription": {"profile_open", "subscription_click", "plan_select", "payment_method_select", "subscription_continue", "subscription_activated"},
-	"practice":     {"page_view", "topics_continue", "wheel_start", "speak_start", "speak_finish", "check_done"},
-	"auth":         {"auth_open", "register_done", "login_done"},
-	"reviews":      {"analysis_ready", "review_open", "review_star", "review_submit"},
-	"exercises":    {"analysis_tasks_shown", "tasks_open", "exercise_attempt_start", "exercise_attempt_done", "task_close"},
+// funnelStep — шаг воронки: засчитывается любым из событий Any.
+type funnelStep struct {
+	ID  string
+	Any []string
+}
+
+func steps(names ...string) []funnelStep {
+	out := make([]funnelStep, len(names))
+	for i, n := range names {
+		out[i] = funnelStep{ID: n, Any: []string{n}}
+	}
+	return out
+}
+
+// Воронки сводки. Шаг считает людей, которые за период сделали этот шаг
+// и все шаги выше (порядок внутри периода не проверяем), поэтому нижний шаг
+// никогда не больше верхнего. Регистрация сразу пускает в аккаунт, поэтому
+// «попал в аккаунт» — это регистрация или вход паролем, а не только вход.
+var funnels = map[string][]funnelStep{
+	"subscription": steps("profile_open", "subscription_click", "plan_select", "payment_method_select", "subscription_continue", "subscription_activated"),
+	"practice":     steps("page_view", "topics_continue", "wheel_start", "speak_start", "speak_finish", "check_done"),
+	"auth": {
+		{ID: "auth_open", Any: []string{"auth_open"}},
+		{ID: "auth_submit", Any: []string{"register_submit", "login_submit"}},
+		{ID: "auth_success", Any: []string{"register_done", "login_done"}},
+	},
+	"reviews":   steps("analysis_ready", "review_open", "review_star", "review_submit"),
+	"exercises": steps("analysis_tasks_shown", "tasks_open", "exercise_attempt_start", "exercise_attempt_done", "task_close"),
 }
 
 const (
@@ -192,8 +212,10 @@ type Summary struct {
 	GeneratedAt     string                  `json:"generated_at"`
 	Visitors        int                     `json:"visitors"`
 	Users           int                     `json:"users"`
+	People          int                     `json:"people"`
 	EventsTotal     int                     `json:"events_total"`
 	ByName          map[string]int          `json:"by_name"`
+	PeopleByName    map[string]int          `json:"people_by_name"`
 	ByDay           []DayCount              `json:"by_day"`
 	Funnels         map[string][]FunnelStep `json:"funnels"`
 	PaymentMethods  map[string]int          `json:"payment_methods"`
@@ -204,10 +226,17 @@ type Summary struct {
 	Recent          []RecentEvent           `json:"recent"`
 }
 
-// actor — кого считаем участником: вошедшего по почте, гостя по anon_id.
-func (e Event) actor() string {
+// actor — кого считаем человеком. Гость — по anon_id браузера; как только
+// в этом браузере появилось событие с почтой, все его гостевые события
+// относятся к аккаунту. Иначе один человек до и после входа считался бы дважды,
+// а серверные события (регистрация, разбор) — без anon_id — не сходились бы
+// с гостевыми шагами воронки.
+func (e Event) actor(accounts map[string]string) string {
 	if e.UserEmail != "" {
 		return "u:" + e.UserEmail
+	}
+	if email := accounts[e.AnonID]; email != "" {
+		return "u:" + email
 	}
 	if e.AnonID != "" {
 		return "a:" + e.AnonID
@@ -278,6 +307,7 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 	s := Summary{
 		GeneratedAt:     now.UTC().Format(time.RFC3339),
 		ByName:          map[string]int{},
+		PeopleByName:    map[string]int{},
 		ByDay:           make([]DayCount, 0, len(days)),
 		Funnels:         map[string][]FunnelStep{},
 		SupportMessages: []SupportView{},
@@ -289,6 +319,7 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 
 	visitors := map[string]struct{}{}
 	users := map[string]struct{}{}
+	people := map[string]struct{}{}
 	byName := uniqueCounter{}
 	dayVisitors := uniqueCounter{}
 	dayEvents := map[string]int{}
@@ -302,6 +333,18 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 	}
 	firstTouch := map[string]touch{}
 
+	// Браузер → аккаунт: последний вход в этом браузере за период.
+	accounts := map[string]string{}
+	seenAt := map[string]int64{}
+	for _, e := range events {
+		if e.AnonID == "" || e.UserEmail == "" {
+			continue
+		}
+		if at, ok := seenAt[e.AnonID]; !ok || e.TS >= at {
+			accounts[e.AnonID], seenAt[e.AnonID] = e.UserEmail, e.TS
+		}
+	}
+
 	for _, e := range events {
 		s.EventsTotal++
 		s.ByName[e.Name]++
@@ -313,7 +356,10 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 		if e.UserEmail != "" {
 			users[e.UserEmail] = struct{}{}
 		}
-		actor := e.actor()
+		actor := e.actor(accounts)
+		if actor != "" {
+			people[actor] = struct{}{}
+		}
 		byName.add(e.Name, actor)
 		langs.add(e.Lang, actor)
 		countries.add(e.Country, actor)
@@ -333,14 +379,28 @@ func Summarize(events []Event, days []string, now time.Time) Summary {
 	}
 	s.Visitors = len(visitors)
 	s.Users = len(users)
+	s.People = len(people)
+	byName.counts(s.PeopleByName)
 
 	for _, day := range days {
 		s.ByDay = append(s.ByDay, DayCount{Day: day, Visitors: len(dayVisitors[day]), Events: dayEvents[day]})
 	}
-	for name, steps := range funnels {
-		out := make([]FunnelStep, 0, len(steps))
-		for _, step := range steps {
-			out = append(out, FunnelStep{Step: step, Visitors: len(byName[step])})
+	for name, def := range funnels {
+		out := make([]FunnelStep, 0, len(def))
+		var passed map[string]struct{}
+		for i, step := range def {
+			did := map[string]struct{}{}
+			for _, ev := range step.Any {
+				for who := range byName[ev] {
+					if i == 0 {
+						did[who] = struct{}{}
+					} else if _, ok := passed[who]; ok {
+						did[who] = struct{}{}
+					}
+				}
+			}
+			passed = did
+			out = append(out, FunnelStep{Step: step.ID, Visitors: len(did)})
 		}
 		s.Funnels[name] = out
 	}

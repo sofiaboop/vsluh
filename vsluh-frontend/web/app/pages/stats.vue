@@ -19,9 +19,11 @@ const EVENT_LABELS: Record<string, string> = {
   language_change: 'Сменил язык',
   auth_open: 'Открыл вход',
   register_submit: 'Отправил регистрацию',
-  register_done: 'Зарегистрировался',
+  register_done: 'Зарегистрировался (сразу в аккаунте)',
   login_submit: 'Отправил вход',
-  login_done: 'Вошёл',
+  login_done: 'Вошёл паролем',
+  auth_submit: 'Отправил форму',
+  auth_success: 'Попал в аккаунт',
   logout: 'Вышел',
   topics_continue: 'Выбрал темы',
   analysis_toggle: 'Переключил анализ',
@@ -89,12 +91,89 @@ const EVENT_LABELS: Record<string, string> = {
   progress_answer_open: 'Открыл разбор из прогресса',
 }
 
-const FUNNELS: { id: string; title: string }[] = [
-  { id: 'subscription', title: 'Подписка' },
-  { id: 'practice', title: 'Практика' },
-  { id: 'auth', title: 'Вход и регистрация' },
-  { id: 'reviews', title: 'Отзывы' },
-  { id: 'exercises', title: 'Задания и упражнения' },
+// Подсказки «?»: как считается, откуда данные и зачем смотреть.
+const PEOPLE_NOTE =
+  'Человек — это браузер гостя или аккаунт. Если в браузере вошли в аккаунт, все его гостевые действия за период приписываются этому аккаунту, поэтому один человек не считается дважды.'
+
+const HINTS = {
+  page:
+    'Все цифры — за выбранный период: сегодня, 7 или 30 дней по UTC (Москва = UTC+3). Обновляется само каждые 5 секунд.\n' +
+    'Источник — события в нашей базе. Действия на сайте (открыл, нажал, выбрал) шлёт браузер; регистрацию, вход паролем, разбор, подписку и сданные упражнения записывает сервер — их нельзя подделать или потерять из-за блокировщика рекламы.\n' +
+    PEOPLE_NOTE,
+  people:
+    'Сколько разных людей что-либо сделали на сайте за период: гости + люди в аккаунте, без повторов. Подпись — сколько разных браузеров было: один человек с телефона и ноутбука — два браузера, но после входа — один человек.\n' +
+    'Зачем: реальный охват.',
+  users:
+    'Сколько разных аккаунтов было активно за период: зарегистрировались, вошли паролем или просто пришли с уже сохранённым входом (автовход — окно входа такие люди не видят).\n' +
+    'Зачем: живая аудитория с аккаунтом.',
+  register:
+    'Сколько людей создали аккаунт за период. Регистрация сразу пускает в аккаунт — отдельно входить не нужно. Пишет сервер в момент создания аккаунта.\n' +
+    'Зачем: рост базы.',
+  answers:
+    'Сколько людей хотя бы раз договорили ответ до конца (таймер дошёл до конца или нажали «Закончить»). Подпись — сколько всего было ответов.\n' +
+    'Зачем: ядро продукта — человек реально поговорил.',
+  checks:
+    'Сколько людей получили хотя бы один разбор речи. Пишет сервер, когда разбор готов. Подпись — сколько всего разборов. Разбор есть только у людей с аккаунтом.\n' +
+    'Зачем: главная ценность и главный расход (распознавание речи платное).',
+  subs:
+    'Сколько людей оформили подписку за период. Пишет сервер в момент выдачи. Сейчас подписка выдаётся бесплатно, оплаты ещё нет.\n' +
+    'Зачем: будущая выручка.',
+  funnel:
+    'Каждый шаг — сколько людей за период сделали этот шаг и все шаги выше. Поэтому ниже никогда не больше, чем выше.\n' +
+    '«% от шага выше» — какая доля дошла с прошлого шага: где резкое падение, там люди и теряются. «Итог» — доля дошедших от первого шага до последнего.',
+  days:
+    'Столбик — сколько разных браузеров было на сайте в эти сутки (UTC). Наведи на столбик — увидишь ещё и число событий.\n' +
+    'Зачем: динамика трафика, видно эффект рассылок и рекламы.',
+  actions:
+    'Самые частые события за период — сколько раз всего, а не людей: один человек, открывший 10 страниц, даст 10.\n' +
+    'Зачем: чем реально пользуются.',
+  sources:
+    'Откуда человек пришёл впервые за период: метка utm_source или ref в ссылке, иначе сайт, с которого перешли (например, yandex.ru, t.me). «Прямой заход» — ввели адрес, открыли закладку или ссылку из приложения, которое не передаёт источник (часто Telegram и WhatsApp).\n' +
+    'Считаем браузеры. Зачем: какие каналы приводят людей. Для своих ссылок добавляй ?utm_source=название.',
+  methods:
+    'Сколько людей выбирали каждый способ оплаты на экране подписки. Если человек пощёлкал несколько способов, он учтён в каждом.\n' +
+    'Зачем: какие способы оплаты подключать первыми.',
+  languages:
+    'Сколько людей пользовались сайтом на каждом языке интерфейса. Язык берём из каждого действия; если человек переключал язык, он учтён в обоих.\n' +
+    'Зачем: какие переводы важнее.',
+  countries:
+    'Сколько людей из каждой страны. Страну определяет Cloudflare по IP-адресу (код ISO: RU, KZ, DE…). VPN покажет страну VPN.\n' +
+    'Зачем: география аудитории и цены.',
+  live: 'Последние 150 событий периода, новые подсвечиваются. Справа — кто: почта, если человек в аккаунте, иначе «anon:» и начало номера браузера; затем страна.',
+  support:
+    'Сообщения из формы «Поддержка» на сайте за период: имя, контакт, текст и страница, откуда писали.',
+  reviews:
+    'Все опубликованные отзывы — то же, что на странице /reviews, без учёта периода. Отзыв публикуется сразу; удалить — кнопкой «Удалить», нажать два раза.',
+} as const
+
+const FUNNELS: { id: string; title: string; hint: string }[] = [
+  {
+    id: 'subscription',
+    title: 'Подписка',
+    hint: 'Открыл профиль → нажал «Подписка» → выбрал тариф → выбрал способ оплаты → нажал «Продолжить» → подписка выдана (пишет сервер).',
+  },
+  {
+    id: 'practice',
+    title: 'Практика',
+    hint: 'Открыл любую страницу → выбрал темы → запустил барабан → начал говорить → договорил ответ → получил разбор (пишет сервер, только с аккаунтом и включённым разбором).',
+  },
+  {
+    id: 'auth',
+    title: 'Вход и регистрация',
+    hint:
+      'Открыл окно входа → отправил форму регистрации или входа → попал в аккаунт. Регистрация сразу пускает в аккаунт, поэтому «попал в аккаунт» = зарегистрировался или вошёл паролем; разбивка — под воронкой.\n' +
+      'Кто пришёл с уже сохранённым входом, окно не открывает и в эту воронку не попадает — такие люди видны в «С аккаунтом».',
+  },
+  {
+    id: 'reviews',
+    title: 'Отзывы',
+    hint: 'Увидел разбор → увидел форму отзыва → поставил звёзды → отправил отзыв.',
+  },
+  {
+    id: 'exercises',
+    title: 'Задания и упражнения',
+    hint: 'Увидел задания в разборе → открыл раздел заданий → начал онлайн-подход → сдал подход (оценивает сервер) → закрыл задание (отметил, сделал или нет).',
+  },
 ]
 
 const METHOD_LABELS: Record<string, string> = {
@@ -305,18 +384,54 @@ onBeforeUnmount(() => {
 const number = new Intl.NumberFormat('ru-RU')
 const fmt = (value: number) => number.format(value)
 
+function plural(value: number, forms: [string, string, string]): string {
+  const mod10 = value % 10
+  const mod100 = value % 100
+  const form =
+    mod10 === 1 && mod100 !== 11 ? 0 : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 1 : 2
+  return `${fmt(value)} ${forms[form]}`
+}
+
 const kpis = computed(() => {
   const s = summary.value
   if (!s) return []
-  const n = (name: string) => s.byName[name] ?? 0
+  const people = (name: string) => s.peopleByName[name] ?? 0
+  const times = (name: string) => s.byName[name] ?? 0
   return [
-    { label: 'Посетители', value: s.visitors },
-    { label: 'Вошедшие', value: s.users },
-    { label: 'Регистрации', value: n('register_done') },
-    { label: 'Ответы', value: n('speak_finish') },
-    { label: 'Разборы', value: n('check_done') },
-    { label: 'Подписки', value: n('subscription_activated') },
+    {
+      label: 'Люди',
+      value: s.people,
+      note: plural(s.visitors, ['браузер', 'браузера', 'браузеров']),
+      hint: HINTS.people,
+    },
+    { label: 'С аккаунтом', value: s.users, note: 'включая автовход', hint: HINTS.users },
+    { label: 'Новые аккаунты', value: people('register_done'), note: 'регистрации', hint: HINTS.register },
+    {
+      label: 'Ответили',
+      value: people('speak_finish'),
+      note: plural(times('speak_finish'), ['ответ', 'ответа', 'ответов']),
+      hint: HINTS.answers,
+    },
+    {
+      label: 'Получили разбор',
+      value: people('check_done'),
+      note: plural(times('check_done'), ['разбор', 'разбора', 'разборов']),
+      hint: HINTS.checks,
+    },
+    {
+      label: 'Оформили подписку',
+      value: people('subscription_activated'),
+      note: plural(times('subscription_activated'), ['подписка', 'подписки', 'подписок']),
+      hint: HINTS.subs,
+    },
   ]
+})
+
+// Разбивка «попал в аккаунт»: новые аккаунты и вход паролем в уже существующий.
+const authSplit = computed(() => {
+  const s = summary.value
+  if (!s) return ''
+  return `новых ${fmt(s.peopleByName.register_done ?? 0)} · вошли паролем ${fmt(s.peopleByName.login_done ?? 0)}`
 })
 
 const funnels = computed(() =>
@@ -395,7 +510,9 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
     <header class="stats-head">
       <div>
         <p class="stats-kicker">ВСЛУХ · АНАЛИТИКА</p>
-        <h1 class="stats-title">Что происходит на сайте</h1>
+        <h1 class="stats-title">
+          Что происходит на сайте <StatsHint :text="HINTS.page" label="весь дашборд" />
+        </h1>
       </div>
       <div v-if="key" class="stats-controls">
         <div class="stats-periods" role="tablist">
@@ -430,15 +547,16 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
     <template v-else-if="summary">
       <section class="stats-kpis">
         <div v-for="k in kpis" :key="k.label" class="stats-card stats-kpi">
-          <span>{{ k.label }}</span>
+          <span class="stats-kpi-label">{{ k.label }} <StatsHint :text="k.hint" :label="k.label" /></span>
           <strong>{{ fmt(k.value) }}</strong>
+          <small>{{ k.note }}</small>
         </div>
       </section>
 
       <section class="stats-grid stats-grid--funnels">
         <article v-for="f in funnels" :key="f.id" class="stats-card">
           <header class="stats-card-head">
-            <h2>{{ f.title }}</h2>
+            <h2>{{ f.title }} <StatsHint :text="`${f.hint}\n${HINTS.funnel}`" :label="f.title" /></h2>
             <span v-if="f.steps.length">итог {{ f.total }}%</span>
           </header>
           <ol class="stats-funnel">
@@ -451,13 +569,14 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
               <small v-if="s.conversion !== null">{{ s.conversion }}% от шага выше</small>
             </li>
           </ol>
+          <p v-if="f.id === 'auth'" class="stats-funnel-note">{{ authSplit }}</p>
         </article>
       </section>
 
       <section class="stats-grid">
         <article class="stats-card stats-card--wide">
           <header class="stats-card-head">
-            <h2>Посетители по дням</h2>
+            <h2>Браузеры по дням <StatsHint :text="HINTS.days" label="браузеры по дням" /></h2>
           </header>
           <div class="stats-days">
             <div
@@ -474,7 +593,10 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
         </article>
 
         <article class="stats-card">
-          <header class="stats-card-head"><h2>Частые действия</h2></header>
+          <header class="stats-card-head">
+            <h2>Частые действия <StatsHint :text="HINTS.actions" label="частые действия" /></h2>
+            <span>раз</span>
+          </header>
           <ul class="stats-list">
             <li v-for="row in events" :key="row.id">
               <span>{{ row.label }}</span><strong>{{ fmt(row.value) }}</strong>
@@ -486,16 +608,29 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
       <section class="stats-grid stats-grid--four">
         <article
           v-for="block in [
-            { title: 'Откуда пришли', rows: sources, empty: 'Нет данных' },
-            { title: 'Способы оплаты', rows: methods, empty: 'Ещё никто не выбирал' },
-            { title: 'Языки', rows: languages, empty: 'Нет данных' },
-            { title: 'Страны', rows: countries, empty: 'Нет данных' },
+            {
+              title: 'Откуда пришли',
+              rows: sources,
+              empty: 'Нет данных',
+              hint: HINTS.sources,
+              unit: 'браузеров',
+            },
+            {
+              title: 'Способы оплаты',
+              rows: methods,
+              empty: 'Ещё никто не выбирал',
+              hint: HINTS.methods,
+              unit: 'людей',
+            },
+            { title: 'Языки', rows: languages, empty: 'Нет данных', hint: HINTS.languages, unit: 'людей' },
+            { title: 'Страны', rows: countries, empty: 'Нет данных', hint: HINTS.countries, unit: 'людей' },
           ]"
           :key="block.title"
           class="stats-card"
         >
           <header class="stats-card-head">
-            <h2>{{ block.title }}</h2>
+            <h2>{{ block.title }} <StatsHint :text="block.hint" :label="block.title" /></h2>
+            <span>{{ block.unit }}</span>
           </header>
           <p v-if="!block.rows.length" class="stats-empty">{{ block.empty }}</p>
           <ul v-else class="stats-list stats-list--share">
@@ -511,7 +646,7 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
       <section class="stats-grid">
         <article class="stats-card stats-card--wide">
           <header class="stats-card-head">
-            <h2>Прямой эфир</h2>
+            <h2>Прямой эфир <StatsHint :text="HINTS.live" label="прямой эфир" /></h2>
             <span>последние {{ summary.recent.length }}</span>
           </header>
           <p v-if="!summary.recent.length" class="stats-empty">Пока тихо</p>
@@ -535,7 +670,7 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
 
         <article class="stats-card">
           <header class="stats-card-head">
-            <h2>Поддержка</h2>
+            <h2>Поддержка <StatsHint :text="HINTS.support" label="поддержка" /></h2>
             <span>{{ summary.supportMessages.length }}</span>
           </header>
           <p v-if="!summary.supportMessages.length" class="stats-empty">Сообщений нет</p>
@@ -560,7 +695,7 @@ const updatedAt = computed(() => (summary.value ? time.format(new Date(summary.v
       <section class="stats-grid stats-grid--single">
         <article class="stats-card">
           <header class="stats-card-head">
-            <h2>Отзывы · модерация</h2>
+            <h2>Отзывы · модерация <StatsHint :text="HINTS.reviews" label="отзывы" /></h2>
             <span>{{ fmt(reviewCount) }}</span>
           </header>
           <p v-if="!reviewList.length" class="stats-empty">Отзывов нет</p>
