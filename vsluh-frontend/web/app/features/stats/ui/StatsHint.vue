@@ -28,9 +28,13 @@ async function place() {
   style.value = { left: `${left}px`, top: `${anchor.bottom + GAP}px`, width: `${width}px` }
   await nextTick()
   const height = popover.value?.offsetHeight ?? 0
-  if (anchor.bottom + GAP + height > window.innerHeight - EDGE && anchor.top - GAP - height > EDGE) {
-    style.value = { ...style.value, top: `${anchor.top - GAP - height}px` }
+  const bottom = window.innerHeight - EDGE
+  let top = anchor.bottom + GAP
+  if (top + height > bottom) {
+    // снизу не влезает: пробуем над кнопкой, иначе прижимаем к низу экрана
+    top = anchor.top - GAP - height >= EDGE ? anchor.top - GAP - height : Math.max(EDGE, bottom - height)
   }
+  style.value = { ...style.value, top: `${top}px` }
 }
 
 function toggle() {
