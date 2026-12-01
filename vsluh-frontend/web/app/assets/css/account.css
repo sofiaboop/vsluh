@@ -1103,6 +1103,10 @@
   padding: 8px 16px;
   display: flex;
   position: relative;
+  color: #526b86;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16.5px;
 }
 
 .email-confirmation-banner span {
@@ -1120,11 +1124,7 @@
 }
 
 .email-confirmation-banner p {
-  color: #526b86;
   margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16.5px;
 }
 
 .email-confirmation-banner + .mic-banner {
