@@ -28,6 +28,8 @@ func TestAdviceCheckID(t *testing.T) {
 func TestNewRoutesAreWired(t *testing.T) {
 	routes := []struct{ method, path string }{
 		{http.MethodPut, "/v1/auth/me"},
+		{http.MethodPost, "/v1/auth/verify"},
+		{http.MethodPost, "/v1/auth/verify/send"},
 		{http.MethodPost, "/v1/subscription"},
 		{http.MethodPost, "/v1/checks/segments"},
 		{http.MethodPost, "/v1/checks/abc/advice"},

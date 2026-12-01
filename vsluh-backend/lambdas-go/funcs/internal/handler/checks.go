@@ -136,6 +136,13 @@ func CreateCheck(ctx context.Context, req events.APIGatewayProxyRequest) (events
 		}
 	}
 
+	if allowed, err := requireVerifiedEmail(ctx, claims.Email); err != nil {
+		log.Printf("check verified email: %v", err)
+		return respondError(http.StatusInternalServerError, "internal server error")
+	} else if !allowed {
+		return respondVerifyBlocked()
+	}
+
 	now := time.Now()
 	spent, err := users.Spend(ctx, claims.Email, now)
 	if err != nil {

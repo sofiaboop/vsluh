@@ -15,8 +15,8 @@ const MaxNameLen = 64
 // MaxProfileNameLen — предел имени при правке профиля. Тот же предел держит форма на фронте.
 const MaxProfileNameLen = 60
 
-// SignupCredits — подарок за регистрацию: три разбора аудиодорожки.
-const SignupCredits = 3
+// SignupCredits — подарок за регистрацию: два разбора сверх ежедневного бесплатного.
+const SignupCredits = 2
 
 var (
 	ErrInvalidEmail    = errors.New("invalid email")
@@ -26,8 +26,8 @@ var (
 	ErrNameTooLong     = errors.New("name is too long")
 )
 
-// emailRe — намеренно нестрогая проверка формы адреса: подтверждения почты нет,
-// поэтому задача правила — отсечь опечатки, а не валидировать RFC 5322.
+// emailRe — намеренно нестрогая проверка формы адреса: отсечь опечатки до отправки
+// письма, а не валидировать RFC 5322. Владение адресом доказывает ссылка из письма.
 var emailRe = regexp.MustCompile(`^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$`)
 
 // User — учётная запись пользователя. Хеш пароля наружу не отдаётся никогда.
@@ -58,6 +58,13 @@ type User struct {
 	ExerciseUsed int    `json:"-" dynamodbav:"exercise_used,omitempty"`
 	// BoardHidden — участник попросил не показывать его в публичном рейтинге.
 	BoardHidden bool `json:"-" dynamodbav:"board_hidden,omitempty"`
+	// EmailVerified — владелец открыл ссылку из письма. VerifyAskedAt — когда письмо
+	// ушло впервые (от него считается срок), VerifySentAt — последняя отправка (unix).
+	EmailVerified bool  `json:"-" dynamodbav:"email_verified,omitempty"`
+	VerifyAskedAt int64 `json:"-" dynamodbav:"verify_asked_at,omitempty"`
+	VerifySentAt  int64 `json:"-" dynamodbav:"verify_sent_at,omitempty"`
+	// Lang — язык интерфейса при последнем входе: на нём пишем письма.
+	Lang string `json:"-" dynamodbav:"lang,omitempty"`
 }
 
 // NormalizeEmail приводит адрес к ключу таблицы: регистр и пробелы не различаем.

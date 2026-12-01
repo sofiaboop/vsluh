@@ -138,6 +138,11 @@ type Profile struct {
 	ExerciseLimit int  `json:"exercise_limit"`
 	ExercisesLeft int  `json:"exercises_left"`
 	BoardHidden   bool `json:"board_hidden"`
+	// EmailVerified — адрес подтверждён. ConfirmEmail — показать баннер «Подтверди почту»:
+	// не подтверждён и письма вообще отправляются (решает хендлер). VerifyDeadline — срок (unix), 0 — нет.
+	EmailVerified  bool  `json:"email_verified"`
+	ConfirmEmail   bool  `json:"confirm_email"`
+	VerifyDeadline int64 `json:"verify_deadline,omitempty"`
 }
 
 // ExerciseDailyLimit — бесплатных онлайн-подходов упражнений в сутки (UTC).
@@ -166,6 +171,7 @@ func (u User) Profile(now time.Time) Profile {
 		ExerciseLimit: ExerciseDailyLimit,
 		ExercisesLeft: u.ExercisesLeft(now),
 		BoardHidden:   u.BoardHidden,
+		EmailVerified: u.EmailVerified,
 	}
 	if plan, ok := u.ActivePlan(now); ok {
 		p.Plan = &PlanView{

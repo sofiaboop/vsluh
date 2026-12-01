@@ -66,3 +66,21 @@ func TestBearerToken(t *testing.T) {
 		}
 	}
 }
+
+func TestTokenPurposesDoNotMix(t *testing.T) {
+	secret := []byte("test-secret")
+	now := time.Unix(1_700_000_000, 0)
+	session, _ := IssueToken(secret, Claims{Sub: "u1", Email: "a@b.co"}, now, time.Hour)
+	verify, _ := IssueToken(secret, Claims{Sub: "u1", Email: "a@b.co", Purpose: PurposeVerify}, now, time.Hour)
+
+	if _, err := ParseToken(secret, verify, now); !errors.Is(err, ErrWrongPurpose) {
+		t.Fatalf("verify token opened a session: %v", err)
+	}
+	if _, err := ParseVerifyToken(secret, session, now); !errors.Is(err, ErrWrongPurpose) {
+		t.Fatalf("session token confirmed email: %v", err)
+	}
+	claims, err := ParseVerifyToken(secret, verify, now)
+	if err != nil || claims.Email != "a@b.co" {
+		t.Fatalf("ParseVerifyToken = %+v, %v", claims, err)
+	}
+}

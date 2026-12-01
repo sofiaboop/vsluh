@@ -8,16 +8,17 @@ import (
 
 	"common/ai"
 
+	"funcs/internal/mailer"
 	"funcs/internal/repo"
 	"funcs/internal/storage"
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 )
 
-// tokenTTL — срок жизни токена сессии. Подтверждения почты нет и продления тоже:
-// по истечении пользователь входит заново.
+// tokenTTL — срок жизни токена сессии. Продления нет: по истечении пользователь входит заново.
 const tokenTTL = 30 * 24 * time.Hour
 
 var (
@@ -43,6 +44,11 @@ var (
 	tasksTable string
 	// analyticsKey открывает сводку аналитики. Пусто — сводка отвечает 503.
 	analyticsKey string
+	// mailer шлёт письма подтверждения почты; siteURL — куда ведёт ссылка из письма.
+	mails   *mailer.SES
+	siteURL string
+	// verifyRequired закрывает разбор аккаунтам, не подтвердившим почту за VerifyGrace.
+	verifyRequired bool
 )
 
 // Init выполняется на холодном старте: читает конфигурацию и поднимает зависимости.
@@ -58,6 +64,8 @@ func Init(ctx context.Context) error {
 	reviewsTable = os.Getenv("DYNAMODB_REVIEWS_TABLE_NAME")
 	tasksTable = os.Getenv("DYNAMODB_TASKS_TABLE_NAME")
 	analyticsKey = os.Getenv("ANALYTICS_KEY")
+	siteURL = os.Getenv("SITE_URL")
+	verifyRequired = os.Getenv("EMAIL_VERIFY_REQUIRED") == "true"
 
 	cfg, err := config.LoadDefaultConfig(ctx)
 	if err != nil {
@@ -71,6 +79,10 @@ func Init(ctx context.Context) error {
 	reviews = repo.NewReviews(db, reviewsTable)
 	tasks = repo.NewTasks(db, tasksTable)
 	audioStore = storage.NewAudio(s3.NewFromConfig(cfg), audioBucket)
+	mails, err = mailer.New(sesv2.NewFromConfig(cfg), os.Getenv("EMAIL_FROM"))
+	if err != nil {
+		return err
+	}
 
 	models = ai.New(ai.Config{
 		APIKey:   os.Getenv("DASHSCOPE_API_KEY"),
@@ -98,6 +110,9 @@ func Init(ctx context.Context) error {
 	}
 	if tasksTable == "" {
 		log.Print("задания отключены: нужен DYNAMODB_TASKS_TABLE_NAME")
+	}
+	if !mailReady() {
+		log.Print("подтверждение почты отключено: нужны EMAIL_FROM и SITE_URL")
 	}
 	if !models.LLMReady() {
 		log.Print("совет текстовой модели отключён: не задан DASHSCOPE_LLM_MODEL")

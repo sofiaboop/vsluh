@@ -41,6 +41,19 @@ Parameters:
     NoEcho: true
     Default: ''
     Description: Ключ сводки аналитики (/v1/analytics/summary). Пустое значение отключает сводку.
+  EmailFrom:
+    Type: String
+    Default: ''
+    Description: Отправитель писем (SES, домен vsluh.club). Пусто — подтверждение почты отключено.
+  SiteUrl:
+    Type: String
+    Default: ''
+    Description: Адрес сайта для ссылок в письмах.
+  EmailVerifyRequired:
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+    Description: Закрывать разбор аккаунтам, не подтвердившим почту за сутки.
   DeletionProtectionEnabled:
     Type: String
     AllowedValues: ['true', 'false']
@@ -352,6 +365,9 @@ Resources:
           DASHSCOPE_BASE_URL: !Ref DashscopeBaseUrl
           DASHSCOPE_ASR_MODEL: !Ref DashscopeAsrModel
           DASHSCOPE_LLM_MODEL: !Ref DashscopeLlmModel
+          EMAIL_FROM: !Ref EmailFrom
+          SITE_URL: !Ref SiteUrl
+          EMAIL_VERIFY_REQUIRED: !Ref EmailVerifyRequired
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref SessionsTable
@@ -371,6 +387,8 @@ Resources:
             TableName: !Ref TasksTable
         - S3CrudPolicy:
             BucketName: !Ref AudioBucket
+        - SESCrudPolicy:
+            IdentityName: vsluh.club
       Events:
         Proxy:
           Type: Api

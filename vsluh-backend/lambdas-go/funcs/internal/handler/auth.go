@@ -23,6 +23,8 @@ type credentials struct {
 	Name     string `json:"name"`
 	Email    string `json:"email"`
 	Password string `json:"password"`
+	// Lang — язык интерфейса: на нём придёт письмо подтверждения.
+	Lang string `json:"lang"`
 }
 
 // authResponse — единый ответ входа и регистрации: токен и профиль.
@@ -31,7 +33,7 @@ type authResponse struct {
 	User  domain.Profile `json:"user"`
 }
 
-// Register создаёт учётную запись по почте и паролю. Подтверждение адреса пока не шлём.
+// Register создаёт учётную запись по почте и паролю и шлёт письмо подтверждения.
 func Register(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 	if !authReady() {
 		return respondError(http.StatusServiceUnavailable, "auth is not configured")
@@ -73,6 +75,7 @@ func Register(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 		PasswordHash: hash,
 		CreatedAt:    time.Now().Unix(),
 		Credits:      domain.SignupCredits,
+		Lang:         domain.NormalizeLang(body.Lang),
 	}
 	if err := users.Create(ctx, user); err != nil {
 		if errors.Is(err, repo.ErrEmailTaken) {
@@ -83,6 +86,7 @@ func Register(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 	}
 
 	trackServer(ctx, req, "register_done", user, nil)
+	user = sendVerifyEmail(ctx, req, user, domain.VerifyOnRegister, body.Lang)
 	return respondWithToken(http.StatusCreated, user)
 }
 
@@ -112,6 +116,7 @@ func Login(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 	}
 
 	trackServer(ctx, req, "login_done", user, nil)
+	user = sendVerifyEmail(ctx, req, user, domain.VerifyOnLogin, body.Lang)
 	return respondWithToken(http.StatusOK, user)
 }
 
@@ -135,7 +140,9 @@ func Me(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGatew
 		return respondError(http.StatusUnauthorized, "invalid or expired token")
 	}
 
-	return respondJSON(http.StatusOK, map[string]any{"user": user.Profile(time.Now())})
+	// Не подтвердил и письма давно не было — напоминаем раз в сутки.
+	user = sendVerifyEmail(ctx, req, user, domain.VerifyOnVisit, req.QueryStringParameters["lang"])
+	return respondJSON(http.StatusOK, map[string]any{"user": profileOf(user, time.Now())})
 }
 
 // profileUpdate — правка профиля: любое поле можно прислать отдельно.
@@ -195,7 +202,7 @@ func UpdateMe(ctx context.Context, req events.APIGatewayProxyRequest) (events.AP
 	if body.Name != nil {
 		trackServer(ctx, req, "profile_update", user, nil)
 	}
-	return respondJSON(http.StatusOK, map[string]any{"user": user.Profile(time.Now())})
+	return respondJSON(http.StatusOK, map[string]any{"user": profileOf(user, time.Now())})
 }
 
 // claimsFromRequest разбирает токен из заголовка Authorization.
@@ -232,7 +239,7 @@ func respondWithToken(status int, user domain.User) (events.APIGatewayProxyRespo
 		log.Printf("issue token: %v", err)
 		return respondError(http.StatusInternalServerError, "internal server error")
 	}
-	return respondJSON(status, authResponse{Token: token, User: user.Profile(now)})
+	return respondJSON(status, authResponse{Token: token, User: profileOf(user, now)})
 }
 
 func newUserID() (string, error) {

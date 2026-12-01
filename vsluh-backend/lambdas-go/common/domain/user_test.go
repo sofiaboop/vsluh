@@ -150,3 +150,51 @@ func TestExercisesLeftResetsDaily(t *testing.T) {
 		t.Fatalf("завтра: %d", got)
 	}
 }
+
+func TestShouldSendVerify(t *testing.T) {
+	now := time.Unix(1_700_000_000, 0)
+	fresh := User{}
+	recent := User{VerifySentAt: now.Add(-5 * time.Minute).Unix()}
+	hourAgo := User{VerifySentAt: now.Add(-time.Hour).Unix()}
+	dayAgo := User{VerifySentAt: now.Add(-25 * time.Hour).Unix()}
+	done := User{EmailVerified: true}
+
+	cases := []struct {
+		name   string
+		user   User
+		reason VerifyReason
+		want   bool
+	}{
+		{"register always", recent, VerifyOnRegister, true},
+		{"login first", fresh, VerifyOnLogin, true},
+		{"login too soon", recent, VerifyOnLogin, false},
+		{"login after gap", hourAgo, VerifyOnLogin, true},
+		{"visit first", fresh, VerifyOnVisit, true},
+		{"visit same day", hourAgo, VerifyOnVisit, false},
+		{"visit next day", dayAgo, VerifyOnVisit, true},
+		{"verified never", done, VerifyOnRegister, false},
+	}
+	for _, c := range cases {
+		if got := c.user.ShouldSendVerify(now, c.reason); got != c.want {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+func TestVerifyOverdue(t *testing.T) {
+	now := time.Unix(1_700_000_000, 0)
+	if (User{}).VerifyOverdue(now) {
+		t.Fatal("never asked should not be overdue")
+	}
+	asked := User{VerifyAskedAt: now.Add(-23 * time.Hour).Unix()}
+	if asked.VerifyOverdue(now) {
+		t.Fatal("within grace should not be overdue")
+	}
+	if !asked.VerifyOverdue(now.Add(2 * time.Hour)) {
+		t.Fatal("after grace should be overdue")
+	}
+	asked.EmailVerified = true
+	if asked.VerifyOverdue(now.Add(48*time.Hour)) || asked.VerifyDeadline() != 0 {
+		t.Fatal("verified account has no deadline")
+	}
+}

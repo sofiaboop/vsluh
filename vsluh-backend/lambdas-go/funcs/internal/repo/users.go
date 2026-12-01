@@ -222,6 +222,53 @@ func (r *Users) SetBoardHidden(ctx context.Context, email string, hidden bool) (
 	return updated, ok, nil
 }
 
+// ClaimVerifySend отмечает отправку письма подтверждения, если прошлое ушло
+// не позже cutoff и адрес ещё не подтверждён. Отметка ставится до отправки:
+// параллельные запросы не пошлют два письма. ok=false — слать не нужно.
+func (r *Users) ClaimVerifySend(ctx context.Context, email, lang string, now, cutoff time.Time) (domain.User, bool, error) {
+	expr := "SET verify_sent_at = :now"
+	values := map[string]types.AttributeValue{
+		":now":    &types.AttributeValueMemberN{Value: strconv.FormatInt(now.Unix(), 10)},
+		":cutoff": &types.AttributeValueMemberN{Value: strconv.FormatInt(cutoff.Unix(), 10)},
+		":true":   &types.AttributeValueMemberBOOL{Value: true},
+	}
+	if lang != "" {
+		expr += ", lang = :lang"
+		values[":lang"] = &types.AttributeValueMemberS{Value: lang}
+	}
+	cond := "attribute_exists(email) AND (attribute_not_exists(email_verified) OR email_verified <> :true)" +
+		" AND (attribute_not_exists(verify_sent_at) OR verify_sent_at <= :cutoff)"
+	updated, ok, err := r.update(ctx, email, expr, cond, values)
+	if err != nil {
+		return domain.User{}, false, fmt.Errorf("claim verify send: %w", err)
+	}
+	return updated, ok, nil
+}
+
+// MarkVerifyAsked запоминает первое доставленное в SES письмо: от него идёт срок.
+func (r *Users) MarkVerifyAsked(ctx context.Context, email string, now time.Time) (domain.User, error) {
+	updated, _, err := r.update(ctx, email, "SET verify_asked_at = if_not_exists(verify_asked_at, :now)", "attribute_exists(email)",
+		map[string]types.AttributeValue{":now": &types.AttributeValueMemberN{Value: strconv.FormatInt(now.Unix(), 10)}})
+	if err != nil {
+		return domain.User{}, fmt.Errorf("mark verify asked: %w", err)
+	}
+	return updated, nil
+}
+
+// MarkVerified подтверждает адрес. Условие на user_id: ссылка, выданная
+// удалённому и заново созданному аккаунту с той же почтой, не сработает.
+func (r *Users) MarkVerified(ctx context.Context, email, userID string) (domain.User, bool, error) {
+	updated, ok, err := r.update(ctx, email, "SET email_verified = :true", "user_id = :id",
+		map[string]types.AttributeValue{
+			":true": &types.AttributeValueMemberBOOL{Value: true},
+			":id":   &types.AttributeValueMemberS{Value: userID},
+		})
+	if err != nil {
+		return domain.User{}, false, fmt.Errorf("mark verified: %w", err)
+	}
+	return updated, ok, nil
+}
+
 // update выполняет условную запись и возвращает запись целиком после неё.
 // ok=false — условие не выполнилось, это не ошибка.
 func (r *Users) update(ctx context.Context, email, expr, cond string, values map[string]types.AttributeValue) (domain.User, bool, error) {

@@ -22,6 +22,9 @@ backend:
   # Текстовая модель для связного совета. Пусто — разбор остаётся на метриках.
   # Гибридная Qwen, «размышления» клиент выключает: иначе не влезает в 29 с API Gateway.
   USER_BACKEND_DEV_DASHSCOPE_LLM_MODEL: qwen3.6-plus
+  USER_BACKEND_DEV_EMAIL_FROM: 'ВСЛУХ <noreply@vsluh.club>'
+  USER_BACKEND_DEV_SITE_URL: https://dev.vsluh.club
+  USER_BACKEND_DEV_EMAIL_VERIFY_REQUIRED: 'false'
 
   USER_BACKEND_PROD_ENVIRONMENT: prod
   USER_BACKEND_PROD_DELETION_PROTECTION_ENABLED: 'true'
@@ -34,6 +37,9 @@ backend:
   USER_BACKEND_PROD_DASHSCOPE_BASE_URL: https://dashscope-intl.aliyuncs.com
   USER_BACKEND_PROD_DASHSCOPE_ASR_MODEL: qwen-audio-3.0-asr-flash
   USER_BACKEND_PROD_DASHSCOPE_LLM_MODEL: qwen3.6-plus
+  USER_BACKEND_PROD_EMAIL_FROM: 'ВСЛУХ <noreply@vsluh.club>'
+  USER_BACKEND_PROD_SITE_URL: https://vsluh.club
+  USER_BACKEND_PROD_EMAIL_VERIFY_REQUIRED: 'false'
 
 frontend:
   USER_FRONTEND_DEV_SITE_URL: https://dev.vsluh.club

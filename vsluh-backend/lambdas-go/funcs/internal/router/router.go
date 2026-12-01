@@ -38,6 +38,12 @@ func Route(ctx context.Context, req events.APIGatewayProxyRequest) (events.APIGa
 	case req.HTTPMethod == http.MethodPost && path == "/v1/auth/login":
 		return handler.Login(ctx, req)
 
+	case req.HTTPMethod == http.MethodPost && path == "/v1/auth/verify":
+		return handler.VerifyEmail(ctx, req)
+
+	case req.HTTPMethod == http.MethodPost && path == "/v1/auth/verify/send":
+		return handler.ResendVerifyEmail(ctx, req)
+
 	case req.HTTPMethod == http.MethodGet && path == "/v1/auth/me":
 		return handler.Me(ctx, req)
 

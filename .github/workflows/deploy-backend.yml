@@ -78,6 +78,9 @@ jobs:
             "DashscopeBaseUrl=$DASHSCOPE_BASE_URL"
             "DashscopeAsrModel=$DASHSCOPE_ASR_MODEL"
           )
+          if [ -n "$EMAIL_FROM" ]; then
+            PARAMS+=("EmailFrom=$EMAIL_FROM" "SiteUrl=$SITE_URL" "EmailVerifyRequired=${EMAIL_VERIFY_REQUIRED:-false}")
+          fi
           if [ -n "$DASHSCOPE_LLM_MODEL" ]; then
             PARAMS+=("DashscopeLlmModel=$DASHSCOPE_LLM_MODEL")
           fi

@@ -14,7 +14,11 @@ var (
 	ErrMalformedToken = errors.New("malformed token")
 	ErrBadSignature   = errors.New("bad token signature")
 	ErrTokenExpired   = errors.New("token expired")
+	ErrWrongPurpose   = errors.New("token has another purpose")
 )
+
+// PurposeVerify — токен ссылки подтверждения почты. У токена сессии назначения нет.
+const PurposeVerify = "verify"
 
 // Claims — полезная нагрузка токена сессии. Имя кладём внутрь, чтобы шапка
 // рисовалась без дополнительного запроса к API.
@@ -24,6 +28,9 @@ type Claims struct {
 	Name      string `json:"name"`
 	IssuedAt  int64  `json:"iat"`
 	ExpiresAt int64  `json:"exp"`
+	// Purpose отделяет служебные токены от токена сессии: ссылка из письма
+	// не должна открывать сессию, а сессия — подтверждать почту.
+	Purpose string `json:"pur,omitempty"`
 }
 
 // jwtHeader захардкожен: единственный поддерживаемый алгоритм — HS256.
@@ -43,8 +50,25 @@ func IssueToken(secret []byte, claims Claims, now time.Time, ttl time.Duration) 
 	return signing + "." + sign(secret, signing), nil
 }
 
-// ParseToken проверяет подпись и срок жизни токена.
+// ParseToken проверяет подпись и срок жизни токена сессии.
 func ParseToken(secret []byte, token string, now time.Time) (Claims, error) {
+	claims, err := parse(secret, token, now)
+	if err == nil && claims.Purpose != "" {
+		return Claims{}, ErrWrongPurpose
+	}
+	return claims, err
+}
+
+// ParseVerifyToken проверяет токен ссылки подтверждения почты.
+func ParseVerifyToken(secret []byte, token string, now time.Time) (Claims, error) {
+	claims, err := parse(secret, token, now)
+	if err == nil && (claims.Purpose != PurposeVerify || claims.Email == "") {
+		return Claims{}, ErrWrongPurpose
+	}
+	return claims, err
+}
+
+func parse(secret []byte, token string, now time.Time) (Claims, error) {
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 || parts[0] != jwtHeader {
 		return Claims{}, ErrMalformedToken

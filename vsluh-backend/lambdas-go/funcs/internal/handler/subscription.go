@@ -93,5 +93,5 @@ func Subscribe(ctx context.Context, req events.APIGatewayProxyRequest) (events.A
 		"plan":           body.Plan,
 		"payment_method": body.PaymentMethod,
 	})
-	return respondJSON(http.StatusOK, map[string]any{"user": updated.Profile(now)})
+	return respondJSON(http.StatusOK, map[string]any{"user": profileOf(updated, now)})
 }

@@ -41,6 +41,13 @@ func SpendCredit(ctx context.Context, req events.APIGatewayProxyRequest) (events
 		return respondError(http.StatusUnauthorized, "invalid or expired token")
 	}
 
+	if allowed, err := requireVerifiedEmail(ctx, claims.Email); err != nil {
+		log.Printf("check verified email: %v", err)
+		return respondError(http.StatusInternalServerError, "internal server error")
+	} else if !allowed {
+		return respondVerifyBlocked()
+	}
+
 	now := time.Now()
 	spent, err := users.Spend(ctx, claims.Email, now)
 	if err != nil {
