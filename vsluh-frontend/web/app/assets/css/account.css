@@ -1090,6 +1090,7 @@
 /* ---------- баннер «Подтверди почту» (эталон .email-confirmation-banner) ---------- */
 
 .email-confirmation-banner {
+  min-height: 38px;
   text-align: center;
   background: #a7d6ff2b;
   border: 1px solid #5ea9ff3d;

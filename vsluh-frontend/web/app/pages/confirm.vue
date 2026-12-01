@@ -17,8 +17,10 @@ const resend = ref<'idle' | 'pending' | 'sent' | 'recent' | 'failed'>('idle')
 
 async function run() {
   const token = String(route.query.token ?? '')
-  if (!token) {
+  // A JWT is three base64url parts; a broken link never needs a network round trip.
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) {
     state.value = 'invalid'
+    track('verify_link_failed', { status: 0 })
     return
   }
   state.value = 'pending'
