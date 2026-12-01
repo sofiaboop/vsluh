@@ -44,7 +44,7 @@ Parameters:
   EmailFrom:
     Type: String
     Default: ''
-    Description: Отправитель писем (SES, домен vsluh.club). Пусто — подтверждение почты отключено.
+    Description: Адрес отправителя писем (SES, домен vsluh.club), без имени и пробелов. Пусто — подтверждение почты отключено.
   SiteUrl:
     Type: String
     Default: ''

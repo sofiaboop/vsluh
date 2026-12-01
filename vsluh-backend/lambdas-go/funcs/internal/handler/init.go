@@ -79,9 +79,9 @@ func Init(ctx context.Context) error {
 	reviews = repo.NewReviews(db, reviewsTable)
 	tasks = repo.NewTasks(db, tasksTable)
 	audioStore = storage.NewAudio(s3.NewFromConfig(cfg), audioBucket)
-	mails, err = mailer.New(sesv2.NewFromConfig(cfg), os.Getenv("EMAIL_FROM"))
-	if err != nil {
-		return err
+	// Кривой адрес отправителя выключает только письма, а не всю лямбду.
+	if mails, err = mailer.New(sesv2.NewFromConfig(cfg), os.Getenv("EMAIL_FROM")); err != nil {
+		log.Printf("письма отключены: %v", err)
 	}
 
 	models = ai.New(ai.Config{

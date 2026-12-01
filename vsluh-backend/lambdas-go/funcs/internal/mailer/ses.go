@@ -20,20 +20,21 @@ type SES struct {
 	from   string
 }
 
-// New разбирает адрес вида «ВСЛУХ <noreply@vsluh.club>». Имя отправителя
-// кодируется по RFC 2047: SES не принимает не-ASCII в заголовке как есть.
+// SenderName — имя отправителя в ящике получателя.
+const SenderName = "ВСЛУХ"
+
+// New принимает голый адрес отправителя (noreply@vsluh.club): пробелы в значении
+// параметра SAM режет. Имя кодируется по RFC 2047 — SES не принимает не-ASCII
+// в заголовке как есть.
 func New(client *sesv2.Client, from string) (*SES, error) {
 	if from == "" {
 		return &SES{}, nil
 	}
 	addr, err := mail.ParseAddress(from)
 	if err != nil {
-		return nil, fmt.Errorf("parse EMAIL_FROM: %w", err)
+		return &SES{}, fmt.Errorf("parse EMAIL_FROM %q: %w", from, err)
 	}
-	encoded := addr.Address
-	if addr.Name != "" {
-		encoded = mime.BEncoding.Encode("utf-8", addr.Name) + " <" + addr.Address + ">"
-	}
+	encoded := mime.BEncoding.Encode("utf-8", SenderName) + " <" + addr.Address + ">"
 	return &SES{client: client, from: encoded}, nil
 }
 
