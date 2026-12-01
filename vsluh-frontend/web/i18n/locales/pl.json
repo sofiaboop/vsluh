@@ -556,5 +556,28 @@
     "answers": "Ostatnie odpowiedzi",
     "answersCount": "{n} odpowiedź | {n} odpowiedzi | {n} odpowiedzi",
     "noCategory": "Temat"
+  },
+  "verify": {
+    "banner": "Potwierdź e-mail, żeby konto nie wygasło jutro",
+    "metaTitle": "Potwierdzenie e-maila — VSLUH",
+    "kicker": "E-mail",
+    "pendingTitle": "Sprawdzamy link…",
+    "doneTitle": "E-mail potwierdzony",
+    "doneText": "{email} jest teraz przypisany do Ciebie. Twoje analizy i postępy są bezpieczne.",
+    "expiredTitle": "Link wygasł",
+    "expiredText": "Linki z wiadomości są ważne 7 dni. Wyślemy nową wiadomość — otwórz link z niej.",
+    "invalidTitle": "Ten link nie działa",
+    "invalidText": "Być może skopiował się tylko częściowo. Otwórz ponownie link z ostatniej wiadomości.",
+    "errorTitle": "Nie udało się sprawdzić linku",
+    "errorText": "Sprawdź połączenie i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie",
+    "resend": "Wyślij wiadomość ponownie",
+    "sent": "Wysłaliśmy wiadomość na {email}. Zajrzyj też do spamu.",
+    "recent": "Wiadomość wyszła kilka minut temu — sprawdź skrzynkę i folder spam.",
+    "failed": "Nie udało się wysłać wiadomości. Spróbuj później.",
+    "login": "Zaloguj się, aby dostać nową wiadomość",
+    "toPractice": "Wróć do ćwiczeń",
+    "blockedTitle": "Potwierdź e-mail",
+    "blockedText": "Analiza odblokuje się, gdy tylko potwierdzisz {email} linkiem z wiadomości."
   }
 }

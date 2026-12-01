@@ -556,5 +556,28 @@
     "answers": "Recent answers",
     "answersCount": "{n} answer | {n} answers",
     "noCategory": "Topic"
+  },
+  "verify": {
+    "banner": "Confirm your email so your account doesn't expire tomorrow",
+    "metaTitle": "Email confirmation — VSLUH",
+    "kicker": "Email",
+    "pendingTitle": "Checking the link…",
+    "doneTitle": "Email confirmed",
+    "doneText": "{email} is now tied to you. Your analyses and progress are safe.",
+    "expiredTitle": "The link has expired",
+    "expiredText": "Links in the email are valid for 7 days. We'll send a new email — open the link from it.",
+    "invalidTitle": "This link doesn't work",
+    "invalidText": "It may have been copied only partly. Open the link from the latest email again.",
+    "errorTitle": "Couldn't check the link",
+    "errorText": "Check your connection and try again.",
+    "retry": "Try again",
+    "resend": "Send the email again",
+    "sent": "Email sent to {email}. Check your spam folder too.",
+    "recent": "We sent an email a few minutes ago — check your inbox and spam folder.",
+    "failed": "Couldn't send the email. Try again later.",
+    "login": "Log in to get a new email",
+    "toPractice": "Back to practice",
+    "blockedTitle": "Confirm your email",
+    "blockedText": "Analysis unlocks as soon as you confirm {email} via the link in the email."
   }
 }

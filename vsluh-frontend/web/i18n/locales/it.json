@@ -556,5 +556,28 @@
     "answers": "Ultime risposte",
     "answersCount": "{n} risposta | {n} risposte",
     "noCategory": "Tema"
+  },
+  "verify": {
+    "banner": "Conferma la tua email perché l'account non scada domani",
+    "metaTitle": "Conferma email — VSLUH",
+    "kicker": "Email",
+    "pendingTitle": "Controllo del link…",
+    "doneTitle": "Email confermata",
+    "doneText": "{email} ora è collegata a te. Le tue analisi e i tuoi progressi sono al sicuro.",
+    "expiredTitle": "Il link è scaduto",
+    "expiredText": "I link dell'email valgono 7 giorni. Ti invieremo una nuova email: apri il link che contiene.",
+    "invalidTitle": "Questo link non funziona",
+    "invalidText": "Forse è stato copiato solo in parte. Apri di nuovo il link dell'ultima email.",
+    "errorTitle": "Impossibile controllare il link",
+    "errorText": "Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "resend": "Invia di nuovo l'email",
+    "sent": "Email inviata a {email}. Controlla anche lo spam.",
+    "recent": "Ti abbiamo inviato un'email pochi minuti fa: controlla la posta in arrivo e lo spam.",
+    "failed": "Impossibile inviare l'email. Riprova più tardi.",
+    "login": "Accedi per ricevere una nuova email",
+    "toPractice": "Torna alla pratica",
+    "blockedTitle": "Conferma la tua email",
+    "blockedText": "L'analisi si sblocca appena confermi {email} con il link nell'email."
   }
 }

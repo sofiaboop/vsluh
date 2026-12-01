@@ -556,5 +556,28 @@
     "answers": "Letzte Antworten",
     "answersCount": "{n} Antwort | {n} Antworten",
     "noCategory": "Thema"
+  },
+  "verify": {
+    "banner": "Bestätige deine E-Mail, damit dein Konto morgen nicht verfällt",
+    "metaTitle": "E-Mail-Bestätigung — VSLUH",
+    "kicker": "E-Mail",
+    "pendingTitle": "Link wird geprüft…",
+    "doneTitle": "E-Mail bestätigt",
+    "doneText": "{email} ist jetzt mit dir verknüpft. Deine Analysen und dein Fortschritt sind sicher.",
+    "expiredTitle": "Der Link ist abgelaufen",
+    "expiredText": "Links aus der E-Mail gelten 7 Tage. Wir schicken dir eine neue E-Mail – öffne den Link darin.",
+    "invalidTitle": "Dieser Link passt nicht",
+    "invalidText": "Vielleicht wurde er nur teilweise kopiert. Öffne den Link aus der letzten E-Mail noch einmal.",
+    "errorTitle": "Link konnte nicht geprüft werden",
+    "errorText": "Prüfe deine Verbindung und versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "resend": "E-Mail erneut senden",
+    "sent": "E-Mail an {email} gesendet. Sieh auch im Spam-Ordner nach.",
+    "recent": "Wir haben vor ein paar Minuten eine E-Mail geschickt – sieh im Posteingang und im Spam nach.",
+    "failed": "Die E-Mail konnte nicht gesendet werden. Versuche es später.",
+    "login": "Anmelden und neue E-Mail erhalten",
+    "toPractice": "Zurück zum Üben",
+    "blockedTitle": "Bestätige deine E-Mail",
+    "blockedText": "Die Analyse wird freigeschaltet, sobald du {email} über den Link in der E-Mail bestätigst."
   }
 }

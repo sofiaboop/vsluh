@@ -30,6 +30,8 @@ function errorKey(error: unknown): string {
 
 export function useAuth() {
   const localePath = useLocalePath()
+  const i18n = useNuxtApp().$i18n
+  const lang = () => i18n.locale.value
   const user = useState<AuthUser | null>('auth-user', () => null)
   const dialogMode = useState<AuthMode | null>('auth-dialog', () => null)
   const pending = useState('auth-pending', () => false)
@@ -75,8 +77,9 @@ export function useAuth() {
               name: payload.name?.trim() ?? '',
               email: payload.email.trim(),
               password: payload.password,
+              lang: lang(),
             })
-          : await loginUser({ email: payload.email.trim(), password: payload.password })
+          : await loginUser({ email: payload.email.trim(), password: payload.password, lang: lang() })
 
       setAuthToken(session.token)
       const registered = dialogMode.value === 'register'
@@ -101,7 +104,7 @@ export function useAuth() {
     if (!getAuthToken() || user.value) return
     sessionRestoring.value = true
     try {
-      user.value = await fetchMe()
+      user.value = await fetchMe(lang())
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         clearAuthToken()

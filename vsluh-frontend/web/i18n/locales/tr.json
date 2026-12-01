@@ -556,5 +556,28 @@
     "answers": "Son yanıtlar",
     "answersCount": "{n} yanıt | {n} yanıt",
     "noCategory": "Konu"
+  },
+  "verify": {
+    "banner": "Hesabının yarın silinmemesi için e-postanı onayla",
+    "metaTitle": "E-posta onayı — VSLUH",
+    "kicker": "E-posta",
+    "pendingTitle": "Bağlantı kontrol ediliyor…",
+    "doneTitle": "E-posta onaylandı",
+    "doneText": "{email} artık sana bağlı. Analizlerin ve ilerlemen güvende.",
+    "expiredTitle": "Bağlantının süresi doldu",
+    "expiredText": "E-postadaki bağlantılar 7 gün geçerlidir. Yeni bir e-posta göndereceğiz — içindeki bağlantıyı aç.",
+    "invalidTitle": "Bu bağlantı geçersiz",
+    "invalidText": "Belki de yarım kopyalandı. Son e-postadaki bağlantıyı yeniden aç.",
+    "errorTitle": "Bağlantı kontrol edilemedi",
+    "errorText": "Bağlantını kontrol et ve tekrar dene.",
+    "retry": "Tekrar dene",
+    "resend": "E-postayı yeniden gönder",
+    "sent": "E-posta {email} adresine gönderildi. Spam klasörüne de bak.",
+    "recent": "Birkaç dakika önce e-posta gönderdik — gelen kutusuna ve spam klasörüne bak.",
+    "failed": "E-posta gönderilemedi. Daha sonra tekrar dene.",
+    "login": "Yeni e-posta için giriş yap",
+    "toPractice": "Pratiğe dön",
+    "blockedTitle": "E-postanı onayla",
+    "blockedText": "E-postadaki bağlantıyla {email} adresini onayladığın anda analiz açılır."
   }
 }

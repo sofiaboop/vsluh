@@ -781,6 +781,43 @@
   width: min(280px, 100%);
 }
 
+/* ---------- подтверждение почты (/confirm) — карточка «спасибо» ---------- */
+
+.screen--confirm .thanks-card .account-primary,
+.screen--confirm .thanks-card .account-secondary {
+  width: min(280px, 100%);
+}
+
+.screen--confirm .thanks-card .account-primary {
+  margin-top: 27px;
+}
+
+.screen--confirm .thanks-card .account-primary + .account-secondary,
+.screen--confirm .confirm-note + .account-secondary {
+  margin-top: 10px;
+}
+
+.thanks-check--wait:after {
+  content: '!';
+  color: #347fc8;
+  border: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  transform: none;
+}
+
+.confirm-note {
+  color: #5f7893;
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
 /* ---------- «подписка уже подключена» ---------- */
 
 .locked-overlay {
@@ -1048,6 +1085,49 @@
   to {
     opacity: 0.55;
   }
+}
+
+/* ---------- баннер «Подтверди почту» (эталон .email-confirmation-banner) ---------- */
+
+.email-confirmation-banner {
+  text-align: center;
+  background: #a7d6ff2b;
+  border: 1px solid #5ea9ff3d;
+  border-radius: 14px;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  width: min(1040px, 100% - 48px);
+  margin: -8px auto 0;
+  padding: 8px 16px;
+  display: flex;
+  position: relative;
+}
+
+.email-confirmation-banner span {
+  color: #347fc8;
+  background: #5ea9ff33;
+  border-radius: 50%;
+  flex: 0 0 18px;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  display: grid;
+}
+
+.email-confirmation-banner p {
+  color: #526b86;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16.5px;
+}
+
+.email-confirmation-banner + .mic-banner {
+  margin-top: 10px;
 }
 
 /* ---------- баннер микрофона ---------- */

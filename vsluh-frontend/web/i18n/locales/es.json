@@ -556,5 +556,28 @@
     "answers": "Últimas respuestas",
     "answersCount": "{n} respuesta | {n} respuestas",
     "noCategory": "Tema"
+  },
+  "verify": {
+    "banner": "Confirma tu correo para que tu cuenta no caduque mañana",
+    "metaTitle": "Confirmación de correo — VSLUH",
+    "kicker": "Correo",
+    "pendingTitle": "Comprobando el enlace…",
+    "doneTitle": "Correo confirmado",
+    "doneText": "{email} ya está vinculado a ti. Tus análisis y tu progreso están a salvo.",
+    "expiredTitle": "El enlace ha caducado",
+    "expiredText": "Los enlaces del correo valen 7 días. Te enviaremos un correo nuevo: abre el enlace que contiene.",
+    "invalidTitle": "Este enlace no sirve",
+    "invalidText": "Puede que se haya copiado a medias. Abre de nuevo el enlace del último correo.",
+    "errorTitle": "No pudimos comprobar el enlace",
+    "errorText": "Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Intentar de nuevo",
+    "resend": "Enviar el correo de nuevo",
+    "sent": "Correo enviado a {email}. Revisa también la carpeta de spam.",
+    "recent": "Te enviamos un correo hace unos minutos: revisa la bandeja de entrada y el spam.",
+    "failed": "No pudimos enviar el correo. Inténtalo más tarde.",
+    "login": "Inicia sesión para recibir un correo nuevo",
+    "toPractice": "Volver a practicar",
+    "blockedTitle": "Confirma tu correo",
+    "blockedText": "El análisis se abrirá en cuanto confirmes {email} con el enlace del correo."
   }
 }

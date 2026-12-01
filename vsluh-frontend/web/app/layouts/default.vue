@@ -9,6 +9,7 @@ const localePath = useLocalePath()
     <div class="ambient ambient--two" />
 
     <TopBar />
+    <EmailBanner />
     <MicBanner />
 
     <slot />

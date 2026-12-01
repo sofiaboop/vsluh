@@ -10,13 +10,13 @@ const { t } = useI18n()
 const { locale } = useI18n()
 const { analysisWanted, analysisEnabled, chosen, mode, modeOption, again, repeatTopic, backToTopics } =
   usePractice()
-const { isAuthenticated, sessionRestoring, setBalance, openAuth, openBuy } = useAuth()
+const { user, isAuthenticated, sessionRestoring, setBalance, openAuth, openBuy } = useAuth()
 const { state: recorderState, take, takeLive } = useRecorder()
 const localePath = useLocalePath()
 const features = useFeatures()
 
 /** idle — разбор ещё не запускали, silent — в записи не нашлось речи. */
-type AnalysisState = 'idle' | 'pending' | 'ready' | 'empty' | 'silent' | 'error'
+type AnalysisState = 'idle' | 'pending' | 'ready' | 'empty' | 'silent' | 'unconfirmed' | 'error'
 const state = ref<AnalysisState>('idle')
 const check = ref<Check | null>(null)
 const taskPlan = ref<TaskPlan | null>(null)
@@ -89,6 +89,10 @@ async function runAnalysis() {
     }
     if (status === 422) {
       state.value = 'silent'
+      return
+    }
+    if (status === 403) {
+      state.value = 'unconfirmed'
       return
     }
     state.value = 'error'
@@ -228,6 +232,11 @@ const downloadName = computed(() => `vsluh-${check.value?.id ?? 'answer'}.${audi
     <div v-else-if="needsAnalysis && state === 'silent'" class="analysis-auth-callout">
       <strong>{{ t('report.silentTitle') }}</strong>
       <p>{{ t('report.silentText') }}</p>
+    </div>
+
+    <div v-else-if="needsAnalysis && state === 'unconfirmed'" class="analysis-auth-callout">
+      <strong>{{ t('verify.blockedTitle') }}</strong>
+      <p>{{ t('verify.blockedText', { email: user?.email ?? '' }) }}</p>
     </div>
 
     <div v-else-if="needsAnalysis && state === 'error'" class="analysis-auth-callout">

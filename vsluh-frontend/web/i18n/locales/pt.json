@@ -556,5 +556,28 @@
     "answers": "Últimas respostas",
     "answersCount": "{n} resposta | {n} respostas",
     "noCategory": "Tema"
+  },
+  "verify": {
+    "banner": "Confirme seu e-mail para que sua conta não expire amanhã",
+    "metaTitle": "Confirmação de e-mail — VSLUH",
+    "kicker": "E-mail",
+    "pendingTitle": "Verificando o link…",
+    "doneTitle": "E-mail confirmado",
+    "doneText": "{email} agora está vinculado a você. Suas análises e seu progresso estão seguros.",
+    "expiredTitle": "O link expirou",
+    "expiredText": "Os links do e-mail valem por 7 dias. Vamos enviar um novo e-mail — abra o link dele.",
+    "invalidTitle": "Este link não funciona",
+    "invalidText": "Talvez ele tenha sido copiado pela metade. Abra de novo o link do último e-mail.",
+    "errorTitle": "Não foi possível verificar o link",
+    "errorText": "Verifique sua conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "resend": "Enviar o e-mail de novo",
+    "sent": "E-mail enviado para {email}. Confira também a pasta de spam.",
+    "recent": "Enviamos um e-mail há poucos minutos — confira a caixa de entrada e o spam.",
+    "failed": "Não foi possível enviar o e-mail. Tente mais tarde.",
+    "login": "Entre para receber um novo e-mail",
+    "toPractice": "Voltar à prática",
+    "blockedTitle": "Confirme seu e-mail",
+    "blockedText": "A análise será liberada assim que você confirmar {email} pelo link do e-mail."
   }
 }

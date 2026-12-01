@@ -41,6 +41,7 @@ const PAGES = [
   '/reviews',
   '/rating',
   '/tasks',
+  '/confirm',
   ...CONTENT_PAGES,
 ]
 const localizedRoutes = LOCALES.flatMap(({ code }) =>
