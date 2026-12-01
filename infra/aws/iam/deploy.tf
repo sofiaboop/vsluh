@@ -17,6 +17,8 @@ data "aws_iam_policy_document" "deploy" {
       "sqs:*",
       "events:*",
       "cloudwatch:*",
+      # Почта: домен и DKIM в infra/aws/ses, выход из песочницы, диагностика доставки.
+      "ses:*",
     ]
     resources = ["*"]
   }
